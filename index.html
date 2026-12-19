@@ -397,15 +397,10 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 1140px) {
+      .nav-links { display: none; }
+    }
     @media (max-width: 900px) {
-      .nav-inner { padding: 0 14px; height: 60px; gap: 8px; }
-      .brand { font-size: 15.5px; gap: 8px; }
-      .brand img { width: 30px; height: 30px; }
-      .brand small { display: none; }
-      .nav-links, .nav-dl-desktop { display: none; }
-      .nav-actions { gap: 6px; }
-      .nav-actions .btn { padding: 7px 10px; font-size: 12.5px; }
-      .btn-home-brand span { display: none; }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .demo-stats { grid-template-columns: repeat(2, 1fr); }
       .hero { padding: 40px 0 28px; }
@@ -413,6 +408,23 @@
       .dl-group .dl-btn { width: 100%; }
       section { padding: 50px 0; }
       .float-bar .fb-title { display: none; }
+    }
+    @media (max-width: 680px) {
+      .nav-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+      .brand { font-size: 16px; gap: 9px; flex: 1 1 100%; min-width: 0; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      .brand small { display: block; font-size: 10.5px; }
+      .nav-dl-desktop { display: none; }
+      .nav-actions { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+      .nav-actions .btn-sm { padding: 7px 10px; font-size: 12.5px; gap: 5px; }
+      .nav-actions .btn-home-brand { flex: 1 1 auto; min-width: 0; }
+      .nav-actions #langBtn { flex: 0 0 auto; }
+      .nav-actions #navLoginBtn { flex: 1 1 auto; min-width: 0; }
+      section { scroll-margin-top: 112px; }
+      .float-bar { display: none !important; }
+    }
+    @media (max-width: 370px) {
+      .nav-actions .btn-sm { padding: 6px 7px; font-size: 11.5px; gap: 4px; }
     }
   </style>
 </head>
@@ -426,7 +438,7 @@
           <img src="icon-192.png" alt="TickNeo Logo" />
           <div>
             <span>TickNeo</span>
-            <small>v2.0.0 · Freeware</small>
+            <small>v2.0.0 · Windows, macOS &amp; Web</small>
           </div>
         </a>
         <nav class="nav-links">
@@ -438,7 +450,7 @@
         </nav>
         <div class="nav-actions">
           <a class="btn btn-sm btn-home-brand" href="https://www.cuongthethoi.com" target="_blank" rel="noopener" title="Về trang chủ Cường ThếThôi">🏠 <span>cuongthethoi.com</span></a>
-          <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">🌐 EN</button>
+          <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">🇻🇳 VI</button>
           <a href="app.html" class="btn btn-sm btn-green" id="navLoginBtn" data-vi="🔐 Web App" data-en="🔐 Web App">🔐 Web App</a>
           <a href="#download" class="btn btn-sm btn-gold nav-dl-desktop" data-vi="⬇️ Tải miễn phí" data-en="⬇️ Free Download">⬇️ Tải miễn phí</a>
         </div>
@@ -804,7 +816,7 @@
       currentLang = lang;
       localStorage.setItem("tickneo_lang", lang);
       document.documentElement.lang = lang;
-      document.getElementById("langBtn").textContent = lang === "vi" ? "🌐 EN" : "🌐 VI";
+      document.getElementById("langBtn").textContent = lang === "vi" ? "🇻🇳 VI" : "🇺🇸 EN";
       document.querySelectorAll("[data-vi][data-en]").forEach(el => {
         el.textContent = el.getAttribute("data-" + lang);
       });
