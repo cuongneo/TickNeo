@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TickNeo">
@@ -31,6 +31,7 @@
     --shadow: 0 10px 26px rgba(0,0,0,.08);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { max-width: 100%; overflow-x: hidden; }
   body {
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px;
@@ -46,8 +47,9 @@
   body.light .sticky-top { background: rgba(244,244,246,.94); }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 16px; }
   header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .title-block { display: flex; align-items: center; gap: 10px; }
-  .title-block img { width: 34px; height: 34px; border-radius: 8px; }
+  .title-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .title-meta { min-width: 0; flex: 1; }
+  .title-block img { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
   h1 { margin: 0; font-size: 18px; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .ver-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
   .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -227,19 +229,22 @@
   .dc-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
   /* Mobile responsive: tối ưu cực gọn cho iPhone */
   @media (max-width: 768px) {
+    input[type="search"], input[type="text"], input[type="password"], select, textarea { font-size: 16px; }
     .wrap { padding: 8px 12px; }
     .main { padding: 8px 12px 72px; }
     .stats-wrap { padding: 8px 12px 0; }
     header { flex-wrap: nowrap; gap: 8px; }
-    .title-block { min-width: 0; gap: 8px; }
+    .title-block { flex: 1; min-width: 0; gap: 8px; overflow: hidden; }
+    .title-meta { flex: 1; min-width: 0; overflow: hidden; }
     .title-block img { width: 30px; height: 30px; flex-shrink: 0; }
-    h1 { font-size: 16px; gap: 6px; flex-wrap: nowrap; }
-    .ver-badge { font-size: 10px; padding: 2px 6px; }
-    .sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+    h1 { font-size: 15.5px; gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+    .ver-badge { font-size: 10px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
+    .sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .sub-extra { display: none; }
     .actions { display: none; }
-    .mobile-actions { display: flex; }
+    .mobile-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .mobile-actions > button, .mobile-actions .more-wrap > button {
-      padding: 6px 9px; min-height: 34px; min-width: 34px; justify-content: center; font-size: 14px;
+      padding: 5px 7px; min-height: 32px; min-width: 32px; justify-content: center; font-size: 13px;
     }
     .pwa-tabs {
       display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 8px;
@@ -253,11 +258,12 @@
     .stat .num { font-size: 16px; }
     .stat .lbl { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .filters { margin-top: 8px; gap: 6px; }
-    .filters input[type="search"] { min-width: 0; flex: 1; padding: 7px 10px; font-size: 13px; }
-    .mobile-filter-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    .filters input[type="search"] { min-width: 0; flex: 1; padding: 7px 10px; font-size: 16px; }
+    .mobile-filter-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; min-height: 36px; flex-shrink: 0; }
     .filter-selects { display: none; width: 100%; flex-direction: column; gap: 6px; }
     .filter-selects.open { display: flex; }
-    .filter-selects select { width: 100%; max-width: 100%; font-size: 13px; }
+    .filter-selects select { width: 100%; max-width: 100%; font-size: 16px; }
+    .project-title { font-size: 14px; flex-wrap: wrap; min-width: 0; }
     .report-head .actions { display: flex; width: 100%; flex-wrap: wrap; gap: 6px; }
     table, thead, tbody, th, td, tr { display: block; width: 100%; }
     thead { display: none; }
@@ -333,7 +339,7 @@
       <header>
         <div class="title-block">
           <img src="icon-192.png" alt="Logo">
-          <div>
+          <div class="title-meta">
             <h1>TickNeo <span class="ver-badge">v2.0 Cloud</span></h1>
             <div class="sub" id="subInfo">Đang tải...</div>
           </div>
@@ -1022,7 +1028,7 @@ function toggleProject(name) {
 
 function render() {
   updatePwaBadges();
-  document.getElementById("subInfo").textContent = `Cập nhật: ${state.data.updatedAt || "—"} · Cloud Sync 2 chiều`;
+  document.getElementById("subInfo").innerHTML = `Cập nhật: ${esc(state.data.updatedAt || "—")}<span class="sub-extra"> · Cloud Sync 2 chiều</span>`;
   renderStats();
   renderReportPanel();
   const collapsed = getCollapsedSet();
@@ -1309,6 +1315,8 @@ async function loginWithIdPass() {
     localStorage.setItem(STORAGE_GIST, data.gist);
     localStorage.setItem(STORAGE_TOKEN, data.token);
     document.getElementById("inPass").value = "";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.scrollTo(0, 0);
     await bootApp();
     showToast("✅ Đăng nhập thành công!");
   } catch (e) {
@@ -1326,6 +1334,8 @@ function saveManualAuth() {
   if (!g || !t) return showToast("⚠️ Nhập đủ Gist ID và Token!");
   localStorage.setItem(STORAGE_GIST, g);
   localStorage.setItem(STORAGE_TOKEN, t);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.scrollTo(0, 0);
   bootApp();
 }
 function disconnectDevice() {
