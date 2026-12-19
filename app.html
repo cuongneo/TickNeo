@@ -148,9 +148,45 @@
   }
   .toast.show { display: block; }
   .auth-card {
-    max-width: 460px; margin: 40px auto; background: var(--card); border: 1px solid var(--border);
+    max-width: 460px; margin: 32px auto; background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 20px; box-shadow: var(--shadow);
   }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+    margin-bottom: 14px;
+  }
+  .auth-tab {
+    border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700;
+    padding: 7px 8px; border-radius: 8px; min-height: 34px; justify-content: center;
+  }
+  .auth-tab.active { background: var(--accent); color: #111; }
+  .auth-note {
+    margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: var(--card-2); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--muted); line-height: 1.45;
+  }
+  .auth-err {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px; display: none;
+    background: var(--red-soft); border: 1px solid rgba(239,68,68,.35);
+    color: var(--red); font-size: 12.5px; font-weight: 600;
+  }
+  .auth-err.show { display: block; }
+  .mobile-actions { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+  .more-wrap { position: relative; }
+  .more-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 185px; z-index: 80;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px; box-shadow: var(--shadow); display: none; flex-direction: column; gap: 4px;
+  }
+  .more-menu.open { display: flex; }
+  .more-menu button {
+    width: 100%; justify-content: flex-start; border: none; background: transparent;
+    padding: 8px 10px; font-size: 13px; border-radius: 8px; min-height: 36px;
+  }
+  .more-menu button:hover { background: var(--card-2); }
+  .stats-wrap { padding-top: 10px; padding-bottom: 0; }
+  .stats-wrap .stats { margin-top: 0; }
   .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
   .mobile-filter-toggle { display: none; }
   .filter-selects { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -188,32 +224,38 @@
   .dc-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
   /* Mobile responsive: tối ưu cực gọn cho iPhone */
   @media (max-width: 768px) {
-    .wrap { padding: 8px 10px; }
-    .main { padding: 8px 10px 72px; }
-    header { gap: 8px; }
-    .title-block img { width: 28px; height: 28px; }
-    h1 { font-size: 15px; }
-    .sub { font-size: 11px; }
-    .actions {
-      width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; padding-bottom: 2px; gap: 6px;
+    .wrap { padding: 8px 12px; }
+    .main { padding: 8px 12px 72px; }
+    .stats-wrap { padding: 8px 12px 0; }
+    header { flex-wrap: nowrap; gap: 8px; }
+    .title-block { min-width: 0; gap: 8px; }
+    .title-block img { width: 30px; height: 30px; flex-shrink: 0; }
+    h1 { font-size: 16px; gap: 6px; flex-wrap: nowrap; }
+    .ver-badge { font-size: 10px; padding: 2px 6px; }
+    .sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+    .actions { display: none; }
+    .mobile-actions { display: flex; }
+    .mobile-actions > button, .mobile-actions .more-wrap > button {
+      padding: 6px 9px; min-height: 34px; min-width: 34px; justify-content: center; font-size: 14px;
     }
-    .actions::-webkit-scrollbar { display: none; }
-    .actions button { flex-shrink: 0; padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    .pwa-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 8px;
+    }
+    .pwa-tab { justify-content: center; padding: 7px 8px; font-size: 12.5px; }
     .stats {
-      display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; gap: 6px; margin-top: 8px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px; margin-top: 0;
     }
-    .stats::-webkit-scrollbar { display: none; }
-    .stat { flex: 0 0 auto; min-width: 88px; padding: 6px 9px; border-radius: 9px; }
+    .stat { padding: 7px 8px; border-radius: 10px; }
     .stat .num { font-size: 16px; }
-    .stat .lbl { font-size: 10.5px; white-space: nowrap; }
+    .stat .lbl { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .filters { margin-top: 8px; gap: 6px; }
     .filters input[type="search"] { min-width: 0; flex: 1; padding: 7px 10px; font-size: 13px; }
     .mobile-filter-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; min-height: 34px; }
     .filter-selects { display: none; width: 100%; flex-direction: column; gap: 6px; }
     .filter-selects.open { display: flex; }
     .filter-selects select { width: 100%; max-width: 100%; font-size: 13px; }
+    .report-head .actions { display: flex; width: 100%; flex-wrap: wrap; gap: 6px; }
     table, thead, tbody, th, td, tr { display: block; width: 100%; }
     thead { display: none; }
     tr { padding: 10px 12px; border-bottom: 1px solid var(--border); }
@@ -236,36 +278,49 @@
 
 <div id="authView" class="main" style="display:none;">
   <div class="auth-card">
-    <div class="title-block" style="margin-bottom:12px;">
+    <div class="title-block" style="margin-bottom:14px;">
       <img src="icon-192.png" alt="Logo">
       <div>
         <h2 style="margin:0;color:var(--accent);font-size:17px;">Đăng nhập TickNeo Cloud</h2>
         <div class="sub">Đồng bộ 2 chiều cả TickAI &amp; Việc Hằng Ngày</div>
       </div>
     </div>
-    <p style="font-size:13px;color:var(--muted);">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
-    <div class="form-row">
-      <label>ID hoặc Số điện thoại (bỏ trống nếu dùng PIN)</label>
-      <input id="inUser" type="text" autocomplete="username" placeholder="ID hoặc SĐT..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
+      <button class="auth-tab" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
     </div>
-    <div class="form-row">
-      <label>Mật khẩu hoặc Mã PIN</label>
-      <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
-    </div>
-    <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:8px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
-    <a href="./" style="display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
-    <details style="margin-top:14px;font-size:12px;color:var(--muted);">
-      <summary style="cursor:pointer;">Kết nối nâng cao (nhập tay Gist ID / Token)</summary>
-      <div class="form-row" style="margin-top:8px;">
-        <label>Gist ID</label>
-        <input id="inGistId" type="text" placeholder="aea471b7efae8e94441d97729c52ae11">
+
+    <div id="authPaneOwner">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
+      <div class="form-row">
+        <label>ID hoặc Số điện thoại (bỏ trống nếu dùng PIN)</label>
+        <input id="inUser" type="text" autocomplete="username" placeholder="ID hoặc SĐT..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
       </div>
       <div class="form-row">
-        <label>GitHub Token</label>
-        <input id="inToken" type="password" placeholder="gho_... hoặc github_pat_...">
+        <label>Mật khẩu hoặc Mã PIN</label>
+        <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
       </div>
-      <button style="width:100%;justify-content:center;" onclick="saveManualAuth()">🔗 Kết nối bằng Token</button>
-    </details>
+      <div class="auth-err" id="authErrBox"></div>
+      <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:10px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
+      <div class="auth-note">🛡️ Xác thực trực tiếp trên máy chủ Cloudflare (không lưu mật khẩu/token trong mã nguồn web). Tự động khóa IP 15 phút nếu nhập sai quá 5 lần.</div>
+    </div>
+
+    <div id="authPaneToken" style="display:none;">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Dành cho người dùng tự lưu dữ liệu bằng <b>GitHub Secret Gist</b> riêng (hoặc mở bằng <b>mã QR</b> từ ứng dụng TickNeo trên Windows / macOS).</p>
+      <div class="form-row">
+        <label>Gist ID cá nhân</label>
+        <input id="inGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6...">
+      </div>
+      <div class="form-row">
+        <label>GitHub Token (quyền gist)</label>
+        <input id="inToken" type="password" placeholder="ghp_... hoặc github_pat_...">
+      </div>
+      <button class="primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveManualAuth()">🔗 Kết nối kho Gist cá nhân</button>
+      <div class="auth-note">💡 Token chỉ lưu cục bộ trong trình duyệt máy này, không gửi lên bất kỳ máy chủ trung gian nào.</div>
+    </div>
+
+    <a href="./" style="display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
   </div>
 </div>
 
@@ -290,6 +345,21 @@
           <button onclick="location.href='./'" title="Về trang chủ giới thiệu">🏠 Trang chủ</button>
           <button onclick="disconnectDevice()" title="Xóa token khỏi thiết bị này">🔒 Thoát</button>
         </div>
+        <div class="mobile-actions">
+          <button class="primary" id="btnAddMob" onclick="openAddModal()" title="Thêm việc">➕</button>
+          <button onclick="syncFromCloud(true)" title="Đồng bộ Cloud">🔄</button>
+          <button id="btnHistMob" onclick="openHistoryModal()" title="Lịch sử">📜</button>
+          <div class="more-wrap">
+            <button id="btnMoreMob" onclick="toggleMoreMenu(event)" title="Tùy chọn khác">⋯</button>
+            <div class="more-menu" id="moreMenu">
+              <button id="mMenuToggleAll" onclick="closeMoreMenu();toggleSelectAll()">☑️ Chọn tất cả</button>
+              <button id="mMenuDeleteSel" class="danger" onclick="closeMoreMenu();deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+              <button onclick="closeMoreMenu();toggleTheme()">🌓 Giao diện Sáng / Tối</button>
+              <button onclick="closeMoreMenu();location.href='./'">🏠 Về trang chủ</button>
+              <button onclick="closeMoreMenu();disconnectDevice()">🔒 Đăng xuất</button>
+            </div>
+          </div>
+        </div>
       </header>
 
       <div class="pwa-tabs">
@@ -298,8 +368,6 @@
       </div>
 
       <div id="aiHeaderExtra">
-      <div class="stats" id="statsBar"></div>
-
       <div class="filters">
         <input id="searchBox" type="search" placeholder="Tìm tên việc, dự án, hướng dẫn..." oninput="render()">
         <button class="mobile-filter-toggle" onclick="document.getElementById('filterSelects').classList.toggle('open')">🎛️ Lọc</button>
@@ -335,6 +403,9 @@
     </div>
   </div>
 
+  <div class="main stats-wrap" id="statsWrap">
+    <div class="stats" id="statsBar"></div>
+  </div>
   <div class="main" id="contentArea"></div>
   <div class="main" id="dailyArea" style="display:none;">
     <div class="daily-quick">
@@ -698,14 +769,34 @@ function switchPwaTab(tab) {
   document.getElementById("pwaTabAI").classList.toggle("active", tab === "ai");
   document.getElementById("pwaTabDaily").classList.toggle("active", tab === "daily");
   document.getElementById("aiHeaderExtra").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("statsWrap").style.display = tab === "ai" ? "block" : "none";
   document.getElementById("contentArea").style.display = tab === "ai" ? "block" : "none";
   document.getElementById("dailyArea").style.display = tab === "daily" ? "block" : "none";
   document.getElementById("btnAddTop").style.display = tab === "ai" ? "inline-flex" : "none";
   document.getElementById("btnHistTop").style.display = tab === "ai" ? "inline-flex" : "none";
   document.getElementById("btnToggleAll").style.display = tab === "ai" ? "inline-flex" : "none";
+  const addMob = document.getElementById("btnAddMob");
+  const histMob = document.getElementById("btnHistMob");
+  const mToggle = document.getElementById("mMenuToggleAll");
+  if (addMob) addMob.style.display = tab === "ai" ? "inline-flex" : "none";
+  if (histMob) histMob.style.display = tab === "ai" ? "inline-flex" : "none";
+  if (mToggle) mToggle.style.display = tab === "ai" ? "inline-flex" : "none";
   if (tab === "daily") renderDailyPwa();
   else render();
 }
+
+function toggleMoreMenu(e) {
+  e.stopPropagation();
+  document.getElementById("moreMenu").classList.toggle("open");
+}
+function closeMoreMenu() {
+  const m = document.getElementById("moreMenu");
+  if (m) m.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".more-wrap");
+  if (wrap && !wrap.contains(e.target)) closeMoreMenu();
+});
 
 function renderDailyPwa() {
   updatePwaBadges();
@@ -874,16 +965,22 @@ function setStatMode(k) { state.statMode = k; render(); }
 function renderReportPanel() {
   const panel = document.getElementById("reportPanel");
   const delBtn = document.getElementById("btnDeleteSelected");
+  const mDelBtn = document.getElementById("mMenuDeleteSel");
+  const mToggle = document.getElementById("mMenuToggleAll");
   const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
   if (!all.length) {
     panel.classList.remove("show");
     delBtn.style.display = "none";
+    if (mDelBtn) mDelBtn.style.display = "none";
     document.getElementById("btnToggleAll").textContent = "☑️ Chọn tất cả";
+    if (mToggle) mToggle.textContent = "☑️ Chọn tất cả";
     return;
   }
   panel.classList.add("show");
   delBtn.style.display = "inline-flex";
+  if (mDelBtn) mDelBtn.style.display = "inline-flex";
   document.getElementById("btnToggleAll").textContent = "🧹 Bỏ chọn tất cả";
+  if (mToggle) mToggle.textContent = "🧹 Bỏ chọn tất cả";
   document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc — Copy dòng dưới dán vào phiên Antigravity:`;
   document.getElementById("reportList").innerHTML = all.map(t => {
     const chat = inferChat(t.project);
@@ -1168,56 +1265,53 @@ function toggleTheme() {
   document.body.classList.toggle("light");
   localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
 }
-const EMBEDDED_VAULTS = [{"s":"x5d9sDnuAyU9GknkZ3V0pA==","i":"5g1KV3SSkDWxRydd","c":"BKU4LKHRxHhjRymK2wQgigCFTRNB37btf0Hdrc71YaWaHHXbkoK83fJ4h6o7grHGXpXVUWYY6KaM/mhCr4PEuH3T2kfNqg2PIbCHWtIfv1WixxYrUQ4DvYCgVHC8sYgOMDxE/tp+h7ie8IgpOhM="},{"s":"vsLoKQ9N/bG+NTni/rgSXg==","i":"kBmvd2c8ydUMpIyY","c":"R81fOdNWOi2o9YH4Gc8pRk5ID+openL9YCyoaqUmCOElk/RQZsqA1ADToK4mv49/LXavFX2OBxyHJZYLZDLueA2azRgA+/Um42sIlb8cKL+1ON74Z4Ri0uOLVapETVUXFcUon8lYrxopNlVoO/E="},{"s":"7oiYtQv34yHJOGn2Z6fNKg==","i":"xWdDS0cf7SiLDmzZ","c":"py5UVE/HqYwxaEh+XtsWl1t+hgBN+PbAkfufqTMxYkibSuWw1xcEdl31lW5lsMNLXx+NpuTWDO5rKGy2e7cmfsWs4X2EKTf/LG2y37E+nOwCeTP1KAf9JCya+nnYq8O6LaNkn4NAEJbqPxKhowo="},{"s":"dHfT2soBxkvGx48NGfAm9g==","i":"4L1VGzzrebMzTQd/","c":"w6L3Mx84qkeQtP32kq+8Oacu1uRblDeGw75f36u5ezOMuSvy5vuBKtJSDVR8JqKrF2Ds01zg/Gr6K24MjVIFV/SH9kd+2ED0iWDjfX7s0gDl3UORyNW9UYiOVDmR2J3RYpxr9cKJkloiEu80BmE="},{"s":"3pC7FOM/JXMRsSC2j/2rhA==","i":"KWYEanIpFkl0r8fU","c":"/Tuhe8VLvWKgKhhlmdCTmNJY+btcAv6XWAc7IkN6LupPvfR5x8P7gE2sgicSA3mrT+3x9xOK7ers2T2qppwFommG1OR9VPnHKYUDwTTcSPjnYrvFSBY7y4jzaYXlpTs33hU/jBoQ4huvb1cReCo="}];
+const AUTH_WORKER_URL = "https://tickneo-auth.neocnt.workers.dev/login";
 
-function b64ToBytes(b64) {
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return arr;
+function switchAuthTab(tab) {
+  document.getElementById("authTabOwner").classList.toggle("active", tab === "owner");
+  document.getElementById("authTabToken").classList.toggle("active", tab === "token");
+  document.getElementById("authPaneOwner").style.display = tab === "owner" ? "block" : "none";
+  document.getElementById("authPaneToken").style.display = tab === "token" ? "block" : "none";
 }
 
-async function tryUnlockVault(secret) {
-  const enc = new TextEncoder();
-  for (const v of EMBEDDED_VAULTS) {
-    try {
-      const baseKey = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
-      const aesKey = await crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: b64ToBytes(v.s), iterations: 100000, hash: "SHA-256" },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["decrypt"]
-      );
-      const plainBuf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: b64ToBytes(v.i) },
-        aesKey,
-        b64ToBytes(v.c)
-      );
-      return JSON.parse(new TextDecoder().decode(plainBuf));
-    } catch {}
-  }
-  return null;
+function showAuthErr(msg) {
+  const box = document.getElementById("authErrBox");
+  if (!box) return;
+  if (!msg) { box.textContent = ""; box.classList.remove("show"); return; }
+  box.textContent = msg;
+  box.classList.add("show");
 }
 
 async function loginWithIdPass() {
   const u = document.getElementById("inUser").value.trim().toLowerCase();
   const p = document.getElementById("inPass").value.trim();
-  if (!p) return showToast("⚠️ Nhập Mật khẩu hoặc Mã PIN!");
+  showAuthErr("");
+  if (!p) return showAuthErr("⚠️ Vui lòng nhập Mật khẩu hoặc Mã PIN!");
   const btn = document.getElementById("btnLoginId");
-  btn.disabled = true; btn.textContent = "⏳ Đang mở khóa...";
+  btn.disabled = true; btn.textContent = "⏳ Đang xác thực...";
   try {
-    const candidates = u ? [`${u}:${p}`, `PIN:${p}`] : [`PIN:${p}`];
-    let parsed = null;
-    for (const c of candidates) {
-      parsed = await tryUnlockVault(c);
-      if (parsed) break;
+    const res = await fetch(AUTH_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: u, pass: p }),
+      cache: "no-store"
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.gist || !data.token) {
+      const msg = data.error || `Không đăng nhập được (HTTP ${res.status}).`;
+      showAuthErr(msg);
+      showToast("❌ " + msg);
+      return;
     }
-    if (!parsed) return showToast("❌ Sai ID hoặc Mật khẩu/PIN!");
-    localStorage.setItem(STORAGE_GIST, parsed.gist);
-    localStorage.setItem(STORAGE_TOKEN, parsed.token);
+    localStorage.setItem(STORAGE_GIST, data.gist);
+    localStorage.setItem(STORAGE_TOKEN, data.token);
+    document.getElementById("inPass").value = "";
     await bootApp();
     showToast("✅ Đăng nhập thành công!");
+  } catch (e) {
+    const msg = "Không kết nối được máy chủ xác thực. Kiểm tra mạng hoặc dùng tab Gist / Token riêng.";
+    showAuthErr(msg);
+    showToast("⚠️ Lỗi kết nối máy chủ xác thực!");
   } finally {
     btn.disabled = false; btn.textContent = "🔓 Đăng nhập";
   }

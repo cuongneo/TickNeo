@@ -1,4 +1,4 @@
-const CACHE_NAME = "tickneo-pwa-v2.0.0";
+const CACHE_NAME = "tickneo-pwa-v2.0.1";
 const ASSETS = ["./", "./index.html", "./app.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-banner.png"];
 
 self.addEventListener("install", (e) => {
@@ -12,7 +12,7 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  if (e.request.url.includes("api.github.com")) return;
+  if (e.request.url.includes("api.github.com") || e.request.url.includes("workers.dev")) return;
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );

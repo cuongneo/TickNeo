@@ -377,7 +377,7 @@
         </nav>
         <div class="nav-cta">
           <a href="app.html" class="btn btn-green" id="navLoginBtn">🔐 Đăng nhập</a>
-          <a href="#download" class="btn btn-gold nav-dl-btn">⬇️ Tải Windows</a>
+          <a href="#download" class="btn btn-gold nav-dl-btn">⬇️ Tải về</a>
         </div>
       </div>
     </header>
@@ -392,13 +392,13 @@
           </p>
           <div class="hero-actions">
             <a href="app.html" class="btn btn-green btn-lg" id="heroLoginBtn">🔐 Đăng nhập TickNeo Web</a>
-            <a href="#download" class="btn btn-gold btn-lg">⬇️ Tải bản Windows (v2.0.0)</a>
+            <a href="#download" class="btn btn-gold btn-lg">⬇️ Tải Windows &amp; macOS (v2.0.0)</a>
           </div>
           <div class="hero-meta">
             <span>🤖 TickAI · Auto-Scan thư mục AI</span>
-            <span>📅 Việc Hằng Ngày · Windows Toast</span>
-            <span>☁️ Đồng bộ iPhone &amp; macOS PWA</span>
-            <span>🔐 Mã hóa AES-256 · 0 quảng cáo</span>
+            <span>📅 Việc Hằng Ngày · Nhắc giờ gốc</span>
+            <span>🪟 Windows · 🍎 macOS (.dmg) · 📱 iPhone PWA</span>
+            <span>🛡️ Xác thực máy chủ · 0 quảng cáo</span>
           </div>
 
           <!-- Interactive Mini Demo -->
@@ -472,7 +472,7 @@
             <div class="card">
               <div class="card-ico">☁️</div>
               <h3>Đồng bộ Cloud riêng tư 24/7</h3>
-              <p>Đồng bộ 2 chiều cả 2 tab qua Secret Gist được mã hóa AES-256-GCM. Đăng nhập siêu nhanh bằng ID/Mật khẩu, Mã PIN 6 số hoặc Quét QR trên iPhone &amp; macOS.</p>
+              <p>Đồng bộ 2 chiều cả 2 tab qua Secret Gist riêng tư. Xác thực cấp máy chủ Cloudflare (chống dò mật khẩu), đồng thời hỗ trợ kết nối Gist/Token cá nhân hoặc Quét QR.</p>
             </div>
             <div class="card">
               <div class="card-ico">📜</div>
@@ -527,9 +527,9 @@
               <p>Mở <code>tickneo.cuongthethoi.com</code> bằng Safari → Đăng nhập → bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> để dùng cả 2 tab như app riêng.</p>
             </div>
             <div class="card">
-              <div class="card-ico">💻</div>
-              <h3>macOS &amp; Máy Windows khác</h3>
-              <p>Không cần cài file nặng: mở trực tiếp Web App trên Safari/Chrome/Edge → bấm <b>Cài đặt ứng dụng / Add to Dock</b> và đăng nhập bằng ID/PIN.</p>
+              <div class="card-ico">🍎</div>
+              <h3>macOS (Apple Silicon &amp; Intel)</h3>
+              <p>Cài ứng dụng gốc <code>TickNeo.dmg</code> (hỗ trợ cả chip M1–M4 và Intel), tự quét thư mục dự án AI, thông báo gốc macOS &amp; mở nhanh Finder.</p>
             </div>
           </div>
         </div>
@@ -541,42 +541,63 @@
             <h2>Tải phần mềm &amp; Truy cập Web App</h2>
             <p>Miễn phí hoàn toàn · Không quảng cáo · Công khai mã kiểm tra SHA-256 minh bạch.</p>
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="dl-card featured">
               <div>
                 <span class="dl-badge">🪟 WINDOWS 10 / 11 (64-BIT)</span>
-                <h3>TickNeo Setup v2.0.0</h3>
-                <p style="color:var(--muted);font-size:14px;">Bộ cài đặt chuẩn Windows (.exe), tích hợp đủ 2 tab TickAI + Việc Hằng Ngày, Onboarding 3 bước, nhắc giờ Windows Toast &amp; Cloud Sync 2 chiều.</p>
+                <h3>TickNeo Windows v2.0.0</h3>
+                <p style="color:var(--muted);font-size:14px;">Bộ cài đặt chuẩn Windows (.exe), đủ 2 tab TickAI + Việc Hằng Ngày, nhắc giờ Windows Toast &amp; Cloud Sync 2 chiều.</p>
                 <ul class="dl-list">
                   <li>• Phiên bản: <b>v2.0.0</b> · Dung lượng: <b id="dlSize">47.14 MB</b></li>
-                  <li>• Tự động kế thừa toàn bộ cài đặt &amp; lịch sử cũ từ ViecCanLam</li>
-                  <li>• Có sẵn trình gỡ cài đặt chuẩn trong Windows Settings</li>
+                  <li>• Tự động kế thừa dữ liệu &amp; lịch sử cũ từ ViecCanLam</li>
+                  <li>• Có sẵn trình gỡ cài đặt chuẩn Windows Settings</li>
                 </ul>
               </div>
               <div>
-                <a href="https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_Setup_v2.0.0.exe" class="btn btn-gold btn-lg" style="width:100%;">⬇️ Tải TickNeo_Setup_v2.0.0.exe</a>
+                <a href="https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_Setup_v2.0.0.exe" class="btn btn-gold btn-lg" style="width:100%;">⬇️ Tải bản Windows (.exe)</a>
                 <div class="sha-box">
-                  <span id="shaText">SHA-256: 7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2</span>
-                  <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="copySha(this)">Copy</button>
+                  <span id="shaText">SHA-256: 7F0F30BA...CAFCBAF2</span>
+                  <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="copySha(this, 'win')">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dl-card featured" style="border-color:rgba(56,189,248,0.45);">
+              <div>
+                <span class="dl-badge" style="background:var(--cyan-soft);color:var(--cyan);">🍎 MACOS (APPLE SILICON &amp; INTEL)</span>
+                <h3>TickNeo macOS v2.0.0</h3>
+                <p style="color:var(--muted);font-size:14px;">Ứng dụng gốc <code>.dmg</code> cho MacBook / iMac, kéo thả vào <b>Applications</b> là chạy, hỗ trợ thông báo gốc &amp; tự khởi động.</p>
+                <ul class="dl-list">
+                  <li>• Apple Silicon (M1–M4): <b>27.62 MB</b></li>
+                  <li>• Intel (x86_64): <b>29.15 MB</b></li>
+                  <li>• Mở lần đầu chạy 1 dòng: <code>xattr -cr /Applications/TickNeo.app</code></li>
+                </ul>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <a href="https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_AppleSilicon.dmg" class="btn btn-gold" style="width:100%;">⬇️ Mac Chip M1–M4 (.dmg)</a>
+                <a href="https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_Intel.dmg" class="btn" style="width:100%;">⬇️ Mac Chip Intel (.dmg)</a>
+                <div class="sha-box">
+                  <span>Gatekeeper: xattr -cr /Applications/TickNeo.app</span>
+                  <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="copySha(this, 'mac_cmd')">Copy</button>
                 </div>
               </div>
             </div>
 
             <div class="dl-card">
               <div>
-                <span class="dl-badge" style="background:var(--green-soft);color:var(--green);">☁️ IPHONE · MACOS · WINDOWS KHÁC</span>
-                <h3>Web App PWA (Đăng nhập trực tuyến)</h3>
-                <p style="color:var(--muted);font-size:14px;">Truy cập bảng việc ở mọi nơi bằng WiFi hoặc 4G, giao diện tự tối ưu cho màn hình dọc iPhone và màn hình lớn macOS.</p>
+                <span class="dl-badge" style="background:var(--green-soft);color:var(--green);">☁️ IPHONE · IPAD · WEB PWA</span>
+                <h3>Web App PWA</h3>
+                <p style="color:var(--muted);font-size:14px;">Truy cập bảng việc ở mọi nơi bằng WiFi/4G, giao diện tối ưu gọn nhẹ cho màn hình dọc iPhone.</p>
                 <ul class="dl-list">
-                  <li>• Đăng nhập bằng <b>ID / SĐT + Mật khẩu</b>, <b>Mã PIN 6 số</b> hoặc <b>Quét QR</b></li>
-                  <li>• Hỗ trợ cài ra Màn hình chính (iOS) / Dock (macOS)</li>
-                  <li>• Dữ liệu mã hóa riêng tư, nút <b>🔒 Thoát</b> xóa sạch phiên khi dùng máy lạ</li>
+                  <li>• Đăng nhập bảo mật máy chủ hoặc <b>Gist / Token cá nhân</b></li>
+                  <li>• Thêm ra Màn hình chính iPhone dùng như app gốc</li>
+                  <li>• Nút <b>🔒 Đăng xuất</b> xóa sạch phiên khi dùng máy lạ</li>
                 </ul>
               </div>
               <div>
                 <a href="app.html" class="btn btn-green btn-lg" style="width:100%;">🔐 Mở Web App &amp; Đăng nhập</a>
                 <p style="margin-top:12px;font-size:12.5px;color:var(--muted);text-align:center;">
-                  Xem đầy đủ các bản phát hành trên <a href="https://github.com/cuongneo/TickNeo/releases" target="_blank" style="color:var(--gold);text-decoration:underline;">GitHub Releases</a>
+                  Xem đầy đủ SHA-256 &amp; các bản phát hành trên <a href="https://github.com/cuongneo/TickNeo/releases" target="_blank" style="color:var(--gold);text-decoration:underline;">GitHub Releases</a>
                 </p>
               </div>
             </div>
@@ -592,7 +613,7 @@
           <div class="faq-list">
             <details class="faq" open>
               <summary>Dữ liệu việc cần làm được lưu ở đâu, có bị lộ công khai không?</summary>
-              <p>Tuyệt đối không. Trang web này chỉ chứa giao diện trống; toàn bộ danh sách việc được lưu trong Secret Gist riêng tư và thông tin kết nối được mã hóa AES-256-GCM ngay trên trình duyệt bằng mật khẩu/PIN của riêng bạn.</p>
+              <p>Tuyệt đối không. Mã nguồn trang web công khai hoàn toàn trống (0 byte mật khẩu hay token). Dữ liệu được lưu trên GitHub Secret Gist riêng tư, xác thực trực tiếp trên máy chủ Cloudflare có giới hạn chống dò mật khẩu (khóa 15 phút nếu sai quá 5 lần), và bất kỳ người dùng nào cũng có thể tự kết nối Gist/Token cá nhân của riêng mình.</p>
             </details>
             <details class="faq">
               <summary>Tắt máy tính Windows ở nhà thì trên iPhone có xem và tick việc được không?</summary>
@@ -603,8 +624,8 @@
               <p>Mọi việc đã xong hoặc đã xóa đều tự động lưu vào mục <b>📜 Lịch sử</b> (50 mục gần nhất). Bạn chỉ cần mở Lịch sử và bấm <b>↩️ Khôi phục</b> là việc quay lại đúng vị trí dự án cũ.</p>
             </details>
             <details class="faq">
-              <summary>Windows SmartScreen hiện cảnh báo xanh khi mở file cài đặt có an toàn không?</summary>
-              <p>Do phần mềm cá nhân miễn phí không mua chứng chỉ chữ ký số EV đắt tiền nên Windows hiển thị cảnh báo quen thuộc. Bạn có thể đối chiếu mã SHA-256 công khai ở trên rồi bấm <b>More info → Run anyway</b>.</p>
+              <summary>Windows SmartScreen hoặc macOS Gatekeeper hiện cảnh báo khi mở lần đầu có an toàn không?</summary>
+              <p>Do phần mềm cá nhân miễn phí không mua chứng chỉ chữ ký số thương mại nên hệ điều hành hiện cảnh báo mặc định. Trên Windows bấm <b>More info → Run anyway</b>; trên macOS sau khi kéo vào Applications chỉ cần mở Terminal chạy 1 dòng: <code>xattr -cr /Applications/TickNeo.app</code> là mở bình thường mãi mãi.</p>
             </details>
           </div>
         </div>
@@ -728,8 +749,14 @@
       document.getElementById("demoReport").classList.remove("show");
     }
 
-    function copySha(btn) {
-      navigator.clipboard.writeText("7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2").then(() => {
+    const COPY_MAP = {
+      win: "7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2",
+      mac_arm: "CC1BA0334D89D263C6AA9815497DD901F24C9E9EF9A9EB2FDA45C29DDB336E51",
+      mac_intel: "BA672B4599DACAF47B4E107D27AF20B562D160C30E80977BFBA6AE96D31B7A38",
+      mac_cmd: "xattr -cr /Applications/TickNeo.app"
+    };
+    function copySha(btn, key = "win") {
+      navigator.clipboard.writeText(COPY_MAP[key] || COPY_MAP.win).then(() => {
         const old = btn.textContent;
         btn.textContent = "✅ Đã copy";
         setTimeout(() => btn.textContent = old, 1400);

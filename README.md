@@ -1,4 +1,4 @@
-# TickNeo — Nhắc Việc AI & Hằng Ngày (Windows + iPhone & macOS PWA)
+# TickNeo — Nhắc Việc AI & Hằng Ngày (Windows + macOS + iPhone PWA)
 
 <p align="center">
   <img src="icon-512.png" alt="TickNeo Logo" width="128" />
@@ -8,7 +8,7 @@
   <a href="https://tickneo.cuongthethoi.com"><img src="https://img.shields.io/badge/Trang%20chủ-tickneo.cuongthethoi.com-f5c96b?style=for-the-badge" alt="Trang chủ" /></a>
   <a href="https://tickneo.cuongthethoi.com/app.html"><img src="https://img.shields.io/badge/Web%20App%20PWA-Đăng%20nhập-10b981?style=for-the-badge" alt="Đăng nhập Web App" /></a>
   <a href="https://github.com/cuongneo/TickNeo/releases/latest"><img src="https://img.shields.io/badge/Phiên%20bản-v2.0.0-38bdf8?style=for-the-badge" alt="Phiên bản v2.0.0" /></a>
-  <img src="https://img.shields.io/badge/Bảo%20mật-AES--256--GCM-a855f7?style=for-the-badge" alt="AES-256-GCM" />
+  <img src="https://img.shields.io/badge/Bảo%20mật-Cloudflare%20Auth-a855f7?style=for-the-badge" alt="Cloudflare Auth" />
 </p>
 
 <p align="center">
@@ -23,6 +23,8 @@
 - 🌐 **Trang chủ chính thức:** [https://tickneo.cuongthethoi.com](https://tickneo.cuongthethoi.com)
 - 🔐 **Web App PWA (iPhone / macOS / Máy khác):** [https://tickneo.cuongthethoi.com/app.html](https://tickneo.cuongthethoi.com/app.html)
 - 🪟 **Tải Windows Setup (`v2.0.0`):** [TickNeo_Setup_v2.0.0.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_Setup_v2.0.0.exe)
+- 🍎 **Tải macOS Apple Silicon M1–M4 (`v2.0.0`):** [TickNeo_v2.0.0_macOS_AppleSilicon.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_AppleSilicon.dmg)
+- 🍎 **Tải macOS Intel (`v2.0.0`):** [TickNeo_v2.0.0_macOS_Intel.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_Intel.dmg)
 
 ---
 
@@ -44,10 +46,18 @@
 2. Nếu Windows SmartScreen hiện cảnh báo xanh do phần mềm cá nhân miễn phí chưa mua chứng chỉ EV, bấm **More info → Run anyway** (đối chiếu mã SHA-256 bên dưới).
 3. Bấm **Cài đặt** — bộ cài tự tạo biểu tượng Desktop/Start Menu, kế thừa cài đặt cũ từ `ViecCanLam` và đăng ký gỡ cài đặt chuẩn Windows.
 
-### 2. Trên iPhone / iPad & macOS (PWA)
+### 2. Trên macOS (Apple Silicon M1–M4 & Intel)
+1. Tải đúng bản `.dmg` cho máy Mac của bạn ([Apple Silicon](https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_AppleSilicon.dmg) hoặc [Intel](https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_v2.0.0_macOS_Intel.dmg)).
+2. Mở file `.dmg` và kéo **TickNeo.app** vào thư mục **Applications**.
+3. Lần đầu mở (vượt cảnh báo macOS Gatekeeper cho app cá nhân miễn phí), mở **Terminal** và chạy đúng 1 dòng:
+   ```bash
+   xattr -cr /Applications/TickNeo.app
+   ```
+
+### 3. Trên iPhone / iPad (Web App PWA)
 1. Mở **Safari** và truy cập [https://tickneo.cuongthethoi.com/app.html](https://tickneo.cuongthethoi.com/app.html).
-2. Đăng nhập bằng **ID / SĐT + Mật khẩu**, **Mã PIN 6 số** hoặc quét **Mã QR** từ app Windows.
-3. Bấm **Chia sẻ → Thêm vào Màn hình chính** (iPhone) hoặc **Add to Dock** (macOS) để dùng như app độc lập.
+2. Đăng nhập bằng tài khoản Cloud hoặc kết nối **Gist ID / GitHub Token** cá nhân (hoặc quét **Mã QR** từ app máy tính).
+3. Bấm **Chia sẻ → Thêm vào Màn hình chính** để dùng như ứng dụng độc lập.
 
 ---
 
@@ -55,7 +65,9 @@
 
 | File phát hành | Dung lượng | SHA-256 |
 | :--- | :---: | :--- |
-| `TickNeo_Setup_v2.0.0.exe` | *(Đang cập nhật sau khi build)* | `7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2` |
+| `TickNeo_Setup_v2.0.0.exe` | `47.14 MB` | `7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2` |
+| `TickNeo_v2.0.0_macOS_AppleSilicon.dmg` | `27.62 MB` | `CC1BA0334D89D263C6AA9815497DD901F24C9E9EF9A9EB2FDA45C29DDB336E51` |
+| `TickNeo_v2.0.0_macOS_Intel.dmg` | `29.15 MB` | `BA672B4599DACAF47B4E107D27AF20B562D160C30E80977BFBA6AE96D31B7A38` |
 
 ---
 
