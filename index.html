@@ -189,6 +189,16 @@
     .btn-green:hover { filter: brightness(1.07); color: #fff; background: linear-gradient(135deg, #10b981, #059669); }
     .btn-dark { background: rgba(15, 23, 42, 0.9); border-color: rgba(148, 163, 184, 0.24); color: #f8fafc; }
     .btn-dark:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.95); }
+    .btn-home-brand {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fbbf24;
+    }
+    .btn-home-brand:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.78);
+      color: #fde68a;
+    }
 
     /* Hero */
     .hero { padding: 66px 0 42px; text-align: center; scroll-margin-top: 76px; }
@@ -393,7 +403,9 @@
       .brand img { width: 30px; height: 30px; }
       .brand small { display: none; }
       .nav-links, .nav-dl-desktop { display: none; }
-      .nav-actions .btn { padding: 7px 11px; font-size: 12.5px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .btn { padding: 7px 10px; font-size: 12.5px; }
+      .btn-home-brand span { display: none; }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .demo-stats { grid-template-columns: repeat(2, 1fr); }
       .hero { padding: 40px 0 28px; }
@@ -425,6 +437,7 @@
           <a href="#support" data-vi="Ủng hộ" data-en="Support">Ủng hộ</a>
         </nav>
         <div class="nav-actions">
+          <a class="btn btn-sm btn-home-brand" href="https://www.cuongthethoi.com" target="_blank" rel="noopener" title="Về trang chủ Cường ThếThôi">🏠 <span>cuongthethoi.com</span></a>
           <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">🌐 EN</button>
           <a href="app.html" class="btn btn-sm btn-green" id="navLoginBtn" data-vi="🔐 Web App" data-en="🔐 Web App">🔐 Web App</a>
           <a href="#download" class="btn btn-sm btn-gold nav-dl-desktop" data-vi="⬇️ Tải miễn phí" data-en="⬇️ Free Download">⬇️ Tải miễn phí</a>
