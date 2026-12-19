@@ -1,0 +1,25 @@
+{
+  "name": "Việc Cần Làm — Hệ Thống NeoC",
+  "short_name": "Việc Cần Làm",
+  "description": "Quản lý việc thu âm, quay và duyệt của anh NeoC đồng bộ đa thiết bị.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#111113",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
