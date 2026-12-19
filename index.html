@@ -349,29 +349,43 @@
     details.faq[open] summary::after { content: "−"; }
     details.faq p { margin-top: 10px; color: var(--muted); font-size: 14.5px; }
 
-    /* Ecosystem & Support */
+    /* Ecosystem & Support — Đồng bộ 100% SweepNeo */
     .eco-card {
-      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: 0.2s ease;
+      background: var(--glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .eco-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
-    .eco-card.active { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .eco-card.active { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
     .eco-tag { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+    .eco-card h3 { font-size: 18px; font-weight: 800; margin: 6px 0; }
+    .eco-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .btn-pill { border-radius: 99px; padding: 12px 24px; font-size: 14.5px; }
+    .btn-pill-glass {
+      border-radius: 99px; padding: 12px 24px; font-size: 14.5px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn-pill-glass:hover { border-color: var(--border-glow); background: rgba(30, 41, 59, 0.85); color: #fff; }
     .support-box {
-      margin-top: 26px; padding: 24px 28px; border-radius: 20px;
-      background: linear-gradient(135deg, rgba(245, 201, 107, 0.09), rgba(16, 185, 129, 0.08));
-      border: 1px solid rgba(245, 201, 107, 0.28);
-      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+      margin-top: 26px; padding: 26px 30px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.1), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(245, 201, 107, 0.32);
+      display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
     }
+    .support-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .support-box p { font-size: 14px; color: var(--muted); max-width: 620px; }
+    .support-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 
-    /* Footer */
+    /* Footer — Đồng bộ 100% SweepNeo */
     footer {
-      border-top: 1px solid var(--border); padding: 34px 0 80px;
-      background: rgba(3, 5, 12, 0.88); color: var(--muted); font-size: 13.5px;
+      border-top: 1px solid var(--border); padding: 36px 0 84px;
+      text-align: center; background: rgba(3, 5, 12, 0.88); color: var(--muted); font-size: 13.5px;
     }
-    .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
-    .foot-links a:hover { color: var(--gold); }
+    .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    .footer-links a { color: var(--cyan); font-weight: 600; }
+    .footer-links a:hover { color: var(--gold); }
 
     /* Floating Bottom Bar giống KeepDriveNeo */
     .float-bar {
@@ -740,38 +754,38 @@
             <div class="eco-card active">
               <div>
                 <div class="eco-tag" style="color:var(--green);">Windows · macOS · iPhone · v2.0.0</div>
-                <h3 style="margin:6px 0;">✅ TickNeo</h3>
-                <p style="font-size:13.5px;color:var(--muted);" data-vi="Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone." data-en="AI task bridge (TickAI) &amp; daily task manager synced across Windows, macOS &amp; iPhone.">Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone.</p>
+                <h3>✅ TickNeo</h3>
+                <p data-vi="Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone." data-en="AI task bridge (TickAI) &amp; daily task manager synced across Windows, macOS &amp; iPhone.">Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone.</p>
               </div>
-              <a href="app.html" class="btn btn-green" style="width:100%;" data-vi="🔐 Mở Web App" data-en="🔐 Open Web App">🔐 Mở Web App</a>
+              <a href="#download" class="btn btn-green btn-pill" style="width:100%;" data-vi="⬇️ Tải TickNeo ngay" data-en="⬇️ Download TickNeo">⬇️ Tải TickNeo ngay</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Windows &amp; macOS · v1.1.0</div>
+                <h3>🧹 SweepNeo</h3>
+                <p data-vi="Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%." data-en="Safe, ad-free disk cleaner that moves junk to Trash by default, with a transparent Floating Broom widget.">Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%.</p>
+              </div>
+              <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-pill-glass" style="width:100%;" data-vi="Khám phá SweepNeo →" data-en="Explore SweepNeo →">Khám phá SweepNeo →</a>
             </div>
             <div class="eco-card">
               <div>
                 <div class="eco-tag">Windows &amp; macOS</div>
-                <h3 style="margin:6px 0;">🧹 SweepNeo</h3>
-                <p style="font-size:13.5px;color:var(--muted);" data-vi="Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%." data-en="Safe, ad-free disk cleaner that moves junk to Trash by default, with a transparent Floating Broom widget.">Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%.</p>
+                <h3>☁️ KeepDriveNeo</h3>
+                <p data-vi="Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng." data-en="Crash-safe Google Drive &amp; Multi-Cloud desktop manager built on rclone with zero-bandwidth Server-Side Copy.">Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng.</p>
               </div>
-              <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn" style="width:100%;" data-vi="Khám phá SweepNeo →" data-en="Explore SweepNeo →">Khám phá SweepNeo →</a>
-            </div>
-            <div class="eco-card">
-              <div>
-                <div class="eco-tag">Windows &amp; macOS</div>
-                <h3 style="margin:6px 0;">☁️ KeepDriveNeo</h3>
-                <p style="font-size:13.5px;color:var(--muted);" data-vi="Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng." data-en="Crash-safe Google Drive &amp; Multi-Cloud desktop manager built on rclone with zero-bandwidth Server-Side Copy.">Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng.</p>
-              </div>
-              <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn" style="width:100%;" data-vi="Khám phá KeepDriveNeo →" data-en="Explore KeepDriveNeo →">Khám phá KeepDriveNeo →</a>
+              <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-pill-glass" style="width:100%;" data-vi="Khám phá KeepDriveNeo →" data-en="Explore KeepDriveNeo →">Khám phá KeepDriveNeo →</a>
             </div>
           </div>
 
           <div class="support-box">
             <div>
-              <h3 style="font-size:18px;margin-bottom:4px;" data-vi="☕ Ủng hộ tác giả (NeoC)" data-en="☕ Support the Creator (NeoC)">☕ Ủng hộ tác giả (NeoC)</h3>
-              <p style="font-size:14px;color:var(--muted);" data-vi="Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!" data-en="Every tool in the NeoC ecosystem is free and ad-free. If TickNeo saves you time, consider buying NeoC a coffee!">Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!</p>
+              <h3 data-vi="☕ Ủng hộ tác giả (NeoC)" data-en="☕ Support the Creator (NeoC)">☕ Ủng hộ tác giả (NeoC)</h3>
+              <p data-vi="Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!" data-en="Every tool in the NeoC ecosystem is free and ad-free. If TickNeo saves you time, consider buying NeoC a coffee!">Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!</p>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a href="https://bio.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-gold" data-vi="☕ QR Ủng hộ (Bio NeoC)" data-en="☕ Donate QR (Bio NeoC)">☕ QR Ủng hộ (Bio NeoC)</a>
-              <a href="https://buymeacoffee.com/cuongthethoi" target="_blank" rel="noopener" class="btn">Buy Me a Coffee</a>
-              <a href="https://paypal.me/cuongneo" target="_blank" rel="noopener" class="btn">PayPal</a>
+            <div class="support-actions">
+              <a href="https://bio.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-gold btn-pill" data-vi="☕ QR Ủng hộ (Bio NeoC)" data-en="☕ Donate QR (Bio NeoC)">☕ QR Ủng hộ (Bio NeoC)</a>
+              <a href="https://buymeacoffee.com/cuongthethoi" target="_blank" rel="noopener" class="btn btn-pill-glass">Buy Me a Coffee</a>
+              <a href="https://paypal.me/cuongneo" target="_blank" rel="noopener" class="btn btn-pill-glass">PayPal</a>
             </div>
           </div>
         </div>
@@ -779,18 +793,17 @@
     </main>
 
     <footer>
-      <div class="container foot-inner">
-        <div>
-          <b style="color:#fff;">TickNeo</b> · <span data-vi="Phát triển bởi" data-en="Built by">Phát triển bởi</span> <b>NeoC</b> (<a href="https://www.cuongthethoi.com" target="_blank" rel="noopener" style="color:var(--gold);">cuongthethoi.com</a>)
+      <div class="container">
+        <div class="footer-links">
+          <a href="https://www.cuongthethoi.com" target="_blank" rel="noopener">🌐 cuongthethoi.com</a>
+          <a href="https://bio.cuongthethoi.com" target="_blank" rel="noopener">🔗 Bio NeoC</a>
+          <a href="https://www.cuongthethoi.com/2026/12/tickneo-phan-mem-nhac-viec-ai-va-quan-ly-viec-hang-ngay.html" target="_blank" rel="noopener" data-vi="📰 Bài viết giới thiệu" data-en="📰 Blog Post">📰 Bài viết giới thiệu</a>
+          <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener">🧹 SweepNeo</a>
+          <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener">☁️ KeepDriveNeo</a>
+          <a href="https://github.com/cuongneo/TickNeo" target="_blank" rel="noopener">⬇️ GitHub</a>
+          <a href="https://github.com/cuongneo/TickNeo/issues" target="_blank" rel="noopener" data-vi="💬 Góp ý &amp; Báo lỗi" data-en="💬 Feedback &amp; Issues">💬 Góp ý &amp; Báo lỗi</a>
         </div>
-        <div class="foot-links">
-          <a href="app.html" style="color:var(--green);font-weight:700;">🔐 Web App</a>
-          <a href="https://www.cuongthethoi.com" target="_blank" rel="noopener">cuongthethoi.com</a>
-          <a href="https://bio.cuongthethoi.com" target="_blank" rel="noopener">Bio NeoC</a>
-          <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener">SweepNeo</a>
-          <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener">KeepDriveNeo</a>
-          <a href="https://github.com/cuongneo/TickNeo" target="_blank" rel="noopener">GitHub</a>
-        </div>
+        <p><strong>TickNeo</strong> · <span data-vi="Phát triển bởi" data-en="Built by">Phát triển bởi</span> <strong>NeoC</strong> · © 2026 cuongthethoi.com</p>
       </div>
     </footer>
   </div>
