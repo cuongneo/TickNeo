@@ -181,14 +181,14 @@
         <div class="sub">Dữ liệu lưu riêng tư trên Secret Gist của anh NeoC</div>
       </div>
     </div>
-    <p style="font-size:13px;color:var(--muted);">Nhập <b>ID &amp; Mật khẩu</b> của anh (hoặc quét mã QR từ app Windows) để mở bảng việc.</p>
+    <p style="font-size:13px;color:var(--muted);">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
     <div class="form-row">
-      <label>ID đăng nhập</label>
-      <input id="inUser" type="text" autocomplete="username" placeholder="neoc" onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+      <label>ID hoặc Số điện thoại (bỏ trống nếu dùng PIN)</label>
+      <input id="inUser" type="text" autocomplete="username" placeholder="ID hoặc SĐT..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
     </div>
     <div class="form-row">
-      <label>Mật khẩu</label>
-      <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
+      <label>Mật khẩu hoặc Mã PIN</label>
+      <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
     </div>
     <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:8px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
     <details style="margin-top:14px;font-size:12px;color:var(--muted);">
@@ -897,7 +897,7 @@ function toggleTheme() {
   document.body.classList.toggle("light");
   localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
 }
-const EMBEDDED_VAULT = {"s":"K5XTfoFqdUtvcY7zyvriTA==","i":"9WA1EeQNMlTfEOxz","c":"VvZSFsz6V6Ma+/uWnQIgzZ3sd0stDEuWEfMktawilxR8jrHLZcFLHh2hJ6noym0GaLHqEk1oKdMajy+BR5txEqhop0mCPh5M3XihHLaFbKOMRHChSjBAV0MlOSnFUZO19QKIx2NZsSvwwG93RTU="};
+const EMBEDDED_VAULTS = [{"s":"x5d9sDnuAyU9GknkZ3V0pA==","i":"5g1KV3SSkDWxRydd","c":"BKU4LKHRxHhjRymK2wQgigCFTRNB37btf0Hdrc71YaWaHHXbkoK83fJ4h6o7grHGXpXVUWYY6KaM/mhCr4PEuH3T2kfNqg2PIbCHWtIfv1WixxYrUQ4DvYCgVHC8sYgOMDxE/tp+h7ie8IgpOhM="},{"s":"vsLoKQ9N/bG+NTni/rgSXg==","i":"kBmvd2c8ydUMpIyY","c":"R81fOdNWOi2o9YH4Gc8pRk5ID+openL9YCyoaqUmCOElk/RQZsqA1ADToK4mv49/LXavFX2OBxyHJZYLZDLueA2azRgA+/Um42sIlb8cKL+1ON74Z4Ri0uOLVapETVUXFcUon8lYrxopNlVoO/E="},{"s":"7oiYtQv34yHJOGn2Z6fNKg==","i":"xWdDS0cf7SiLDmzZ","c":"py5UVE/HqYwxaEh+XtsWl1t+hgBN+PbAkfufqTMxYkibSuWw1xcEdl31lW5lsMNLXx+NpuTWDO5rKGy2e7cmfsWs4X2EKTf/LG2y37E+nOwCeTP1KAf9JCya+nnYq8O6LaNkn4NAEJbqPxKhowo="},{"s":"dHfT2soBxkvGx48NGfAm9g==","i":"4L1VGzzrebMzTQd/","c":"w6L3Mx84qkeQtP32kq+8Oacu1uRblDeGw75f36u5ezOMuSvy5vuBKtJSDVR8JqKrF2Ds01zg/Gr6K24MjVIFV/SH9kd+2ED0iWDjfX7s0gDl3UORyNW9UYiOVDmR2J3RYpxr9cKJkloiEu80BmE="},{"s":"3pC7FOM/JXMRsSC2j/2rhA==","i":"KWYEanIpFkl0r8fU","c":"/Tuhe8VLvWKgKhhlmdCTmNJY+btcAv6XWAc7IkN6LupPvfR5x8P7gE2sgicSA3mrT+3x9xOK7ers2T2qppwFommG1OR9VPnHKYUDwTTcSPjnYrvFSBY7y4jzaYXlpTs33hU/jBoQ4huvb1cReCo="}];
 
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -906,34 +906,47 @@ function b64ToBytes(b64) {
   return arr;
 }
 
+async function tryUnlockVault(secret) {
+  const enc = new TextEncoder();
+  for (const v of EMBEDDED_VAULTS) {
+    try {
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(v.s), iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(v.i) },
+        aesKey,
+        b64ToBytes(v.c)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    } catch {}
+  }
+  return null;
+}
+
 async function loginWithIdPass() {
   const u = document.getElementById("inUser").value.trim().toLowerCase();
-  const p = document.getElementById("inPass").value;
-  if (!u || !p) return showToast("⚠️ Nhập đủ ID và Mật khẩu!");
+  const p = document.getElementById("inPass").value.trim();
+  if (!p) return showToast("⚠️ Nhập Mật khẩu hoặc Mã PIN!");
   const btn = document.getElementById("btnLoginId");
   btn.disabled = true; btn.textContent = "⏳ Đang mở khóa...";
   try {
-    const enc = new TextEncoder();
-    const baseKey = await crypto.subtle.importKey("raw", enc.encode(`${u}:${p}`), "PBKDF2", false, ["deriveKey"]);
-    const aesKey = await crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: b64ToBytes(EMBEDDED_VAULT.s), iterations: 100000, hash: "SHA-256" },
-      baseKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["decrypt"]
-    );
-    const plainBuf = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: b64ToBytes(EMBEDDED_VAULT.i) },
-      aesKey,
-      b64ToBytes(EMBEDDED_VAULT.c)
-    );
-    const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+    const candidates = u ? [`${u}:${p}`, `PIN:${p}`] : [`PIN:${p}`];
+    let parsed = null;
+    for (const c of candidates) {
+      parsed = await tryUnlockVault(c);
+      if (parsed) break;
+    }
+    if (!parsed) return showToast("❌ Sai ID hoặc Mật khẩu/PIN!");
     localStorage.setItem(STORAGE_GIST, parsed.gist);
     localStorage.setItem(STORAGE_TOKEN, parsed.token);
     await bootApp();
     showToast("✅ Đăng nhập thành công!");
-  } catch {
-    showToast("❌ Sai ID hoặc Mật khẩu!");
   } finally {
     btn.disabled = false; btn.textContent = "🔓 Đăng nhập";
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "vieccanlam-pwa-v1.0.7";
+const CACHE_NAME = "vieccanlam-pwa-v1.0.8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
