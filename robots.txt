@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /app.html
-Sitemap: https://vieccanlam.cuongthethoi.com/sitemap.xml
+Sitemap: https://tickneo.cuongthethoi.com/sitemap.xml

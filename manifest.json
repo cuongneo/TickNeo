@@ -1,7 +1,7 @@
 {
-  "name": "Việc Cần Làm — Hệ Thống NeoC",
-  "short_name": "Việc Cần Làm",
-  "description": "Quản lý việc thu âm, quay và duyệt của anh NeoC đồng bộ đa thiết bị.",
+  "name": "TickNeo — Nhắc Việc AI & Hằng Ngày",
+  "short_name": "TickNeo",
+  "description": "Nhắc việc thông minh cho quy trình làm việc với AI (Antigravity, Claude, ChatGPT, Cursor) & Quản lý việc hằng ngày, đồng bộ 2 chiều đa thiết bị.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",

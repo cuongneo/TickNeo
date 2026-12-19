@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Việc Cần Làm (ViecCanLam) — Quản lý công việc gọn sạch, đồng bộ đa thiết bị | NeoC</title>
-  <meta name="description" content="ViecCanLam là phần mềm quản lý việc cần làm cho Windows kết hợp Web App PWA cho iPhone & macOS. Lưu trữ Markdown gốc, bảng báo cáo AI tức thì, đồng bộ 2 chiều riêng tư, 0 quảng cáo." />
-  <meta name="keywords" content="ViecCanLam, Việc Cần Làm, quản lý công việc Windows, Markdown task manager, PWA iPhone macOS, NeoC, cuongthethoi" />
+  <title>TickNeo — Nhắc Việc AI (TickAI) &amp; Quản Lý Việc Hằng Ngày | NeoC</title>
+  <meta name="description" content="TickNeo kết hợp 2 tab: TickAI kết nối Antigravity, Claude, ChatGPT, Cursor qua file Markdown tự quét + Việc Hằng Ngày nhắc giờ Windows Toast. Đồng bộ Cloud 2 chiều Windows, iPhone & macOS." />
+  <meta name="keywords" content="TickNeo, TickAI, nhắc việc AI, Antigravity, Claude Code, ChatGPT, Markdown task manager, quản lý việc hằng ngày, PWA iPhone macOS, NeoC, cuongthethoi" />
   <meta name="author" content="NeoC (cuongthethoi.com)" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#03050c" />
-  <link rel="canonical" href="https://vieccanlam.cuongthethoi.com/" />
+  <link rel="canonical" href="https://tickneo.cuongthethoi.com/" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Việc Cần Làm — NeoC" />
-  <meta property="og:url" content="https://vieccanlam.cuongthethoi.com/" />
-  <meta property="og:title" content="Việc Cần Làm — Quản lý đầu việc gọn sạch, đồng bộ 2 chiều mọi thiết bị" />
-  <meta property="og:description" content="Phần mềm Windows native + Web App cho iPhone & macOS. Lưu file Markdown gốc, báo cáo AI 1 chạm, mã hóa AES-256 riêng tư, 0 quảng cáo." />
-  <meta property="og:image" content="https://vieccanlam.cuongthethoi.com/og-banner.png" />
+  <meta property="og:site_name" content="TickNeo — NeoC" />
+  <meta property="og:url" content="https://tickneo.cuongthethoi.com/" />
+  <meta property="og:title" content="TickNeo v2.0 — Nhắc Việc AI & Quản Lý Việc Hằng Ngày" />
+  <meta property="og:description" content="2 Tab thực chiến: TickAI tự quét thư mục dự án AI (Antigravity, Claude, ChatGPT, Cursor) + Việc Hằng Ngày nhắc giờ. Đồng bộ Cloud 2 chiều mã hóa AES-256." />
+  <meta property="og:image" content="https://tickneo.cuongthethoi.com/og-banner.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="vi_VN" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Việc Cần Làm (ViecCanLam) — Quản lý công việc Markdown đa thiết bị | NeoC" />
-  <meta name="twitter:description" content="Windows Native + iPhone & macOS PWA. Đồng bộ Cloud 2 chiều mã hóa AES-256, báo cáo AI 1 chạm, 0 quảng cáo." />
-  <meta name="twitter:image" content="https://vieccanlam.cuongthethoi.com/og-banner.png" />
+  <meta name="twitter:title" content="TickNeo v2.0 — Nhắc Việc AI & Việc Hằng Ngày | NeoC" />
+  <meta name="twitter:description" content="Windows Native + iPhone & macOS PWA. Kết nối AI qua Markdown Auto-Scan + Quản lý việc hằng ngày, mã hóa AES-256, 0 quảng cáo." />
+  <meta name="twitter:image" content="https://tickneo.cuongthethoi.com/og-banner.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,13 +39,13 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "ViecCanLam (Việc Cần Làm)",
+        "name": "TickNeo",
         "operatingSystem": "Windows 10, Windows 11, iOS (PWA), macOS (PWA)",
         "applicationCategory": "ProductivityApplication",
-        "softwareVersion": "1.0.6",
-        "url": "https://vieccanlam.cuongthethoi.com/",
-        "downloadUrl": "https://github.com/cuongneo/viec-can-lam/releases/latest",
-        "image": "https://vieccanlam.cuongthethoi.com/og-banner.png",
+        "softwareVersion": "2.0.0",
+        "url": "https://tickneo.cuongthethoi.com/",
+        "downloadUrl": "https://github.com/cuongneo/TickNeo/releases/latest",
+        "image": "https://tickneo.cuongthethoi.com/og-banner.png",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "author": { "@type": "Person", "name": "NeoC", "url": "https://www.cuongthethoi.com" }
       },
@@ -364,9 +364,9 @@
     <header class="nav">
       <div class="nav-inner">
         <a href="./" class="brand">
-          <img src="icon-192.png" alt="Việc Cần Làm Logo" />
-          <span>Việc Cần Làm</span>
-          <span class="ver">v1.0.6</span>
+          <img src="icon-192.png" alt="TickNeo Logo" />
+          <span>TickNeo</span>
+          <span class="ver">v2.0.0</span>
         </a>
         <nav class="nav-links">
           <a href="#features">Tính năng</a>
@@ -385,20 +385,20 @@
     <main>
       <section class="hero">
         <div class="container">
-          <div class="pill">✨ Hệ sinh thái phần mềm NeoC · Miễn phí &amp; 0 quảng cáo</div>
-          <h1>Quản lý việc cần làm gọn sạch, đồng bộ 2 chiều mọi thiết bị.</h1>
+          <div class="pill">✨ TickNeo v2.0 · Hệ sinh thái NeoC · Miễn phí &amp; 0 quảng cáo</div>
+          <h1>Nhắc việc cho trợ lý AI &amp; Quản lý việc hằng ngày trong 1 ứng dụng.</h1>
           <p class="lead">
-            Thiết kế tối ưu cho quy trình quay dựng, thu âm và phối hợp trợ lý AI. Lưu trực tiếp bằng file Markdown (<code>.md</code>) trên Windows, đồng bộ Cloud riêng tư sang iPhone &amp; macOS chỉ với 1 lần đăng nhập.
+            <b>Tab 1 (`TickAI`)</b> kết nối trực tiếp Antigravity, Claude, ChatGPT, Cursor qua file <code>.md</code> tự động quét. <b>Tab 2 (`Việc Hằng Ngày`)</b> nhắc giờ, lặp lịch &amp; Subtasks — đồng bộ Cloud 2 chiều Windows, iPhone &amp; macOS.
           </p>
           <div class="hero-actions">
-            <a href="app.html" class="btn btn-green btn-lg" id="heroLoginBtn">🔐 Đăng nhập xem việc ngay</a>
-            <a href="#download" class="btn btn-gold btn-lg">⬇️ Tải bản Windows (v1.0.6)</a>
+            <a href="app.html" class="btn btn-green btn-lg" id="heroLoginBtn">🔐 Đăng nhập TickNeo Web</a>
+            <a href="#download" class="btn btn-gold btn-lg">⬇️ Tải bản Windows (v2.0.0)</a>
           </div>
           <div class="hero-meta">
-            <span>✅ Windows 10/11 Native</span>
-            <span>✅ Web App PWA cho iPhone &amp; macOS</span>
-            <span>✅ Mã hóa AES-256 riêng tư</span>
-            <span>✅ 0 quảng cáo · 0 chạy ngầm nặng máy</span>
+            <span>🤖 TickAI · Auto-Scan thư mục AI</span>
+            <span>📅 Việc Hằng Ngày · Windows Toast</span>
+            <span>☁️ Đồng bộ iPhone &amp; macOS PWA</span>
+            <span>🔐 Mã hóa AES-256 · 0 quảng cáo</span>
           </div>
 
           <!-- Interactive Mini Demo -->
@@ -450,34 +450,34 @@
           </div>
           <div class="grid-3">
             <div class="card">
-              <div class="card-ico">📝</div>
-              <h3>Lưu trữ Markdown gốc 100%</h3>
-              <p>Đọc và ghi thẳng vào file <code>VIEC-ANH-CAN-LAM.md</code> trên máy tính. Toàn quyền sở hữu dữ liệu, tương thích hoàn hảo với mọi công cụ AI.</p>
+              <div class="card-ico">🤖</div>
+              <h3>Tab 1: TickAI — Kết nối mọi công cụ AI</h3>
+              <p>Cài đặt lần đầu 3 bước: chọn AI (Antigravity, Claude, ChatGPT, Cursor) → chọn thư mục Project → chọn file <code>.md</code> hoặc bật <b>Auto-Scan</b> tự quét cả Bảng &amp; Checklist <code>- [ ]</code>.</p>
             </div>
             <div class="card">
-              <div class="card-ico">⚡</div>
-              <h3>Bảng báo cáo AI tức thì</h3>
-              <p>Tick xong việc nào là tự động gom nhóm theo từng phiên chat tương ứng và tạo sẵn câu lệnh copy 1 chạm, tiết kiệm tối đa thời gian nhắn lại.</p>
+              <div class="card-ico">📋</div>
+              <h3>1 chạm Copy Rule dạy AI &amp; Báo xong</h3>
+              <p>Tích hợp sẵn mẫu Rule cho <code>GEMINI.md</code>, <code>CLAUDE.md</code>, <code>.cursorrules</code>. Tick xong việc là tự gom nhóm theo phiên chat để copy báo AI chạy tiếp.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">📅</div>
+              <h3>Tab 2: Việc Hằng Ngày (TickDaily)</h3>
+              <p>Chia sẵn Hôm nay / Sắp tới / Hộp thư / Đã xong, nhắc giờ bằng Windows Toast, lặp hằng ngày/tuần/tháng, Subtasks và đẩy việc từ TickAI sang chỉ với 1 chạm.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">👀</div>
+              <h3>File Watcher thời gian thực</h3>
+              <p>Không tốn 1 token AI nào: trợ lý AI vừa ghi việc mới vào file <code>.md</code> là TickNeo tự động nhận diện và cập nhật lên màn hình sau 3 giây.</p>
             </div>
             <div class="card">
               <div class="card-ico">☁️</div>
               <h3>Đồng bộ Cloud riêng tư 24/7</h3>
-              <p>Tự động đồng bộ 2 chiều qua Secret Gist được mã hóa AES-256-GCM. Ngay cả khi tắt PC ở nhà, bạn vẫn xem &amp; tick việc bằng 4G trên iPhone.</p>
-            </div>
-            <div class="card">
-              <div class="card-ico">📱</div>
-              <h3>Đăng nhập ID/PIN hoặc QR 1 chạm</h3>
-              <p>Quét mã QR ngay từ app Windows hoặc đăng nhập nhanh bằng ID/SĐT + Mật khẩu hay mã PIN 6 số trên bất kỳ thiết bị nào.</p>
+              <p>Đồng bộ 2 chiều cả 2 tab qua Secret Gist được mã hóa AES-256-GCM. Đăng nhập siêu nhanh bằng ID/Mật khẩu, Mã PIN 6 số hoặc Quét QR trên iPhone &amp; macOS.</p>
             </div>
             <div class="card">
               <div class="card-ico">📜</div>
-              <h3>Lịch sử 50 mục &amp; Khôi phục</h3>
-              <p>Lỡ tay tick nhầm hoặc xóa nhầm việc? Mở mục Lịch sử và bấm khôi phục nguyên trạng chỉ với 1 lần chạm, không bao giờ mất dữ liệu.</p>
-            </div>
-            <div class="card">
-              <div class="card-ico">📂</div>
-              <h3>Mở nhanh thư mục &amp; Phím tắt</h3>
-              <p>Bấm mở thẳng thư mục dự án trong Windows Explorer, lọc tức thì theo dự án/ưu tiên, hỗ trợ Sáng/Tối và phím tắt <code>Ctrl+F</code>, <code>Ctrl+N</code>.</p>
+              <h3>Lịch sử 50 mục &amp; Mở nhanh thư mục</h3>
+              <p>Khôi phục 1 chạm nếu lỡ xóa nhầm, mở thẳng thư mục dự án trong Windows Explorer, hỗ trợ Sáng/Tối và phím tắt <code>Ctrl+F</code>, <code>Ctrl+N</code>.</p>
             </div>
           </div>
         </div>
@@ -519,12 +519,12 @@
             <div class="card">
               <div class="card-ico">🪟</div>
               <h3>PC Windows chính</h3>
-              <p>Cài đặt bản <code>ViecCanLam_Setup_v1.0.6.exe</code>, ghim thanh Taskbar, tự khởi động cùng Windows và đồng bộ trực tiếp với ổ đĩa <code>E:\</code>.</p>
+              <p>Cài đặt bản <code>TickNeo_Setup_v2.0.0.exe</code>, ghim thanh Taskbar, tự khởi động cùng Windows và đồng bộ trực tiếp với thư mục dự án AI trên máy.</p>
             </div>
             <div class="card">
               <div class="card-ico">📱</div>
               <h3>iPhone / iPad</h3>
-              <p>Mở <code>vieccanlam.cuongthethoi.com</code> bằng Safari → Đăng nhập → bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> để dùng như app riêng.</p>
+              <p>Mở <code>tickneo.cuongthethoi.com</code> bằng Safari → Đăng nhập → bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> để dùng cả 2 tab như app riêng.</p>
             </div>
             <div class="card">
               <div class="card-ico">💻</div>
@@ -545,18 +545,18 @@
             <div class="dl-card featured">
               <div>
                 <span class="dl-badge">🪟 WINDOWS 10 / 11 (64-BIT)</span>
-                <h3>ViecCanLam Setup v1.0.6</h3>
-                <p style="color:var(--muted);font-size:14px;">Bộ cài đặt chuẩn Windows (.exe), tự tạo shortcut Desktop/Start Menu, tích hợp đồng bộ Cloud 2 chiều &amp; tạo mã QR.</p>
+                <h3>TickNeo Setup v2.0.0</h3>
+                <p style="color:var(--muted);font-size:14px;">Bộ cài đặt chuẩn Windows (.exe), tích hợp đủ 2 tab TickAI + Việc Hằng Ngày, Onboarding 3 bước, nhắc giờ Windows Toast &amp; Cloud Sync 2 chiều.</p>
                 <ul class="dl-list">
-                  <li>• Phiên bản: <b>v1.0.6</b> · Dung lượng: <b>47.05 MB</b></li>
-                  <li>• Hỗ trợ cài đè cập nhật giữ nguyên toàn bộ cài đặt cũ</li>
+                  <li>• Phiên bản: <b>v2.0.0</b> · Dung lượng: <b id="dlSize">47.14 MB</b></li>
+                  <li>• Tự động kế thừa toàn bộ cài đặt &amp; lịch sử cũ từ ViecCanLam</li>
                   <li>• Có sẵn trình gỡ cài đặt chuẩn trong Windows Settings</li>
                 </ul>
               </div>
               <div>
-                <a href="https://github.com/cuongneo/viec-can-lam/releases/download/v1.0.6/ViecCanLam_Setup_v1.0.6.exe" class="btn btn-gold btn-lg" style="width:100%;">⬇️ Tải ViecCanLam_Setup_v1.0.6.exe</a>
+                <a href="https://github.com/cuongneo/TickNeo/releases/download/v2.0.0/TickNeo_Setup_v2.0.0.exe" class="btn btn-gold btn-lg" style="width:100%;">⬇️ Tải TickNeo_Setup_v2.0.0.exe</a>
                 <div class="sha-box">
-                  <span>SHA-256: C5CD8E6553E761038A86AF9E7EE76B5DF71AC10F100B7C7958C166BE3D7E2428</span>
+                  <span id="shaText">SHA-256: 7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2</span>
                   <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="copySha(this)">Copy</button>
                 </div>
               </div>
@@ -576,7 +576,7 @@
               <div>
                 <a href="app.html" class="btn btn-green btn-lg" style="width:100%;">🔐 Mở Web App &amp; Đăng nhập</a>
                 <p style="margin-top:12px;font-size:12.5px;color:var(--muted);text-align:center;">
-                  Xem đầy đủ các bản phát hành trên <a href="https://github.com/cuongneo/viec-can-lam/releases" target="_blank" style="color:var(--gold);text-decoration:underline;">GitHub Releases</a>
+                  Xem đầy đủ các bản phát hành trên <a href="https://github.com/cuongneo/TickNeo/releases" target="_blank" style="color:var(--gold);text-decoration:underline;">GitHub Releases</a>
                 </p>
               </div>
             </div>
@@ -619,9 +619,9 @@
           <div class="grid-3">
             <div class="eco-card active">
               <div>
-                <div class="eco-tag" style="color:var(--green);">Đang xem · v1.0.6</div>
-                <h3 style="margin:6px 0;">📋 Việc Cần Làm</h3>
-                <p style="font-size:13.5px;color:var(--muted);">Quản lý đầu việc Markdown cho Windows kết hợp Web App PWA đồng bộ 2 chiều iPhone &amp; macOS.</p>
+                <div class="eco-tag" style="color:var(--green);">Đang xem · v2.0.0</div>
+                <h3 style="margin:6px 0;">✅ TickNeo</h3>
+                <p style="font-size:13.5px;color:var(--muted);">Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / iPhone / macOS.</p>
               </div>
               <a href="app.html" class="btn btn-green" style="width:100%;">🔐 Mở Web App</a>
             </div>
@@ -661,7 +661,7 @@
     <footer>
       <div class="container foot-inner">
         <div>
-          <b style="color:#fff;">Việc Cần Làm (ViecCanLam)</b> · Phát triển bởi <b>NeoC</b> (<a href="https://www.cuongthethoi.com" target="_blank" style="color:var(--gold);">cuongthethoi.com</a>)
+          <b style="color:#fff;">TickNeo</b> · Phát triển bởi <b>NeoC</b> (<a href="https://www.cuongthethoi.com" target="_blank" style="color:var(--gold);">cuongthethoi.com</a>)
         </div>
         <div class="foot-links">
           <a href="app.html" style="color:var(--green);font-weight:700;">🔐 Đăng nhập</a>
@@ -669,7 +669,7 @@
           <a href="https://bio.cuongthethoi.com" target="_blank">Bio NeoC</a>
           <a href="https://sweepneo.cuongthethoi.com" target="_blank">SweepNeo</a>
           <a href="https://keepdriveneo.cuongthethoi.com" target="_blank">KeepDriveNeo</a>
-          <a href="https://github.com/cuongneo/viec-can-lam" target="_blank">GitHub</a>
+          <a href="https://github.com/cuongneo/TickNeo" target="_blank">GitHub</a>
         </div>
       </div>
     </footer>
@@ -729,7 +729,7 @@
     }
 
     function copySha(btn) {
-      navigator.clipboard.writeText("C5CD8E6553E761038A86AF9E7EE76B5DF71AC10F100B7C7958C166BE3D7E2428").then(() => {
+      navigator.clipboard.writeText("7F0F30BA8E354EEE1DD75D40B325EDB1C14B65CB6A649AE8EEBA886ACAFCBAF2").then(() => {
         const old = btn.textContent;
         btn.textContent = "✅ Đã copy";
         setTimeout(() => btn.textContent = old, 1400);

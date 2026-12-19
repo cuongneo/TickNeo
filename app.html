@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Việc Cần Làm">
+<meta name="apple-mobile-web-app-title" content="TickNeo">
 <meta name="theme-color" content="#111113">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Việc Cần Làm — Hệ Thống NeoC</title>
+<title>TickNeo — Nhắc Việc AI &amp; Hằng Ngày</title>
 <style>
   :root {
     --bg: #111113; --card: #19191d; --card-2: #222228; --border: #2c2c34;
@@ -155,6 +155,37 @@
   .mobile-filter-toggle { display: none; }
   .filter-selects { display: flex; flex-wrap: wrap; gap: 8px; }
   .task-mobile-top { display: none; }
+  .pwa-tabs {
+    display: inline-flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; gap: 3px; margin-top: 8px;
+  }
+  .pwa-tab {
+    padding: 6px 12px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 700; min-height: 32px;
+  }
+  .pwa-tab.active { background: var(--accent); color: #111; }
+  .pwa-tab .tbadge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.22); margin-left: 4px; }
+  .daily-quick {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .daily-qrow { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .daily-qrow input, .daily-qrow select { font-size: 13px; padding: 7px 9px; }
+  .daily-views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .daily-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; min-height: 30px; }
+  .daily-pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .daily-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; margin-bottom: 9px;
+  }
+  .daily-card.done { opacity: .62; }
+  .daily-card.done .dc-title { text-decoration: line-through; color: var(--muted); }
+  .daily-card.overdue { border-color: var(--red); }
+  .dc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dc-left { display: flex; align-items: flex-start; gap: 9px; flex: 1; min-width: 0; }
+  .dc-title { font-weight: 700; font-size: 14px; word-break: break-word; }
+  .dc-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+  .dc-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
   /* Mobile responsive: tối ưu cực gọn cho iPhone */
   @media (max-width: 768px) {
     .wrap { padding: 8px 10px; }
@@ -208,8 +239,8 @@
     <div class="title-block" style="margin-bottom:12px;">
       <img src="icon-192.png" alt="Logo">
       <div>
-        <h2 style="margin:0;color:var(--accent);font-size:17px;">Kết nối Việc Cần Làm (Đa thiết bị)</h2>
-        <div class="sub">Dữ liệu lưu riêng tư trên Secret Gist của anh NeoC</div>
+        <h2 style="margin:0;color:var(--accent);font-size:17px;">Đăng nhập TickNeo Cloud</h2>
+        <div class="sub">Đồng bộ 2 chiều cả TickAI &amp; Việc Hằng Ngày</div>
       </div>
     </div>
     <p style="font-size:13px;color:var(--muted);">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
@@ -222,7 +253,7 @@
       <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
     </div>
     <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:8px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
-    <a href="./" style="display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu Việc Cần Làm</a>
+    <a href="./" style="display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
     <details style="margin-top:14px;font-size:12px;color:var(--muted);">
       <summary style="cursor:pointer;">Kết nối nâng cao (nhập tay Gist ID / Token)</summary>
       <div class="form-row" style="margin-top:8px;">
@@ -245,13 +276,13 @@
         <div class="title-block">
           <img src="icon-192.png" alt="Logo">
           <div>
-            <h1>Việc Cần Làm — NeoC <span class="ver-badge">Cloud PWA</span></h1>
+            <h1>TickNeo <span class="ver-badge">v2.0 Cloud</span></h1>
             <div class="sub" id="subInfo">Đang tải...</div>
           </div>
         </div>
         <div class="actions">
-          <button class="primary" onclick="openAddModal()">➕ Thêm việc</button>
-          <button onclick="openHistoryModal()">📜 Lịch sử</button>
+          <button class="primary" id="btnAddTop" onclick="openAddModal()">➕ Thêm việc</button>
+          <button id="btnHistTop" onclick="openHistoryModal()">📜 Lịch sử</button>
           <button id="btnToggleAll" onclick="toggleSelectAll()">☑️ Chọn tất cả</button>
           <button id="btnDeleteSelected" class="danger" onclick="deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
           <button onclick="syncFromCloud(true)">🔄 Đồng bộ</button>
@@ -261,6 +292,12 @@
         </div>
       </header>
 
+      <div class="pwa-tabs">
+        <button class="pwa-tab active" id="pwaTabAI" onclick="switchPwaTab('ai')">🤖 TickAI <span class="tbadge" id="pwaBadgeAI">0</span></button>
+        <button class="pwa-tab" id="pwaTabDaily" onclick="switchPwaTab('daily')">📅 Việc Hằng Ngày <span class="tbadge" id="pwaBadgeDaily">0</span></button>
+      </div>
+
+      <div id="aiHeaderExtra">
       <div class="stats" id="statsBar"></div>
 
       <div class="filters">
@@ -285,19 +322,45 @@
 
       <div class="report-panel" id="reportPanel">
         <div class="report-head">
-          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc — Copy dòng dưới dán vào phiên Antigravity:</div>
+          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc — Copy dòng dưới dán vào phiên AI:</div>
           <div class="actions">
             <button onclick="copyAllReports()">📋 Copy tất cả</button>
-            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong & Lưu Cloud</button>
+            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong &amp; Lưu Cloud</button>
             <button onclick="clearSelection()">🧹 Bỏ chọn</button>
           </div>
         </div>
         <div id="reportList"></div>
       </div>
+      </div>
     </div>
   </div>
 
   <div class="main" id="contentArea"></div>
+  <div class="main" id="dailyArea" style="display:none;">
+    <div class="daily-quick">
+      <div class="daily-qrow">
+        <input id="dqTitle" type="text" placeholder="➕ Nhập việc hằng ngày rồi bấm Thêm..." style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter')addDailyPwa()">
+        <button class="primary" onclick="addDailyPwa()">➕ Thêm</button>
+      </div>
+      <div class="daily-qrow">
+        <input id="dqDate" type="date">
+        <input id="dqTime" type="time">
+        <select id="dqRepeat">
+          <option value="none">Không lặp</option>
+          <option value="daily">Hằng ngày</option>
+          <option value="weekly">Hằng tuần</option>
+          <option value="monthly">Hằng tháng</option>
+        </select>
+        <select id="dqPrio">
+          <option value="high">🔴 Cao</option>
+          <option value="medium" selected>🟡 Trung bình</option>
+          <option value="low">⚪ Thấp</option>
+        </select>
+      </div>
+    </div>
+    <div class="daily-views" id="dailyViewsPwa"></div>
+    <div id="dailyListPwa"></div>
+  </div>
 </div>
 
 <!-- Modal Thêm / Sửa -->
@@ -373,6 +436,9 @@ const STORAGE_COLLAPSED = "vcl_collapsed";
 let state = {
   mdText: "",
   history: [],
+  daily: [],
+  activeTab: localStorage.getItem("tickneo_pwa_tab") || "ai",
+  dailyView: "today",
   data: { updatedAt: "", projects: [] },
   selectedIds: new Set(),
   statMode: "ALL",
@@ -380,6 +446,11 @@ let state = {
   gistUpdatedAt: "",
   isSyncing: false
 };
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
 
 const TARGET_CHAT_MAP = [
   [/cường thếthôi|cuongthethoi/i, "Video - Cường ThếThôi (hoặc Hỏi/đáp - Cường ThếThôi)"],
@@ -570,6 +641,7 @@ async function syncFromCloud(manual = false) {
     state.gistUpdatedAt = g.updated_at;
     const mdFile = g.files["VIEC-ANH-CAN-LAM.md"];
     const histFile = g.files["viec-history.json"];
+    const dailyFile = g.files["tickneo-daily.json"];
     if (mdFile && typeof mdFile.content === "string") {
       state.mdText = mdFile.content;
       state.data = parseMarkdown(state.mdText);
@@ -577,8 +649,15 @@ async function syncFromCloud(manual = false) {
     if (histFile && typeof histFile.content === "string") {
       try { state.history = JSON.parse(histFile.content); } catch {}
     }
+    if (dailyFile && typeof dailyFile.content === "string") {
+      try {
+        const parsedDaily = JSON.parse(dailyFile.content);
+        state.daily = Array.isArray(parsedDaily) ? parsedDaily : [];
+      } catch {}
+    }
     populateProjectSelects();
     render();
+    renderDailyPwa();
     if (manual) showToast("☁️ Đã đồng bộ mới nhất từ Cloud!");
   } catch (e) {
     if (manual) showToast("⚠️ Lỗi đồng bộ: " + e.message);
@@ -587,18 +666,146 @@ async function syncFromCloud(manual = false) {
   }
 }
 
-async function pushToCloud(newMd, newHistory) {
+async function pushToCloud(newMd, newHistory, newDaily = null) {
   const files = {
     "VIEC-ANH-CAN-LAM.md": { content: newMd },
-    "viec-history.json": { content: JSON.stringify(newHistory.slice(0, 50), null, 2) }
+    "viec-history.json": { content: JSON.stringify(newHistory.slice(0, 50), null, 2) },
+    "tickneo-daily.json": { content: JSON.stringify(newDaily !== null ? newDaily : state.daily, null, 2) }
   };
   const g = await gistApi("PATCH", { files });
   state.gistUpdatedAt = g.updated_at;
   state.mdText = newMd;
   state.history = newHistory.slice(0, 50);
+  if (newDaily !== null) state.daily = newDaily;
   state.data = parseMarkdown(newMd);
   populateProjectSelects();
   render();
+  renderDailyPwa();
+}
+
+function updatePwaBadges() {
+  const aiN = getAllTasks().length;
+  const dN = (state.daily || []).filter(t => !t.done).length;
+  const b1 = document.getElementById("pwaBadgeAI");
+  const b2 = document.getElementById("pwaBadgeDaily");
+  if (b1) b1.textContent = aiN;
+  if (b2) b2.textContent = dN;
+}
+
+function switchPwaTab(tab) {
+  state.activeTab = tab;
+  localStorage.setItem("tickneo_pwa_tab", tab);
+  document.getElementById("pwaTabAI").classList.toggle("active", tab === "ai");
+  document.getElementById("pwaTabDaily").classList.toggle("active", tab === "daily");
+  document.getElementById("aiHeaderExtra").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("contentArea").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("dailyArea").style.display = tab === "daily" ? "block" : "none";
+  document.getElementById("btnAddTop").style.display = tab === "ai" ? "inline-flex" : "none";
+  document.getElementById("btnHistTop").style.display = tab === "ai" ? "inline-flex" : "none";
+  document.getElementById("btnToggleAll").style.display = tab === "ai" ? "inline-flex" : "none";
+  if (tab === "daily") renderDailyPwa();
+  else render();
+}
+
+function renderDailyPwa() {
+  updatePwaBadges();
+  const today = todayISO();
+  const dInp = document.getElementById("dqDate");
+  if (dInp && !dInp.value) dInp.value = today;
+
+  const list = state.daily || [];
+  const counts = {
+    today: list.filter(t => !t.done && t.due_date && t.due_date <= today).length,
+    upcoming: list.filter(t => !t.done && t.due_date && t.due_date > today).length,
+    inbox: list.filter(t => !t.done && !t.due_date).length,
+    done: list.filter(t => t.done).length
+  };
+  const views = [
+    ["today", `☀️ Hôm nay (${counts.today})`],
+    ["upcoming", `📆 Sắp tới (${counts.upcoming})`],
+    ["inbox", `📥 Hộp thư (${counts.inbox})`],
+    ["done", `✅ Đã xong (${counts.done})`]
+  ];
+  document.getElementById("dailyViewsPwa").innerHTML = views.map(([k, lbl]) =>
+    `<button class="daily-pill ${state.dailyView === k ? "active" : ""}" onclick="state.dailyView='${k}';renderDailyPwa()">${lbl}</button>`
+  ).join("");
+
+  let filtered = list.filter(t => {
+    if (state.dailyView === "today") return !t.done && t.due_date && t.due_date <= today;
+    if (state.dailyView === "upcoming") return !t.done && t.due_date && t.due_date > today;
+    if (state.dailyView === "inbox") return !t.done && !t.due_date;
+    return !!t.done;
+  });
+
+  const box = document.getElementById("dailyListPwa");
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">Chưa có việc nào trong mục này. Thêm nhanh ở ô trên!</div>`;
+    return;
+  }
+  const repMap = { daily: "🔁 Hằng ngày", weekly: "🔁 Hằng tuần", monthly: "🔁 Hằng tháng" };
+  box.innerHTML = filtered.map(t => {
+    const overdue = !t.done && t.due_date && t.due_date < today;
+    const priCls = t.priority === "high" ? "b-ngay" : t.priority === "low" ? "b-tien" : "b-tuan";
+    const priTxt = t.priority === "high" ? "🔴 Cao" : t.priority === "low" ? "⚪ Thấp" : "🟡 Trung bình";
+    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}">
+      <div class="dc-top">
+        <div class="dc-left">
+          <input type="checkbox" class="chk" ${t.done ? "checked" : ""} onchange="toggleDailyPwa('${esc(t.id)}', this.checked)">
+          <div style="flex:1;min-width:0;">
+            <div class="dc-title">${esc(t.title)}</div>
+            <div class="dc-meta">
+              <span class="badge ${priCls}">${priTxt}</span>
+              ${t.due_date ? `<span class="badge ${overdue ? "b-ngay" : "b-quay"}">📅 ${esc(t.due_date)}${t.due_time ? " " + esc(t.due_time) : ""}</span>` : ""}
+              ${t.repeat && t.repeat !== "none" ? `<span class="badge b-thu">${repMap[t.repeat] || t.repeat}</span>` : ""}
+              ${t.source_ai ? `<span class="badge b-count">🤖 ${esc(t.source_ai)}</span>` : ""}
+            </div>
+            ${t.note ? `<div class="dc-note">${esc(t.note)}</div>` : ""}
+          </div>
+        </div>
+        <button class="icon-btn danger" onclick="deleteDailyPwa('${esc(t.id)}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function addDailyPwa() {
+  const titleEl = document.getElementById("dqTitle");
+  const title = titleEl.value.trim();
+  if (!title) return showToast("⚠️ Nhập tên việc trước đã anh!");
+  const due_date = document.getElementById("dqDate").value;
+  const due_time = document.getElementById("dqTime").value;
+  const repeat = document.getElementById("dqRepeat").value;
+  const priority = document.getElementById("dqPrio").value;
+  const item = {
+    id: `D-${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+    title, note: "", due_date, due_time, repeat, priority,
+    tags: [], subtasks: [], done: false, notified: false,
+    source_ai: "", created_at: nowStamp(), updated_at: nowStamp()
+  };
+  const nextDaily = [item, ...state.daily];
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    titleEl.value = "";
+    document.getElementById("dqTime").value = "";
+    showToast("✅ Đã thêm & đồng bộ Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function toggleDailyPwa(id, done) {
+  const nextDaily = state.daily.map(t => t.id === id ? { ...t, done, updated_at: nowStamp() } : t);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    if (done) showToast("✅ Đã hoàn thành!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function deleteDailyPwa(id) {
+  if (!confirm("Xóa việc hằng ngày này?")) return;
+  const nextDaily = state.daily.filter(t => t.id !== id);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    showToast("🗑️ Đã xóa việc!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
 }
 
 function getAllTasks() {
@@ -714,6 +921,7 @@ function toggleProject(name) {
 }
 
 function render() {
+  updatePwaBadges();
   document.getElementById("subInfo").textContent = `Cập nhật: ${state.data.updatedAt || "—"} · Cloud Sync 2 chiều`;
   renderStats();
   renderReportPanel();
@@ -1054,6 +1262,7 @@ async function bootApp() {
   }
   document.getElementById("authView").style.display = "none";
   document.getElementById("appShell").style.display = "block";
+  switchPwaTab(state.activeTab);
   await syncFromCloud(false);
 }
 

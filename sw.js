@@ -1,4 +1,4 @@
-const CACHE_NAME = "vieccanlam-pwa-v1.0.10";
+const CACHE_NAME = "tickneo-pwa-v2.0.0";
 const ASSETS = ["./", "./index.html", "./app.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-banner.png"];
 
 self.addEventListener("install", (e) => {
