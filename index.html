@@ -7,7 +7,7 @@
   <meta name="description" content="ViecCanLam là phần mềm quản lý việc cần làm cho Windows kết hợp Web App PWA cho iPhone & macOS. Lưu trữ Markdown gốc, bảng báo cáo AI tức thì, đồng bộ 2 chiều riêng tư, 0 quảng cáo." />
   <meta name="keywords" content="ViecCanLam, Việc Cần Làm, quản lý công việc Windows, Markdown task manager, PWA iPhone macOS, NeoC, cuongthethoi" />
   <meta name="author" content="NeoC (cuongthethoi.com)" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#03050c" />
   <link rel="canonical" href="https://vieccanlam.cuongthethoi.com/" />
   <link rel="manifest" href="manifest.json" />
@@ -19,7 +19,15 @@
   <meta property="og:url" content="https://vieccanlam.cuongthethoi.com/" />
   <meta property="og:title" content="Việc Cần Làm — Quản lý đầu việc gọn sạch, đồng bộ 2 chiều mọi thiết bị" />
   <meta property="og:description" content="Phần mềm Windows native + Web App cho iPhone & macOS. Lưu file Markdown gốc, báo cáo AI 1 chạm, mã hóa AES-256 riêng tư, 0 quảng cáo." />
-  <meta property="og:image" content="https://vieccanlam.cuongthethoi.com/icon-512.png" />
+  <meta property="og:image" content="https://vieccanlam.cuongthethoi.com/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="vi_VN" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Việc Cần Làm (ViecCanLam) — Quản lý công việc Markdown đa thiết bị | NeoC" />
+  <meta name="twitter:description" content="Windows Native + iPhone & macOS PWA. Đồng bộ Cloud 2 chiều mã hóa AES-256, báo cáo AI 1 chạm, 0 quảng cáo." />
+  <meta name="twitter:image" content="https://vieccanlam.cuongthethoi.com/og-banner.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,9 +45,38 @@
         "softwareVersion": "1.0.6",
         "url": "https://vieccanlam.cuongthethoi.com/",
         "downloadUrl": "https://github.com/cuongneo/viec-can-lam/releases/latest",
-        "image": "https://vieccanlam.cuongthethoi.com/icon-512.png",
+        "image": "https://vieccanlam.cuongthethoi.com/og-banner.png",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "author": { "@type": "Person", "name": "NeoC", "url": "https://www.cuongthethoi.com" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Dữ liệu việc cần làm được lưu ở đâu, có bị lộ công khai không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tuyệt đối không. Trang web chỉ chứa giao diện trống; toàn bộ danh sách việc lưu trong Secret Gist riêng tư và thông tin kết nối được mã hóa AES-256-GCM ngay trên trình duyệt bằng mật khẩu hoặc PIN của riêng bạn."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Tắt máy tính Windows ở nhà thì trên iPhone có xem và tick việc được không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hoàn toàn được 24/7. Mọi thay đổi trên iPhone sẽ tự động đồng bộ về file Markdown cục bộ ngay khi máy tính Windows bật lên."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Lỡ tay xóa nhầm hoặc tick nhầm việc thì khôi phục thế nào?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mọi việc đã xong hoặc đã xóa đều tự động lưu vào mục Lịch sử (50 mục gần nhất) để bạn khôi phục về đúng vị trí dự án cũ chỉ với 1 chạm."
+            }
+          }
+        ]
       }
     ]
   }
@@ -275,11 +312,43 @@
     }
     #backTop.show { display: flex; }
 
+    /* Step & Ecosystem */
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 10px; font-weight: 800; font-size: 14px;
+      background: linear-gradient(135deg, var(--gold), #d99b26); color: #111; margin-bottom: 14px;
+    }
+    .eco-card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: 0.2s ease;
+    }
+    .eco-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+    .eco-card.active { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .eco-tag { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+    .support-box {
+      margin-top: 28px; padding: 24px 28px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245,201,107,0.09), rgba(16,185,129,0.08));
+      border: 1px solid rgba(245,201,107,0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    }
+
     @media (max-width: 860px) {
+      .nav-inner { padding: 0 14px; height: 60px; gap: 10px; }
+      .brand { font-size: 15.5px; gap: 8px; }
+      .brand img { width: 30px; height: 30px; }
+      .brand span.ver { display: none; }
       .nav-links { display: none; }
+      .nav-dl-btn { display: none; }
+      .nav-cta .btn { padding: 8px 13px; font-size: 13px; }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .demo-stats { grid-template-columns: repeat(2, 1fr); }
-      .hero { padding: 48px 0 32px; }
+      .demo-bar { flex-wrap: wrap; gap: 6px; padding: 10px 14px; font-size: 12px; }
+      .demo-row { flex-wrap: wrap; gap: 8px; }
+      .hero { padding: 42px 0 28px; }
+      .hero p.lead { font-size: 15px; }
+      section { padding: 52px 0; }
+      .support-box { padding: 20px; }
     }
   </style>
 </head>
@@ -301,13 +370,14 @@
         </a>
         <nav class="nav-links">
           <a href="#features">Tính năng</a>
+          <a href="#workflow">Cách hoạt động</a>
           <a href="#devices">Đa thiết bị</a>
           <a href="#download">Tải phần mềm</a>
           <a href="#faq">Hỏi đáp</a>
         </nav>
         <div class="nav-cta">
           <a href="app.html" class="btn btn-green" id="navLoginBtn">🔐 Đăng nhập</a>
-          <a href="#download" class="btn btn-gold">⬇️ Tải Windows</a>
+          <a href="#download" class="btn btn-gold nav-dl-btn">⬇️ Tải Windows</a>
         </div>
       </div>
     </header>
@@ -350,8 +420,11 @@
                 <div class="demo-stat"><b style="color:var(--green);" id="dDone">0</b><span>Đã tick xong</span></div>
               </div>
               <div class="demo-report" id="demoReport">
-                <span>✅ <b>Tự sinh câu báo Antigravity:</b> Đã xong việc [CT-01] Video Test LUT — em kiểm tra và làm tiếp bước sau nhé.</span>
-                <span style="font-size:12px;opacity:.9;">(1 click copy dán vào phiên chat)</span>
+                <span id="demoReportText">✅ <b>Tự sinh câu báo Antigravity:</b> Đã xong việc [CT-01] Video Test LUT — em kiểm tra và làm tiếp bước sau nhé.</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="btn" style="padding:5px 10px;font-size:12px;background:rgba(16,185,129,0.22);border-color:rgba(16,185,129,0.5);" onclick="copyDemoReport(this)">📋 Copy thử</button>
+                  <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="resetDemo()">↺ Làm mới</button>
+                </div>
               </div>
               <label class="demo-row" id="row1">
                 <input type="checkbox" onchange="toggleDemo(1, this.checked)" />
@@ -405,6 +478,32 @@
               <div class="card-ico">📂</div>
               <h3>Mở nhanh thư mục &amp; Phím tắt</h3>
               <p>Bấm mở thẳng thư mục dự án trong Windows Explorer, lọc tức thì theo dự án/ưu tiên, hỗ trợ Sáng/Tối và phím tắt <code>Ctrl+F</code>, <code>Ctrl+N</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Hoạt động mượt chỉ với 3 bước</h2>
+            <p>Không tài khoản rườm rà, không phụ thuộc máy chủ trung gian, toàn quyền kiểm soát dữ liệu.</p>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="step-num">01</div>
+              <h3>Ghi &amp; quản lý bằng Markdown</h3>
+              <p>Mọi đầu việc thu âm, quay phim, duyệt tay lưu tập trung trong <code>VIEC-ANH-CAN-LAM.md</code>. Trợ lý AI và app Windows cùng đọc chung 1 nguồn chuẩn.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">02</div>
+              <h3>Đồng bộ 2 chiều mã hóa 24/7</h3>
+              <p>Ứng dụng Windows tự đồng bộ 2 chiều với Secret Gist riêng tư mỗi 12 giây (0 tốn token AI). Dữ liệu kết nối mã hóa AES-256-GCM bằng mật khẩu/PIN riêng.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">03</div>
+              <h3>Tick mọi lúc, 1 chạm báo AI</h3>
+              <p>Đi ra ngoài vẫn xem và tick việc trên iPhone/macOS. Tick xong là tự sinh câu báo theo từng phiên chat để dán lại cho AI chạy tiếp bước sau.</p>
             </div>
           </div>
         </div>
@@ -510,12 +609,59 @@
           </div>
         </div>
       </section>
+
+      <section id="ecosystem" style="padding-top:24px;">
+        <div class="container">
+          <div class="sec-head" style="margin-bottom:28px;">
+            <h2>Hệ sinh thái phần mềm NeoC</h2>
+            <p>Các công cụ thực chiến, gọn nhẹ, miễn phí &amp; 0 quảng cáo phục vụ công việc hằng ngày.</p>
+          </div>
+          <div class="grid-3">
+            <div class="eco-card active">
+              <div>
+                <div class="eco-tag" style="color:var(--green);">Đang xem · v1.0.6</div>
+                <h3 style="margin:6px 0;">📋 Việc Cần Làm</h3>
+                <p style="font-size:13.5px;color:var(--muted);">Quản lý đầu việc Markdown cho Windows kết hợp Web App PWA đồng bộ 2 chiều iPhone &amp; macOS.</p>
+              </div>
+              <a href="app.html" class="btn btn-green" style="width:100%;">🔐 Mở Web App</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Windows &amp; macOS</div>
+                <h3 style="margin:6px 0;">🧹 SweepNeo</h3>
+                <p style="font-size:13.5px;color:var(--muted);">Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%.</p>
+              </div>
+              <a href="https://sweepneo.cuongthethoi.com" target="_blank" class="btn" style="width:100%;">Khám phá SweepNeo →</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Windows &amp; macOS</div>
+                <h3 style="margin:6px 0;">☁️ KeepDriveNeo</h3>
+                <p style="font-size:13.5px;color:var(--muted);">Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng.</p>
+              </div>
+              <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" class="btn" style="width:100%;">Khám phá KeepDriveNeo →</a>
+            </div>
+          </div>
+
+          <div class="support-box">
+            <div>
+              <h3 style="font-size:18px;margin-bottom:4px;">☕ Ủng hộ tác giả (NeoC)</h3>
+              <p style="font-size:14px;color:var(--muted);">Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://bio.cuongthethoi.com" target="_blank" class="btn btn-gold">☕ QR Ủng hộ (Bio NeoC)</a>
+              <a href="https://buymeacoffee.com/cuongthethoi" target="_blank" class="btn">Buy Me a Coffee</a>
+              <a href="https://paypal.me/cuongneo" target="_blank" class="btn">PayPal</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
       <div class="container foot-inner">
         <div>
-          <b style="color:#fff;">Việc Cần Làm (ViecCanLam)</b> · Phát triển bởi <b>NeoC</b> (`cuongthethoi.com`)
+          <b style="color:#fff;">Việc Cần Làm (ViecCanLam)</b> · Phát triển bởi <b>NeoC</b> (<a href="https://www.cuongthethoi.com" target="_blank" style="color:var(--gold);">cuongthethoi.com</a>)
         </div>
         <div class="foot-links">
           <a href="app.html" style="color:var(--green);font-weight:700;">🔐 Đăng nhập</a>
@@ -544,13 +690,42 @@
     }
 
     const demoState = { 1: false, 2: false };
+    const demoTitles = {
+      1: "[CT-01] Video Test LUT DJI Action 4",
+      2: "[CT-02] Video #10 Thẻ nhớ Lexar BLUE PLUS 128GB"
+    };
+    function getDemoReportPlain() {
+      const done = [1, 2].filter(k => demoState[k]).map(k => demoTitles[k]);
+      return "Đã xong việc " + done.join(", ") + " — em kiểm tra và làm tiếp bước sau nhé.";
+    }
     function toggleDemo(id, checked) {
       demoState[id] = checked;
       document.getElementById("row" + id).classList.toggle("done", checked);
       const doneCount = (demoState[1] ? 1 : 0) + (demoState[2] ? 1 : 0);
       document.getElementById("dDone").textContent = doneCount;
       document.getElementById("dRem").textContent = 2 - doneCount;
+      if (doneCount > 0) {
+        document.getElementById("demoReportText").innerHTML = "✅ <b>Tự sinh câu báo Antigravity:</b> " + getDemoReportPlain();
+      }
       document.getElementById("demoReport").classList.toggle("show", doneCount > 0);
+    }
+    function copyDemoReport(btn) {
+      navigator.clipboard.writeText(getDemoReportPlain()).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Đã copy";
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+    function resetDemo() {
+      [1, 2].forEach(id => {
+        demoState[id] = false;
+        const row = document.getElementById("row" + id);
+        row.classList.remove("done");
+        row.querySelector("input").checked = false;
+      });
+      document.getElementById("dDone").textContent = "0";
+      document.getElementById("dRem").textContent = "2";
+      document.getElementById("demoReport").classList.remove("show");
     }
 
     function copySha(btn) {
