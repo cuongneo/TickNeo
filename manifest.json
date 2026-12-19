@@ -2,7 +2,7 @@
   "name": "Việc Cần Làm — Hệ Thống NeoC",
   "short_name": "Việc Cần Làm",
   "description": "Quản lý việc thu âm, quay và duyệt của anh NeoC đồng bộ đa thiết bị.",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#111113",

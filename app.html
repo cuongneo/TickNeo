@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Việc Cần Làm">
+<meta name="theme-color" content="#111113">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Việc Cần Làm — Hệ Thống NeoC</title>
+<style>
+  :root {
+    --bg: #111113; --card: #19191d; --card-2: #222228; --border: #2c2c34;
+    --text: #f3f3f5; --muted: #a1a1aa; --accent: #eab308; --accent-soft: rgba(234,179,8,.15);
+    --red: #ef4444; --red-soft: rgba(239,68,68,.16);
+    --blue: #3b82f6; --blue-soft: rgba(59,130,246,.16);
+    --purple: #a855f7; --purple-soft: rgba(168,85,247,.16);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,.16);
+    --green: #22c55e; --green-soft: rgba(34,197,94,.16);
+    --shadow: 0 10px 28px rgba(0,0,0,.38);
+  }
+  body.light {
+    --bg: #f4f4f6; --card: #ffffff; --card-2: #f8f8fa; --border: #e4e4e7;
+    --text: #18181b; --muted: #52525b; --accent: #ca8a04; --accent-soft: rgba(202,138,4,.13);
+    --shadow: 0 10px 26px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sticky-top {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(17,17,19,.93); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top);
+  }
+  body.light .sticky-top { background: rgba(244,244,246,.94); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .title-block { display: flex; align-items: center; gap: 10px; }
+  .title-block img { width: 34px; height: 34px; border-radius: 8px; }
+  h1 { margin: 0; font-size: 18px; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ver-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: .15s; min-height: 36px;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.green { background: var(--green); color: #052e16; border-color: var(--green); }
+  button.danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,.35); }
+  button.icon-btn { padding: 6px 9px; font-size: 12px; min-height: 32px; }
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    cursor: pointer; transition: .15s; text-align: left;
+  }
+  .stat:hover { border-color: var(--accent); }
+  .stat.active { border-color: var(--accent); background: var(--accent-soft); }
+  .stat .num { font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  input[type="search"], input[type="text"], input[type="password"], select, textarea {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 11px; border-radius: 9px; font-size: 13px; outline: none; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input[type="search"] { flex: 1; min-width: 180px; }
+  .report-panel {
+    margin-top: 10px; background: var(--card); border: 1px solid var(--green);
+    border-radius: 12px; padding: 11px 14px; box-shadow: var(--shadow); display: none;
+  }
+  .report-panel.show { display: block; }
+  .report-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .report-title { font-weight: 700; color: var(--green); font-size: 13px; }
+  .report-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; margin-top: 6px; flex-wrap: wrap;
+  }
+  .report-meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .report-meta b { color: var(--accent); }
+  .report-cmd { font-family: Consolas, monospace; font-size: 12px; color: var(--text); word-break: break-word; }
+  .main { max-width: 1200px; margin: 0 auto; padding: 14px 16px 60px; }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .project-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 11px 14px; background: var(--card-2); border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; flex-wrap: wrap;
+  }
+  .project-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; white-space: nowrap; }
+  .b-count { background: var(--accent-soft); color: var(--accent); }
+  .b-thu { background: var(--purple-soft); color: var(--purple); }
+  .b-quay { background: var(--blue-soft); color: var(--blue); }
+  .b-duyet { background: var(--amber-soft); color: var(--amber); }
+  .b-ngay { background: var(--red-soft); color: var(--red); }
+  .b-tuan { background: var(--amber-soft); color: var(--amber); }
+  .b-tien { background: rgba(161,161,170,.16); color: var(--muted); }
+  .project-card.collapsed .project-body { display: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+  tr:last-child td { border-bottom: none; }
+  tr.checked { background: rgba(34,197,94,.08); }
+  .chk { width: 20px; height: 20px; accent-color: var(--green); cursor: pointer; }
+  .row-actions { display: flex; gap: 5px; justify-content: flex-end; }
+  .guide { color: var(--muted); font-size: 13px; }
+  .guide code, .title-cell code {
+    background: var(--card-2); border: 1px solid var(--border); padding: 1px 5px;
+    border-radius: 5px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  .voice-box { padding: 12px 14px; border-top: 1px dashed var(--border); background: rgba(168,85,247,.05); }
+  .voice-head { font-weight: 700; color: var(--purple); font-size: 13px; margin-bottom: 8px; }
+  .voice-seg { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .voice-seg-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .voice-seg pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--text); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.68); z-index: 90;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow);
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+  .form-row { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .form-row label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 120;
+    background: #18181b; color: #fff; border: 1px solid var(--accent);
+    padding: 9px 14px; border-radius: 10px; font-size: 13px; display: none; box-shadow: var(--shadow);
+  }
+  .toast.show { display: block; }
+  .auth-card {
+    max-width: 460px; margin: 40px auto; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .mobile-filter-toggle { display: none; }
+  .filter-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+  .task-mobile-top { display: none; }
+  /* Mobile responsive: tối ưu cực gọn cho iPhone */
+  @media (max-width: 768px) {
+    .wrap { padding: 8px 10px; }
+    .main { padding: 8px 10px 72px; }
+    header { gap: 8px; }
+    .title-block img { width: 28px; height: 28px; }
+    h1 { font-size: 15px; }
+    .sub { font-size: 11px; }
+    .actions {
+      width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 2px; gap: 6px;
+    }
+    .actions::-webkit-scrollbar { display: none; }
+    .actions button { flex-shrink: 0; padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    .stats {
+      display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; gap: 6px; margin-top: 8px;
+    }
+    .stats::-webkit-scrollbar { display: none; }
+    .stat { flex: 0 0 auto; min-width: 88px; padding: 6px 9px; border-radius: 9px; }
+    .stat .num { font-size: 16px; }
+    .stat .lbl { font-size: 10.5px; white-space: nowrap; }
+    .filters { margin-top: 8px; gap: 6px; }
+    .filters input[type="search"] { min-width: 0; flex: 1; padding: 7px 10px; font-size: 13px; }
+    .mobile-filter-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    .filter-selects { display: none; width: 100%; flex-direction: column; gap: 6px; }
+    .filter-selects.open { display: flex; }
+    .filter-selects select { width: 100%; max-width: 100%; font-size: 13px; }
+    table, thead, tbody, th, td, tr { display: block; width: 100%; }
+    thead { display: none; }
+    tr { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { border: none; padding: 2px 0; }
+    td.td-chk, td.td-badges, td.td-actions { display: none; }
+    .task-mobile-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .task-mobile-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chk { width: 22px; height: 22px; margin: 0; }
+    .title-cell { font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .guide { font-size: 12.5px; line-height: 1.45; margin-top: 3px; word-break: break-word; overflow-wrap: anywhere; }
+    .guide code, .title-cell code { word-break: break-all; }
+    .report-panel { padding: 9px 10px; }
+    .report-item { padding: 7px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authView" class="main" style="display:none;">
+  <div class="auth-card">
+    <div class="title-block" style="margin-bottom:12px;">
+      <img src="icon-192.png" alt="Logo">
+      <div>
+        <h2 style="margin:0;color:var(--accent);font-size:17px;">Kết nối Việc Cần Làm (Đa thiết bị)</h2>
+        <div class="sub">Dữ liệu lưu riêng tư trên Secret Gist của anh NeoC</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
+    <div class="form-row">
+      <label>ID hoặc Số điện thoại (bỏ trống nếu dùng PIN)</label>
+      <input id="inUser" type="text" autocomplete="username" placeholder="ID hoặc SĐT..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+    </div>
+    <div class="form-row">
+      <label>Mật khẩu hoặc Mã PIN</label>
+      <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
+    </div>
+    <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:8px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
+    <a href="./" style="display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu Việc Cần Làm</a>
+    <details style="margin-top:14px;font-size:12px;color:var(--muted);">
+      <summary style="cursor:pointer;">Kết nối nâng cao (nhập tay Gist ID / Token)</summary>
+      <div class="form-row" style="margin-top:8px;">
+        <label>Gist ID</label>
+        <input id="inGistId" type="text" placeholder="aea471b7efae8e94441d97729c52ae11">
+      </div>
+      <div class="form-row">
+        <label>GitHub Token</label>
+        <input id="inToken" type="password" placeholder="gho_... hoặc github_pat_...">
+      </div>
+      <button style="width:100%;justify-content:center;" onclick="saveManualAuth()">🔗 Kết nối bằng Token</button>
+    </details>
+  </div>
+</div>
+
+<div id="appShell" style="display:none;">
+  <div class="sticky-top">
+    <div class="wrap">
+      <header>
+        <div class="title-block">
+          <img src="icon-192.png" alt="Logo">
+          <div>
+            <h1>Việc Cần Làm — NeoC <span class="ver-badge">Cloud PWA</span></h1>
+            <div class="sub" id="subInfo">Đang tải...</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="openAddModal()">➕ Thêm việc</button>
+          <button onclick="openHistoryModal()">📜 Lịch sử</button>
+          <button id="btnToggleAll" onclick="toggleSelectAll()">☑️ Chọn tất cả</button>
+          <button id="btnDeleteSelected" class="danger" onclick="deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+          <button onclick="syncFromCloud(true)">🔄 Đồng bộ</button>
+          <button onclick="toggleTheme()">🌓 Giao diện</button>
+          <button onclick="location.href='./'" title="Về trang chủ giới thiệu">🏠 Trang chủ</button>
+          <button onclick="disconnectDevice()" title="Xóa token khỏi thiết bị này">🔒 Thoát</button>
+        </div>
+      </header>
+
+      <div class="stats" id="statsBar"></div>
+
+      <div class="filters">
+        <input id="searchBox" type="search" placeholder="Tìm tên việc, dự án, hướng dẫn..." oninput="render()">
+        <button class="mobile-filter-toggle" onclick="document.getElementById('filterSelects').classList.toggle('open')">🎛️ Lọc</button>
+        <div class="filter-selects" id="filterSelects">
+          <select id="filterProject" onchange="render()"><option value="ALL">Tất cả dự án</option></select>
+          <select id="filterType" onchange="render()">
+            <option value="ALL">Tất cả loại</option>
+            <option value="Thu âm">Thu âm</option>
+            <option value="Quay">Quay</option>
+            <option value="Duyệt / Làm tay">Duyệt / Làm tay</option>
+          </select>
+          <select id="filterPriority" onchange="render()">
+            <option value="ALL">Tất cả ưu tiên</option>
+            <option value="NGAY">🔴 Làm ngay</option>
+            <option value="TUAN">🟡 Tuần này</option>
+            <option value="TIEN">⚪ Tiện tay</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="report-panel" id="reportPanel">
+        <div class="report-head">
+          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc — Copy dòng dưới dán vào phiên Antigravity:</div>
+          <div class="actions">
+            <button onclick="copyAllReports()">📋 Copy tất cả</button>
+            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong & Lưu Cloud</button>
+            <button onclick="clearSelection()">🧹 Bỏ chọn</button>
+          </div>
+        </div>
+        <div id="reportList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main" id="contentArea"></div>
+</div>
+
+<!-- Modal Thêm / Sửa -->
+<div class="modal-bg" id="taskModal">
+  <div class="modal">
+    <h2 id="taskModalTitle">➕ Thêm việc mới</h2>
+    <div class="form-row" id="projSelectRow">
+      <label>Dự án / Kênh</label>
+      <select id="mProject"></select>
+    </div>
+    <div class="form-row">
+      <label>Loại việc</label>
+      <select id="mType">
+        <option value="Thu âm">Thu âm</option>
+        <option value="Quay">Quay</option>
+        <option value="Duyệt / Làm tay">Duyệt / Làm tay</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Tên việc</label>
+      <input id="mTitle" type="text" placeholder="Ví dụ: Video #11 Test micro...">
+    </div>
+    <div class="form-row">
+      <label>Hướng dẫn / Chi tiết</label>
+      <textarea id="mGuide" rows="3" placeholder="Ghi ngắn gọn cảnh cần quay hoặc lời thu..."></textarea>
+    </div>
+    <div class="form-row">
+      <label>Mức ưu tiên</label>
+      <select id="mPriority">
+        <option value="Làm ngay">🔴 Làm ngay</option>
+        <option value="Tuần này">🟡 Tuần này</option>
+        <option value="Tiện tay">⚪ Tiện tay</option>
+      </select>
+    </div>
+    <div class="form-row" id="modelRow">
+      <label>Model AI đề xuất (tạo câu lệnh mở chat mới)</label>
+      <select id="mModel">
+        <option value="Gemini 4 Hydrogen Medium">Gemini 4 Hydrogen Medium (Hỏi/đáp, kịch bản)</option>
+        <option value="Gemini 4 Neon High">Gemini 4 Neon High (Dựng video, code nặng)</option>
+        <option value="Gemini 4 Carbon Medium">Gemini 4 Carbon Medium (Dựng lặp theo mẫu)</option>
+        <option value="Claude Opus 5.5 Medium">Claude Opus 5.5 Medium (Viết hook tự nhiên)</option>
+        <option value="Claude Sonnet 5.5">Claude Sonnet 5.5 (Dự phòng nhanh)</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button id="btnCopyNewChat" onclick="copyNewChatCmd()">📋 Copy lệnh mở chat mới</button>
+      <button onclick="closeModal('taskModal')">Đóng</button>
+      <button class="primary" onclick="saveTaskModal()">💾 Lưu & Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lịch sử -->
+<div class="modal-bg" id="historyModal">
+  <div class="modal">
+    <h2>📜 Lịch sử đã xong / đã xóa (50 mục gần nhất)</h2>
+    <div id="historyList"></div>
+    <div class="modal-foot">
+      <button class="danger" onclick="clearHistory()">🧹 Xóa lịch sử</button>
+      <button onclick="closeModal('historyModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_GIST = "vcl_gist_id";
+const STORAGE_TOKEN = "vcl_gh_token";
+const STORAGE_THEME = "vcl_theme";
+const STORAGE_COLLAPSED = "vcl_collapsed";
+
+let state = {
+  mdText: "",
+  history: [],
+  data: { updatedAt: "", projects: [] },
+  selectedIds: new Set(),
+  statMode: "ALL",
+  editingTaskId: null,
+  gistUpdatedAt: "",
+  isSyncing: false
+};
+
+const TARGET_CHAT_MAP = [
+  [/cường thếthôi|cuongthethoi/i, "Video - Cường ThếThôi (hoặc Hỏi/đáp - Cường ThếThôi)"],
+  [/bàn tròn cơm nhà|bantroncomnha/i, "Video - Bàn Tròn Cơm Nhà (hoặc Hỏi/đáp - Bàn Tròn Cơm Nhà)"],
+  [/vietnam road/i, "Video - Vietnam Road (hoặc Hỏi/đáp - Vietnam Road)"],
+  [/trangvi|cázô/i, "Video - TrangVi CáZô (hoặc Hỏi/đáp - TrangVi CáZô)"],
+  [/tạp hóa 5h/i, "Video - Tạp Hóa 5h Sáng"],
+  [/web|bio|cuongthethoi\.com/i, "Web: cuongthethoi / Tối ưu Lnk.Bio"],
+  [/dược vnp|duocvnp/i, "Code - Blog Dược VNP"],
+  [/cài đặt|hệ thống|phần mềm/i, "Cài đặt trợ lý Mạnh Cường"]
+];
+
+function inferChat(projName) {
+  for (const [rx, label] of TARGET_CHAT_MAP) if (rx.test(projName)) return label;
+  return projName;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function esc(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fmtMdInline(s) {
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function parseMarkdown(mdText) {
+  const projects = [];
+  let currentProject = null, currentVoice = null, segTitle = null, inCode = false, codeLines = [];
+  let updatedAt = "";
+  const m = mdText.match(/\*\*Cập nhật:\*\*\s*([^\n·]+)/);
+  if (m) updatedAt = m[1].trim();
+
+  for (const raw of mdText.split(/\r?\n/)) {
+    const line = raw.replace(/\s+$/, "");
+    if (inCode) {
+      if (line.startsWith("```")) {
+        if (currentVoice) currentVoice.segments.push({ label: segTitle || "Đoạn đọc", text: codeLines.join("\n").trim() });
+        inCode = false; codeLines = []; segTitle = null;
+      } else { codeLines.push(line); }
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      currentProject = { name: line.slice(3).trim(), tasks: [], voiceovers: [] };
+      projects.push(currentProject); currentVoice = null; segTitle = null; continue;
+    }
+    if (!currentProject) continue;
+    if (line.startsWith("### ")) {
+      currentVoice = { title: line.slice(4).trim(), segments: [] };
+      currentProject.voiceovers.push(currentVoice); segTitle = null; continue;
+    }
+    if (line.startsWith("#### ")) { segTitle = line.slice(5).trim(); continue; }
+    if (line.startsWith("```")) { inCode = true; codeLines = []; continue; }
+    if (line.startsWith("|")) {
+      const cells = line.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5) {
+        const first = cells[0];
+        if (!first || first === "ID" || /^[:\-]+$/.test(first)) continue;
+        currentProject.tasks.push({ id: cells[0], type: cells[1], title: cells[2], guide: cells[3], priority: cells[4] });
+      }
+    }
+  }
+  return { updatedAt, projects };
+}
+
+function nowStamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} (${p(d.getHours())}:${p(d.getMinutes())})`;
+}
+
+function updateMdHeaderTimestamp(mdText) {
+  const stamp = nowStamp();
+  let done = false;
+  return mdText.split(/\r?\n/).map(line => {
+    if (!done && line.startsWith("> **Cập nhật:**")) {
+      done = true;
+      const idx = line.indexOf("·");
+      const suffix = idx !== -1 ? " " + line.slice(idx) : "";
+      return `> **Cập nhật:** ${stamp}${suffix}`;
+    }
+    return line;
+  }).join("\n");
+}
+
+function cleanCell(s) { return String(s || "").replace(/\|/g, "/").replace(/\s+/g, " ").trim(); }
+
+function removeTasksFromMd(mdText, idSet) {
+  const lines = mdText.split(/\r?\n/);
+  const out = [];
+  for (const line of lines) {
+    if (line.trim().startsWith("|")) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5 && idSet.has(cells[0])) continue;
+    }
+    out.push(line);
+  }
+  return updateMdHeaderTimestamp(out.join("\n"));
+}
+
+function updateTaskInMd(mdText, taskId, type, title, guide, priority) {
+  const lines = mdText.split(/\r?\n/);
+  const out = lines.map(line => {
+    if (line.trim().startsWith("|")) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5 && cells[0] === taskId) {
+        return `| ${taskId} | ${cleanCell(type)} | ${cleanCell(title)} | ${cleanCell(guide) || "—"} | ${cleanCell(priority)} |`;
+      }
+    }
+    return line;
+  });
+  return updateMdHeaderTimestamp(out.join("\n"));
+}
+
+function insertTaskInMd(mdText, projectName, rowLine) {
+  const lines = mdText.split(/\r?\n/);
+  const targetH = `## ${projectName}`;
+  let inTarget = false, lastTableIdx = -1, projHeaderIdx = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (s.startsWith("## ")) {
+      if (inTarget) break;
+      if (s === targetH) { inTarget = true; projHeaderIdx = i; }
+    } else if (inTarget && s.startsWith("|")) {
+      lastTableIdx = i;
+    }
+  }
+  if (lastTableIdx !== -1) {
+    lines.splice(lastTableIdx + 1, 0, rowLine);
+  } else if (projHeaderIdx !== -1) {
+    lines.splice(projHeaderIdx + 1, 0, "", "| ID | Loại | Việc cần làm | Hướng dẫn / Chi tiết | Ưu tiên |", "| :--- | :--- | :--- | :--- | :--- |", rowLine);
+  } else {
+    lines.push("", targetH, "", "| ID | Loại | Việc cần làm | Hướng dẫn / Chi tiết | Ưu tiên |", "| :--- | :--- | :--- | :--- | :--- |", rowLine);
+  }
+  return updateMdHeaderTimestamp(lines.join("\n"));
+}
+
+function nextIdForProject(projectName) {
+  const prefixes = [
+    [/cường thếthôi/i, "CT"], [/bàn tròn/i, "BT"], [/vietnam road/i, "VR"],
+    [/trangvi/i, "TV"], [/tạp hóa/i, "TH"], [/web|bio/i, "WB"], [/dược/i, "DV"]
+  ];
+  let prefix = "NV";
+  for (const [rx, p] of prefixes) if (rx.test(projectName)) { prefix = p; break; }
+  const nums = [];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) {
+      const m = t.id.match(new RegExp(`^${prefix}-(\\d+)$`));
+      if (m) nums.push(parseInt(m[1], 10));
+    }
+  }
+  const n = nums.length ? Math.max(...nums) + 1 : 1;
+  return `${prefix}-${String(n).padStart(2, "0")}`;
+}
+
+async function gistApi(method, bodyObj) {
+  const gistId = localStorage.getItem(STORAGE_GIST);
+  const token = localStorage.getItem(STORAGE_TOKEN);
+  if (!gistId || !token) throw new Error("Chưa cấu hình kết nối");
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    method,
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: bodyObj ? JSON.stringify(bodyObj) : undefined,
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  return res.json();
+}
+
+async function syncFromCloud(manual = false) {
+  if (state.isSyncing) return;
+  state.isSyncing = true;
+  try {
+    const g = await gistApi("GET");
+    if (!manual && g.updated_at === state.gistUpdatedAt) return;
+    state.gistUpdatedAt = g.updated_at;
+    const mdFile = g.files["VIEC-ANH-CAN-LAM.md"];
+    const histFile = g.files["viec-history.json"];
+    if (mdFile && typeof mdFile.content === "string") {
+      state.mdText = mdFile.content;
+      state.data = parseMarkdown(state.mdText);
+    }
+    if (histFile && typeof histFile.content === "string") {
+      try { state.history = JSON.parse(histFile.content); } catch {}
+    }
+    populateProjectSelects();
+    render();
+    if (manual) showToast("☁️ Đã đồng bộ mới nhất từ Cloud!");
+  } catch (e) {
+    if (manual) showToast("⚠️ Lỗi đồng bộ: " + e.message);
+  } finally {
+    state.isSyncing = false;
+  }
+}
+
+async function pushToCloud(newMd, newHistory) {
+  const files = {
+    "VIEC-ANH-CAN-LAM.md": { content: newMd },
+    "viec-history.json": { content: JSON.stringify(newHistory.slice(0, 50), null, 2) }
+  };
+  const g = await gistApi("PATCH", { files });
+  state.gistUpdatedAt = g.updated_at;
+  state.mdText = newMd;
+  state.history = newHistory.slice(0, 50);
+  state.data = parseMarkdown(newMd);
+  populateProjectSelects();
+  render();
+}
+
+function getAllTasks() {
+  const out = [];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) out.push({ ...t, project: p.name });
+  }
+  return out;
+}
+
+function priLevel(p) {
+  const s = String(p || "").toLowerCase();
+  if (s.includes("đỏ") || s.includes("làm ngay") || s.includes("gấp")) return "NGAY";
+  if (s.includes("vàng") || s.includes("tuần")) return "TUAN";
+  return "TIEN";
+}
+function priLabel(p) {
+  const lv = priLevel(p);
+  if (lv === "NGAY") return "🔴 Làm ngay";
+  if (lv === "TUAN") return "🟡 Tuần này";
+  return "⚪ Tiện tay";
+}
+
+function getFilteredTasks(p) {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const fp = document.getElementById("filterProject").value;
+  const ft = document.getElementById("filterType").value;
+  const fpri = document.getElementById("filterPriority").value;
+  if (fp !== "ALL" && p.name !== fp) return [];
+  return p.tasks.filter(t => {
+    if (state.statMode === "NGAY" && priLevel(t.priority) !== "NGAY") return false;
+    if (state.statMode === "THU" && !t.type.includes("Thu âm")) return false;
+    if (state.statMode === "QUAY" && !t.type.includes("Quay")) return false;
+    if (state.statMode === "DUYET" && !t.type.includes("Duyệt")) return false;
+    if (state.statMode === "TICKED" && !state.selectedIds.has(t.id)) return false;
+    if (ft !== "ALL" && !t.type.includes(ft)) return false;
+    if (fpri !== "ALL" && priLevel(t.priority) !== fpri) return false;
+    if (q) {
+      const hay = `${t.id} ${t.type} ${t.title} ${t.guide} ${p.name}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderStats() {
+  const all = getAllTasks();
+  const items = [
+    { key: "ALL", num: all.length, lbl: "Việc còn lại", color: "var(--accent)" },
+    { key: "NGAY", num: all.filter(t => priLevel(t.priority) === "NGAY").length, lbl: "Cần làm ngay", color: "var(--red)" },
+    { key: "THU", num: all.filter(t => t.type.includes("Thu âm")).length, lbl: "Chưa thu âm", color: "var(--purple)" },
+    { key: "QUAY", num: all.filter(t => t.type.includes("Quay")).length, lbl: "Chưa quay", color: "var(--blue)" },
+    { key: "DUYET", num: all.filter(t => t.type.includes("Duyệt")).length, lbl: "Duyệt / Làm tay", color: "var(--amber)" },
+    { key: "TICKED", num: state.selectedIds.size, lbl: "Đã tick xong", color: "var(--green)" }
+  ];
+  document.getElementById("statsBar").innerHTML = items.map(it =>
+    `<button class="stat ${state.statMode === it.key ? "active" : ""}" onclick="setStatMode('${it.key}')">
+      <div class="num" style="color:${it.color}">${it.num}</div>
+      <div class="lbl">${it.lbl}</div>
+    </button>`
+  ).join("");
+}
+
+function setStatMode(k) { state.statMode = k; render(); }
+
+function renderReportPanel() {
+  const panel = document.getElementById("reportPanel");
+  const delBtn = document.getElementById("btnDeleteSelected");
+  const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
+  if (!all.length) {
+    panel.classList.remove("show");
+    delBtn.style.display = "none";
+    document.getElementById("btnToggleAll").textContent = "☑️ Chọn tất cả";
+    return;
+  }
+  panel.classList.add("show");
+  delBtn.style.display = "inline-flex";
+  document.getElementById("btnToggleAll").textContent = "🧹 Bỏ chọn tất cả";
+  document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc — Copy dòng dưới dán vào phiên Antigravity:`;
+  document.getElementById("reportList").innerHTML = all.map(t => {
+    const chat = inferChat(t.project);
+    const cmd = `Đã xong việc [${t.id}] ${t.title.replace(/`/g, "")} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`;
+    return `<div class="report-item">
+      <div style="flex:1;min-width:220px;">
+        <div class="report-meta">Dán vào phiên: <b>${esc(chat)}</b></div>
+        <div class="report-cmd">${esc(cmd)}</div>
+      </div>
+      <button class="icon-btn" onclick="copyText(${JSON.stringify(cmd)})">📋 Copy</button>
+    </div>`;
+  }).join("");
+}
+
+function badgeClass(type) {
+  if (type.includes("Thu âm")) return "b-thu";
+  if (type.includes("Quay")) return "b-quay";
+  return "b-duyet";
+}
+function priClass(p) {
+  const lv = priLevel(p);
+  if (lv === "NGAY") return "b-ngay";
+  if (lv === "TUAN") return "b-tuan";
+  return "b-tien";
+}
+
+function getCollapsedSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_COLLAPSED) || "[]")); } catch { return new Set(); }
+}
+function toggleProject(name) {
+  const s = getCollapsedSet();
+  if (s.has(name)) s.delete(name); else s.add(name);
+  localStorage.setItem(STORAGE_COLLAPSED, JSON.stringify([...s]));
+  render();
+}
+
+function render() {
+  document.getElementById("subInfo").textContent = `Cập nhật: ${state.data.updatedAt || "—"} · Cloud Sync 2 chiều`;
+  renderStats();
+  renderReportPanel();
+  const collapsed = getCollapsedSet();
+  const blocks = [];
+  for (const p of state.data.projects) {
+    const tasks = getFilteredTasks(p);
+    if (!tasks.length && !(p.voiceovers && p.voiceovers.length && document.getElementById("filterProject").value === p.name)) continue;
+    if (!tasks.length) continue;
+    const isCol = collapsed.has(p.name);
+    const rows = tasks.map(t => {
+      const chk = state.selectedIds.has(t.id);
+      return `<tr class="${chk ? "checked" : ""}">
+        <td class="td-chk"><input type="checkbox" class="chk" ${chk ? "checked" : ""} onchange="toggleCheck('${esc(t.id)}')"></td>
+        <td class="td-badges"><span class="badge ${badgeClass(t.type)}">${esc(t.type)}</span> <span class="badge ${priClass(t.priority)}">${priLabel(t.priority)}</span></td>
+        <td class="title-cell">
+          <div class="task-mobile-top">
+            <div class="task-mobile-left">
+              <input type="checkbox" class="chk" ${chk ? "checked" : ""} onchange="toggleCheck('${esc(t.id)}')">
+              <span class="badge ${badgeClass(t.type)}">${esc(t.type)}</span>
+              <span class="badge ${priClass(t.priority)}">${priLabel(t.priority)}</span>
+            </div>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="openEditModal('${esc(t.id)}')">✏️</button>
+              <button class="icon-btn danger" onclick="deleteOne('${esc(t.id)}')">🗑️</button>
+            </div>
+          </div>
+          <b>${esc(t.id)}</b> ${fmtMdInline(t.title)}
+        </td>
+        <td class="guide">${fmtMdInline(t.guide)}</td>
+        <td class="td-actions"><div class="row-actions">
+          <button class="icon-btn" onclick="openEditModal('${esc(t.id)}')">✏️</button>
+          <button class="icon-btn danger" onclick="deleteOne('${esc(t.id)}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join("");
+
+    let voiceHtml = "";
+    if (p.voiceovers && p.voiceovers.length) {
+      voiceHtml = p.voiceovers.map(v => `<div class="voice-box">
+        <div class="voice-head">🎙️ ${esc(v.title)}</div>
+        ${v.segments.map(seg => `<div class="voice-seg">
+          <div class="voice-seg-top"><span>${esc(seg.label)}</span><button class="icon-btn" onclick="copyText(${JSON.stringify(seg.text)})">📋 Copy lời</button></div>
+          <pre>${esc(seg.text)}</pre>
+        </div>`).join("")}
+      </div>`).join("");
+    }
+
+    blocks.push(`<div class="project-card ${isCol ? "collapsed" : ""}">
+      <div class="project-head" onclick="toggleProject(${JSON.stringify(p.name)})">
+        <div class="project-title">${isCol ? "▶" : "▼"} ${fmtMdInline(p.name)} <span class="badge b-count">${tasks.length} việc</span></div>
+      </div>
+      <div class="project-body">
+        <table>
+          <thead><tr><th style="width:42px;">Xong</th><th style="width:160px;">Loại / Ưu tiên</th><th style="width:26%;">Việc cần làm</th><th>Hướng dẫn / Chi tiết</th><th style="width:92px;">Sửa/Xóa</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${voiceHtml}
+      </div>
+    </div>`);
+  }
+  document.getElementById("contentArea").innerHTML = blocks.length ? blocks.join("") : `<div class="empty">🎉 Không có việc nào khớp bộ lọc!</div>`;
+}
+
+function toggleCheck(id) {
+  if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+  else state.selectedIds.add(id);
+  render();
+}
+function clearSelection() { state.selectedIds.clear(); render(); }
+function toggleSelectAll() {
+  if (state.selectedIds.size > 0) { state.selectedIds.clear(); render(); return; }
+  for (const p of state.data.projects) for (const t of getFilteredTasks(p)) state.selectedIds.add(t.id);
+  render();
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => showToast("📋 Đã copy!"));
+}
+function copyAllReports() {
+  const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
+  if (!all.length) return;
+  const lines = all.map(t => `[${inferChat(t.project)}] Đã xong việc [${t.id}] ${t.title.replace(/`/g, "")} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`);
+  copyText(lines.join("\n"));
+}
+
+async function commitRemoval(idSet, actionName) {
+  const stamp = nowStamp();
+  const newHist = [...state.history];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) {
+      if (idSet.has(t.id)) {
+        newHist.unshift({
+          uid: `${t.id}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+          action: actionName,
+          at: stamp,
+          project: p.name,
+          task: t
+        });
+      }
+    }
+  }
+  const newMd = removeTasksFromMd(state.mdText, idSet);
+  await pushToCloud(newMd, newHist);
+  for (const id of idSet) state.selectedIds.delete(id);
+  render();
+}
+
+async function confirmDone() {
+  if (!state.selectedIds.size) return;
+  const btn = document.getElementById("btnConfirmDone");
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  try {
+    await commitRemoval(new Set(state.selectedIds), "done");
+    showToast("✅ Đã lưu hoàn thành lên Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+  finally { btn.disabled = false; btn.textContent = "✅ Xong & Lưu Cloud"; }
+}
+
+async function deleteSelected() {
+  if (!state.selectedIds.size) return;
+  if (!confirm(`Xóa ${state.selectedIds.size} việc đã chọn? (Có thể khôi phục trong Lịch sử)`)) return;
+  try {
+    await commitRemoval(new Set(state.selectedIds), "deleted");
+    showToast("🗑️ Đã xóa và lưu vào Lịch sử!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function deleteOne(id) {
+  if (!confirm(`Xóa việc ${id}? (Có thể khôi phục trong Lịch sử)`)) return;
+  try {
+    await commitRemoval(new Set([id]), "deleted");
+    showToast(`🗑️ Đã xóa ${id}!`);
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function populateProjectSelects() {
+  const names = state.data.projects.map(p => p.name);
+  const fp = document.getElementById("filterProject");
+  const cur = fp.value;
+  fp.innerHTML = `<option value="ALL">Tất cả dự án</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  if (names.includes(cur)) fp.value = cur;
+  document.getElementById("mProject").innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+}
+
+function openAddModal() {
+  state.editingTaskId = null;
+  document.getElementById("taskModalTitle").textContent = "➕ Thêm việc mới";
+  document.getElementById("projSelectRow").style.display = "flex";
+  document.getElementById("modelRow").style.display = "flex";
+  document.getElementById("btnCopyNewChat").style.display = "inline-flex";
+  document.getElementById("mTitle").value = "";
+  document.getElementById("mGuide").value = "";
+  document.getElementById("taskModal").classList.add("show");
+}
+
+function openEditModal(id) {
+  const t = getAllTasks().find(x => x.id === id);
+  if (!t) return;
+  state.editingTaskId = id;
+  document.getElementById("taskModalTitle").textContent = `✏️ Sửa việc ${id}`;
+  document.getElementById("projSelectRow").style.display = "none";
+  document.getElementById("modelRow").style.display = "none";
+  document.getElementById("btnCopyNewChat").style.display = "none";
+  document.getElementById("mType").value = t.type;
+  document.getElementById("mTitle").value = t.title;
+  document.getElementById("mGuide").value = t.guide;
+  document.getElementById("mPriority").value = t.priority;
+  document.getElementById("taskModal").classList.add("show");
+}
+
+async function saveTaskModal() {
+  const type = document.getElementById("mType").value;
+  const title = document.getElementById("mTitle").value.trim();
+  const guide = document.getElementById("mGuide").value.trim() || "—";
+  const priority = document.getElementById("mPriority").value;
+  if (!title) return showToast("⚠️ Nhập tên việc trước đã anh!");
+  try {
+    let newMd;
+    if (state.editingTaskId) {
+      newMd = updateTaskInMd(state.mdText, state.editingTaskId, type, title, guide, priority);
+    } else {
+      const proj = document.getElementById("mProject").value;
+      const nid = nextIdForProject(proj);
+      const row = `| ${nid} | ${cleanCell(type)} | ${cleanCell(title)} | ${cleanCell(guide)} | ${cleanCell(priority)} |`;
+      newMd = insertTaskInMd(state.mdText, proj, row);
+    }
+    await pushToCloud(newMd, state.history);
+    closeModal("taskModal");
+    showToast("💾 Đã lưu lên Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function copyNewChatCmd() {
+  const proj = document.getElementById("mProject").value;
+  const title = document.getElementById("mTitle").value.trim() || "việc mới";
+  const model = document.getElementById("mModel").value;
+  const cmd = `[Mở phiên mới — chọn Model: ${model}]\nĐọc HANDOFF.md và cấu hình ${proj}, triển khai việc: ${title}`;
+  copyText(cmd);
+}
+
+function openHistoryModal() {
+  const box = document.getElementById("historyList");
+  if (!state.history.length) {
+    box.innerHTML = `<div class="empty" style="padding:18px;">Chưa có lịch sử.</div>`;
+  } else {
+    box.innerHTML = state.history.map(h => `<div class="report-item">
+      <div style="flex:1;min-width:200px;">
+        <div class="report-meta">${h.action === "deleted" ? "🗑️ Đã xóa" : "✅ Đã xong"} · ${esc(h.at)} · <b>${esc(h.project)}</b></div>
+        <div><b>${esc(h.task.id)}</b> ${esc(h.task.title)}</div>
+      </div>
+      <button class="icon-btn" onclick="restoreHistory('${esc(h.uid)}')">↩️ Khôi phục</button>
+    </div>`).join("");
+  }
+  document.getElementById("historyModal").classList.add("show");
+}
+
+async function restoreHistory(uid) {
+  const idx = state.history.findIndex(h => h.uid === uid);
+  if (idx === -1) return;
+  const item = state.history[idx];
+  const t = item.task;
+  const row = `| ${t.id} | ${cleanCell(t.type)} | ${cleanCell(t.title)} | ${cleanCell(t.guide)} | ${cleanCell(t.priority)} |`;
+  const newMd = insertTaskInMd(state.mdText, item.project, row);
+  const newHist = state.history.filter((_, i) => i !== idx);
+  try {
+    await pushToCloud(newMd, newHist);
+    openHistoryModal();
+    showToast(`↩️ Đã khôi phục ${t.id}!`);
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function clearHistory() {
+  if (!confirm("Xóa toàn bộ lịch sử trên Cloud?")) return;
+  try {
+    await pushToCloud(state.mdText, []);
+    openHistoryModal();
+    showToast("🧹 Đã xóa lịch sử!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
+}
+const EMBEDDED_VAULTS = [{"s":"x5d9sDnuAyU9GknkZ3V0pA==","i":"5g1KV3SSkDWxRydd","c":"BKU4LKHRxHhjRymK2wQgigCFTRNB37btf0Hdrc71YaWaHHXbkoK83fJ4h6o7grHGXpXVUWYY6KaM/mhCr4PEuH3T2kfNqg2PIbCHWtIfv1WixxYrUQ4DvYCgVHC8sYgOMDxE/tp+h7ie8IgpOhM="},{"s":"vsLoKQ9N/bG+NTni/rgSXg==","i":"kBmvd2c8ydUMpIyY","c":"R81fOdNWOi2o9YH4Gc8pRk5ID+openL9YCyoaqUmCOElk/RQZsqA1ADToK4mv49/LXavFX2OBxyHJZYLZDLueA2azRgA+/Um42sIlb8cKL+1ON74Z4Ri0uOLVapETVUXFcUon8lYrxopNlVoO/E="},{"s":"7oiYtQv34yHJOGn2Z6fNKg==","i":"xWdDS0cf7SiLDmzZ","c":"py5UVE/HqYwxaEh+XtsWl1t+hgBN+PbAkfufqTMxYkibSuWw1xcEdl31lW5lsMNLXx+NpuTWDO5rKGy2e7cmfsWs4X2EKTf/LG2y37E+nOwCeTP1KAf9JCya+nnYq8O6LaNkn4NAEJbqPxKhowo="},{"s":"dHfT2soBxkvGx48NGfAm9g==","i":"4L1VGzzrebMzTQd/","c":"w6L3Mx84qkeQtP32kq+8Oacu1uRblDeGw75f36u5ezOMuSvy5vuBKtJSDVR8JqKrF2Ds01zg/Gr6K24MjVIFV/SH9kd+2ED0iWDjfX7s0gDl3UORyNW9UYiOVDmR2J3RYpxr9cKJkloiEu80BmE="},{"s":"3pC7FOM/JXMRsSC2j/2rhA==","i":"KWYEanIpFkl0r8fU","c":"/Tuhe8VLvWKgKhhlmdCTmNJY+btcAv6XWAc7IkN6LupPvfR5x8P7gE2sgicSA3mrT+3x9xOK7ers2T2qppwFommG1OR9VPnHKYUDwTTcSPjnYrvFSBY7y4jzaYXlpTs33hU/jBoQ4huvb1cReCo="}];
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function tryUnlockVault(secret) {
+  const enc = new TextEncoder();
+  for (const v of EMBEDDED_VAULTS) {
+    try {
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(v.s), iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(v.i) },
+        aesKey,
+        b64ToBytes(v.c)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    } catch {}
+  }
+  return null;
+}
+
+async function loginWithIdPass() {
+  const u = document.getElementById("inUser").value.trim().toLowerCase();
+  const p = document.getElementById("inPass").value.trim();
+  if (!p) return showToast("⚠️ Nhập Mật khẩu hoặc Mã PIN!");
+  const btn = document.getElementById("btnLoginId");
+  btn.disabled = true; btn.textContent = "⏳ Đang mở khóa...";
+  try {
+    const candidates = u ? [`${u}:${p}`, `PIN:${p}`] : [`PIN:${p}`];
+    let parsed = null;
+    for (const c of candidates) {
+      parsed = await tryUnlockVault(c);
+      if (parsed) break;
+    }
+    if (!parsed) return showToast("❌ Sai ID hoặc Mật khẩu/PIN!");
+    localStorage.setItem(STORAGE_GIST, parsed.gist);
+    localStorage.setItem(STORAGE_TOKEN, parsed.token);
+    await bootApp();
+    showToast("✅ Đăng nhập thành công!");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔓 Đăng nhập";
+  }
+}
+
+function saveManualAuth() {
+  const g = document.getElementById("inGistId").value.trim();
+  const t = document.getElementById("inToken").value.trim();
+  if (!g || !t) return showToast("⚠️ Nhập đủ Gist ID và Token!");
+  localStorage.setItem(STORAGE_GIST, g);
+  localStorage.setItem(STORAGE_TOKEN, t);
+  bootApp();
+}
+function disconnectDevice() {
+  if (!confirm("Ngắt kết nối thiết bị này? (Xóa token khỏi trình duyệt)")) return;
+  localStorage.removeItem(STORAGE_GIST);
+  localStorage.removeItem(STORAGE_TOKEN);
+  location.reload();
+}
+
+function parseHashAuth() {
+  if (!location.hash || location.hash.length < 2) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const g = params.get("gist");
+  const t = params.get("token");
+  if (g && t) {
+    localStorage.setItem(STORAGE_GIST, g);
+    localStorage.setItem(STORAGE_TOKEN, t);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+
+async function bootApp() {
+  if (localStorage.getItem(STORAGE_THEME) === "light") document.body.classList.add("light");
+  parseHashAuth();
+  const g = localStorage.getItem(STORAGE_GIST);
+  const t = localStorage.getItem(STORAGE_TOKEN);
+  if (!g || !t) {
+    document.getElementById("authView").style.display = "block";
+    document.getElementById("appShell").style.display = "none";
+    return;
+  }
+  document.getElementById("authView").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  await syncFromCloud(false);
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+bootApp();
+setInterval(() => {
+  if (!document.hidden && localStorage.getItem(STORAGE_TOKEN)) syncFromCloud(false);
+}, 12000);
+</script>
+</body>
+</html>
