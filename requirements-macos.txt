@@ -1,0 +1,9 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pywebview>=5.3.0
+pyobjc-core>=10.3
+pyobjc-framework-Cocoa>=10.3
+pyobjc-framework-WebKit>=10.3
+pillow>=10.4.0
+qrcode>=7.4.2
+pyinstaller>=6.10.0

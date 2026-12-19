@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv_mac/
+build_mac/
+dist_mac/
+release/

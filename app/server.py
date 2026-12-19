@@ -1,0 +1,484 @@
+"""FastAPI backend cho ứng dụng TickNeo (Nhắc việc AI & Hằng ngày)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import urllib.request
+import uuid
+import webbrowser
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from app.ai_rules import get_ai_catalog
+from app.cloud_sync import get_cloud_status, start_background_sync, sync_with_cloud
+from app.config import (
+    APP_AUTHOR,
+    APP_NAME,
+    APP_TITLE,
+    APP_VERSION,
+    STATIC_DIR,
+    get_md_path,
+    load_history,
+    load_settings,
+    save_history,
+    save_settings,
+)
+from app.daily_store import (
+    add_daily_task,
+    delete_daily_task,
+    load_daily_tasks,
+    pop_recent_alerts,
+    start_reminder_loop,
+    toggle_daily_task,
+    update_daily_task,
+)
+from app.md_store import (
+    add_task,
+    complete_tasks,
+    get_watched_fingerprint,
+    load_tasks,
+    open_in_explorer,
+    restore_history_item,
+    scan_folder_files,
+    update_task,
+)
+
+if sys.platform == "win32":
+    import winreg
+else:
+    winreg = None
+
+RUN_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+api = FastAPI(title=f"{APP_NAME} API", version=APP_VERSION)
+api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+start_reminder_loop()
+
+
+class CompleteRequest(BaseModel):
+    ids: list[str]
+    action: str = "done"
+
+
+class RestoreHistoryRequest(BaseModel):
+    uid: str
+
+
+class AddTaskRequest(BaseModel):
+    project: str
+    type: str
+    title: str
+    guide: str = ""
+    priority: str = "Vàng"
+
+
+class UpdateTaskRequest(BaseModel):
+    id: str
+    type: str
+    title: str
+    guide: str = ""
+    priority: str = "Vàng"
+
+
+class OpenPathRequest(BaseModel):
+    path: str
+    project: str = ""
+
+
+class OpenUrlRequest(BaseModel):
+    url: str
+
+
+class SettingsRequest(BaseModel):
+    md_path: str | None = None
+    theme: str | None = None
+    auto_sync_js: bool | None = None
+    auto_sync_cloud: bool | None = None
+    onboarding_done: bool | None = None
+    ai_tools: list[str] | None = None
+    workspaces: list[dict] | None = None
+    active_workspace_id: str | None = None
+    notifications_enabled: bool | None = None
+
+
+class StartupRequest(BaseModel):
+    enable: bool
+
+
+class ScanFolderRequest(BaseModel):
+    folder: str
+
+
+class OnboardingSaveRequest(BaseModel):
+    ai_tools: list[str]
+    workspace_name: str = ""
+    folder: str = ""
+    mode: str = "files"
+    files: list[str] = []
+    primary_ai: str = "antigravity"
+    replace_existing: bool = False
+
+
+class DailyAddRequest(BaseModel):
+    title: str
+    note: str = ""
+    due_date: str = ""
+    due_time: str = ""
+    repeat: str = "none"
+    priority: str = "medium"
+    tags: list[str] = []
+    subtasks: list[dict] = []
+    source_ai: str = ""
+
+
+class DailyUpdateRequest(BaseModel):
+    id: str
+    title: str | None = None
+    note: str | None = None
+    due_date: str | None = None
+    due_time: str | None = None
+    repeat: str | None = None
+    priority: str | None = None
+    tags: list[str] | None = None
+    subtasks: list[dict] | None = None
+    done: bool | None = None
+
+
+class DailyToggleRequest(BaseModel):
+    id: str
+    done: bool
+
+
+class DailyDeleteRequest(BaseModel):
+    id: str
+
+
+MAC_PLIST = Path.home() / "Library" / "LaunchAgents" / "com.neoc.tickneo.plist"
+
+
+def _get_startup_enabled() -> bool:
+    if sys.platform == "darwin":
+        return MAC_PLIST.exists()
+    if winreg is None:
+        return False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_READ) as k:
+            winreg.QueryValueEx(k, APP_NAME)
+            return True
+    except OSError:
+        return False
+
+
+def _set_startup_enabled(enable: bool) -> bool:
+    if sys.platform == "darwin":
+        try:
+            if enable:
+                MAC_PLIST.parent.mkdir(parents=True, exist_ok=True)
+                app_bin = sys.executable if getattr(sys, "frozen", False) else "/Applications/TickNeo.app/Contents/MacOS/TickNeo"
+                plist_xml = (
+                    '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+                    '<plist version="1.0"><dict>\n'
+                    '  <key>Label</key><string>com.neoc.tickneo</string>\n'
+                    f'  <key>ProgramArguments</key><array><string>{app_bin}</string></array>\n'
+                    '  <key>RunAtLoad</key><true/>\n'
+                    '</dict></plist>\n'
+                )
+                MAC_PLIST.write_text(plist_xml, encoding="utf-8")
+            else:
+                if MAC_PLIST.exists():
+                    MAC_PLIST.unlink()
+            return _get_startup_enabled()
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=f"Không thể chỉnh khởi động cùng macOS: {exc}")
+    if winreg is None:
+        return False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_SET_VALUE) as k:
+            if enable:
+                if getattr(sys, "frozen", False):
+                    cmd = f'"{sys.executable}"'
+                else:
+                    cmd = f'"{sys.executable}" -m app.main'
+                winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, cmd)
+            else:
+                try:
+                    winreg.DeleteValue(k, APP_NAME)
+                except FileNotFoundError:
+                    pass
+        return _get_startup_enabled()
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Không thể chỉnh khởi động cùng Windows: {exc}")
+
+
+@api.get("/")
+def serve_index():
+    return FileResponse(str(STATIC_DIR / "index.html"))
+
+
+@api.get("/api/info")
+def api_info():
+    return {
+        "name": APP_NAME,
+        "title": APP_TITLE,
+        "version": APP_VERSION,
+        "author": APP_AUTHOR,
+        "settings": load_settings(),
+        "ai_catalog": get_ai_catalog(),
+        "md_exists": get_md_path().exists(),
+        "startup_enabled": _get_startup_enabled(),
+    }
+
+
+@api.get("/api/ai-catalog")
+def api_ai_catalog():
+    return {"items": get_ai_catalog()}
+
+
+@api.post("/api/workspaces/scan")
+def api_scan_folder(req: ScanFolderRequest):
+    folder = req.folder.strip()
+    if not folder or not Path(folder).exists():
+        raise HTTPException(status_code=404, detail="Thư mục không tồn tại.")
+    files = scan_folder_files(folder)
+    return {"ok": True, "folder": folder, "files": files}
+
+
+@api.post("/api/onboarding")
+def api_save_onboarding(req: OnboardingSaveRequest):
+    settings = load_settings()
+    ai_tools = req.ai_tools or ["antigravity"]
+    workspaces = [] if req.replace_existing else list(settings.get("workspaces") or [])
+
+    if req.folder.strip() or req.files:
+        folder_str = req.folder.strip()
+        ws_name = req.workspace_name.strip() or (Path(folder_str).name if folder_str else "Dự án AI")
+        ws_id = f"ws_{uuid.uuid4().hex[:6]}"
+        new_ws = {
+            "id": ws_id,
+            "name": ws_name,
+            "folder": folder_str,
+            "mode": "autoscan" if req.mode == "autoscan" else "files",
+            "files": [f.strip() for f in req.files if f.strip()],
+            "ai_tool": req.primary_ai or ai_tools[0],
+        }
+        # Nếu trùng folder + mode thì cập nhật thay vì nhân bản
+        replaced = False
+        for idx, ex in enumerate(workspaces):
+            if ex.get("folder") and ex.get("folder").lower() == folder_str.lower():
+                new_ws["id"] = ex["id"]
+                workspaces[idx] = new_ws
+                replaced = True
+                break
+        if not replaced:
+            workspaces.append(new_ws)
+
+    patch = {
+        "ai_tools": ai_tools,
+        "workspaces": workspaces,
+        "onboarding_done": True,
+    }
+    if req.files:
+        patch["md_path"] = req.files[0]
+    updated = save_settings(patch)
+    return {"ok": True, "settings": updated, "data": load_tasks("all")}
+
+
+@api.get("/api/tasks")
+def api_get_tasks(workspace: str = "all"):
+    try:
+        return load_tasks(workspace)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@api.get("/api/tasks/watch")
+def api_watch_tasks():
+    return {**get_watched_fingerprint(), "alerts": pop_recent_alerts()}
+
+
+@api.get("/api/tasks/mtime")
+def api_tasks_mtime():
+    fp = get_watched_fingerprint()
+    return {"exists": fp["exists"], "mtime": fp["fingerprint"], "taskCount": fp["taskCount"]}
+
+
+@api.post("/api/tasks/complete")
+def api_complete_tasks(req: CompleteRequest):
+    try:
+        return complete_tasks(req.ids, req.action)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@api.get("/api/history")
+def api_get_history():
+    return {"items": load_history()}
+
+
+@api.post("/api/history/restore")
+def api_restore_history(req: RestoreHistoryRequest):
+    try:
+        res = restore_history_item(req.uid)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res.get("error", "Không tìm thấy mục."))
+        return res
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@api.post("/api/history/clear")
+def api_clear_history():
+    save_history([])
+    return {"ok": True}
+
+
+@api.post("/api/tasks/add")
+def api_add_task(req: AddTaskRequest):
+    try:
+        return add_task(req.project, req.type, req.title, req.guide, req.priority)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@api.post("/api/tasks/update")
+def api_update_task(req: UpdateTaskRequest):
+    try:
+        res = update_task(req.id, req.type, req.title, req.guide, req.priority)
+        if not res.get("ok"):
+            raise HTTPException(status_code=404, detail=res.get("error", "Không tìm thấy việc."))
+        return res
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+# --- API Tab 2: Việc Hằng Ngày (TickDaily) ---
+@api.get("/api/daily")
+def api_get_daily():
+    return {"items": load_daily_tasks()}
+
+
+@api.post("/api/daily/add")
+def api_add_daily(req: DailyAddRequest):
+    if not req.title.strip():
+        raise HTTPException(status_code=400, detail="Thiếu tên công việc.")
+    return add_daily_task(
+        title=req.title,
+        note=req.note,
+        due_date=req.due_date,
+        due_time=req.due_time,
+        repeat=req.repeat,
+        priority=req.priority,
+        tags=req.tags,
+        subtasks=req.subtasks,
+        source_ai=req.source_ai,
+    )
+
+
+@api.post("/api/daily/update")
+def api_update_daily(req: DailyUpdateRequest):
+    res = update_daily_task(req.id, req.model_dump(exclude={"id"}))
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error"))
+    return res
+
+
+@api.post("/api/daily/toggle")
+def api_toggle_daily(req: DailyToggleRequest):
+    res = toggle_daily_task(req.id, req.done)
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error"))
+    return res
+
+
+@api.post("/api/daily/delete")
+def api_delete_daily(req: DailyDeleteRequest):
+    res = delete_daily_task(req.id)
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error"))
+    return res
+
+
+# --- Cloud Sync & System ---
+@api.get("/api/cloud/status")
+def api_cloud_status():
+    start_background_sync()
+    return get_cloud_status()
+
+
+@api.post("/api/cloud/sync")
+def api_cloud_sync():
+    return sync_with_cloud(force_push=False)
+
+
+@api.post("/api/open-path")
+def api_open_path(req: OpenPathRequest):
+    res = open_in_explorer(req.path, req.project)
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error", "Không mở được đường dẫn."))
+    return res
+
+
+@api.post("/api/open-md")
+def api_open_md():
+    md_path = get_md_path()
+    return open_in_explorer(str(md_path), "")
+
+
+@api.post("/api/open-url")
+def api_open_url(req: OpenUrlRequest):
+    url = req.url.strip()
+    if not url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="URL không hợp lệ.")
+    webbrowser.open(url)
+    return {"ok": True}
+
+
+@api.post("/api/settings")
+def api_save_settings(req: SettingsRequest):
+    patch = {k: v for k, v in req.model_dump().items() if v is not None}
+    updated = save_settings(patch)
+    return {"ok": True, "settings": updated}
+
+
+@api.post("/api/startup")
+def api_toggle_startup(req: StartupRequest):
+    state = _set_startup_enabled(req.enable)
+    return {"ok": True, "startup_enabled": state}
+
+
+@api.get("/api/check-update")
+def api_check_update():
+    """Kiểm tra bản phát hành mới trên GitHub cuongneo/TickNeo."""
+    url = "https://api.github.com/repos/cuongneo/TickNeo/releases/latest"
+    req = urllib.request.Request(url, headers={"User-Agent": f"{APP_NAME}/{APP_VERSION}"})
+    try:
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        latest_tag = str(payload.get("tag_name", "")).lstrip("v")
+        has_update = bool(latest_tag and latest_tag != APP_VERSION)
+        return {
+            "ok": True,
+            "current": APP_VERSION,
+            "latest": latest_tag or APP_VERSION,
+            "has_update": has_update,
+            "release_url": payload.get("html_url", "https://github.com/cuongneo/TickNeo/releases"),
+        }
+    except Exception:
+        return {
+            "ok": True,
+            "current": APP_VERSION,
+            "latest": APP_VERSION,
+            "has_update": False,
+            "note": "Đang dùng bản mới nhất trên máy.",
+        }

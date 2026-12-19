@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TickNeo — Nhắc Việc AI &amp; Hằng Ngày</title>
+  <style>
+    :root {
+      --bg: #14100d;
+      --surface: #1e1813;
+      --surface-2: #27201a;
+      --border: #382e25;
+      --text: #f5efe6;
+      --muted: #b8aa99;
+      --gold: #d4a85f;
+      --gold-soft: rgba(212, 168, 95, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.14);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.14);
+      --code-bg: #100c09;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light {
+      --bg: #faf7f2;
+      --surface: #fffdf9;
+      --surface-2: #f3ede3;
+      --border: #e2d7c7;
+      --text: #2b2118;
+      --muted: #6f5f50;
+      --gold: #a67638;
+      --gold-soft: rgba(166, 118, 56, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.1);
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.1);
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.1);
+      --blue: #1d4ed8;
+      --blue-bg: rgba(29, 78, 216, 0.1);
+      --purple: #7e22ce;
+      --purple-bg: rgba(126, 34, 206, 0.1);
+      --code-bg: #f5efe6;
+      --shadow: 0 8px 24px rgba(43, 33, 24, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 20px 56px;
+    }
+
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      padding-top: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand .ver-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+
+    .brand .meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 2-Tab Switcher */
+    .main-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .main-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-tab:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: transparent;
+    }
+
+    .main-tab.active {
+      background: var(--gold);
+      color: #14100d;
+      border-color: var(--gold);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.2);
+      color: inherit;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    button.primary {
+      background: var(--gold);
+      color: #14100d;
+      border-color: var(--gold);
+    }
+
+    button.primary:hover { filter: brightness(1.06); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-align: left;
+    }
+
+    .stat-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .stat-card.active { border-color: var(--gold); background: var(--gold-soft); }
+    .stat-card .num { font-size: 21px; font-weight: 700; color: var(--gold); }
+    .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .report-panel {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .report-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .report-head strong { font-size: 13px; color: var(--gold); }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table td {
+      padding: 7px 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      vertical-align: middle;
+    }
+
+    .chat-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .report-msg {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: var(--code-bg);
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      min-width: 66px;
+    }
+
+    .pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill.active { background: var(--gold); color: #14100d; border-color: var(--gold); }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--gold); }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .project-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-head h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--gold); }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .ai-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.selected { background: var(--gold-soft); }
+
+    .chk { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .type-voice { color: var(--purple); background: var(--purple-bg); }
+    .type-shoot { color: var(--blue); background: var(--blue-bg); }
+    .type-review { color: var(--amber); background: var(--amber-bg); }
+    .type-check { color: var(--green); background: var(--green-bg); }
+
+    .prio-red { color: var(--red); background: var(--red-bg); }
+    .prio-yellow { color: var(--amber); background: var(--amber-bg); }
+    .prio-white { color: var(--muted); background: var(--surface-2); }
+
+    .task-id { font-family: Consolas, monospace; font-size: 12px; color: var(--muted); margin-right: 6px; }
+    .task-title { font-weight: 600; }
+
+    .guide code {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .quick-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      margin: 2px 3px 2px 0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 168, 95, 0.4);
+      cursor: pointer;
+    }
+
+    .quick-btn:hover { background: var(--gold); color: #14100d; }
+
+    .voice-box {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .voice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .voice-head h3 { margin: 0; font-size: 14.5px; color: var(--gold); }
+    .seg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+    .seg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .seg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .seg-text {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      user-select: all;
+    }
+
+    .copy-btn { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+
+    /* Daily Tab Styles */
+    .daily-quick-add {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .daily-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .daily-quick-row input, .daily-quick-row select {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .daily-title-input {
+      flex: 1;
+      min-width: 240px;
+      font-weight: 600;
+    }
+
+    .daily-views {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .daily-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      transition: 0.15s ease;
+    }
+
+    .daily-card.done { opacity: 0.65; }
+    .daily-card.done .d-title { text-decoration: line-through; color: var(--muted); }
+    .daily-card.overdue { border-color: var(--red); }
+
+    .daily-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .daily-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .d-title { font-weight: 700; font-size: 14.5px; }
+    .d-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--muted); }
+    .d-note { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+
+    .subtask-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      padding-left: 28px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+
+    .subtask-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    /* Onboarding Wizard Styles */
+    .wizard-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .wizard-step {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .wizard-step.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .wizard-step.done {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ai-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .ai-card:hover { border-color: var(--gold); }
+    .ai-card.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .ai-card .ai-name { font-weight: 700; font-size: 13.5px; }
+    .ai-card .ai-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .rule-preview {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 170px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .scan-file-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: var(--surface-2);
+    }
+
+    .scan-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .scan-file-item:last-child { border-bottom: none; }
+
+    .empty {
+      text-align: center;
+      padding: 36px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 { margin: 0 0 12px; color: var(--gold); font-size: 17px; }
+    .form-row { margin-bottom: 11px; }
+    .form-row label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--gold);
+      color: #14100d;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s ease;
+      pointer-events: none;
+      z-index: 150;
+      max-width: 380px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 780px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .wrap { padding: 0 12px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="sticky-top">
+      <header>
+        <div class="brand-row">
+          <div class="brand">
+            <h1>✅ TickNeo <span class="ver-tag" id="verTag">v2.0.0</span></h1>
+            <div class="meta" id="metaInfo">Đang tải dữ liệu...</div>
+          </div>
+          <div class="main-tabs" role="tablist">
+            <button class="main-tab active" id="tabBtnAI" data-tab="ai">
+              🤖 TickAI <span class="tab-badge" id="badgeAI">0</span>
+            </button>
+            <button class="main-tab" id="tabBtnDaily" data-tab="daily">
+              📅 Việc Hằng Ngày <span class="tab-badge" id="badgeDaily">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions" id="aiActions">
+          <button class="primary" id="btnComplete">✅ Xong &amp; Lưu file</button>
+          <button id="btnDeleteSelected">🗑️ Xóa đã chọn</button>
+          <button id="btnToggleAll">☑️ Chọn tất cả</button>
+          <button id="btnAdd">➕ Thêm việc</button>
+          <button id="btnWizard">🧙 Thiết lập AI</button>
+          <button id="btnHistory">📜 Lịch sử</button>
+          <button id="btnCloudSync">📱 iPhone / Cloud</button>
+          <button id="btnSettings">⚙️ Cài đặt</button>
+          <button id="btnReload">🔄</button>
+        </div>
+
+        <div class="actions" id="dailyActions" style="display:none;">
+          <button id="btnCloudSync2">📱 iPhone / Cloud</button>
+          <button id="btnSettings2">⚙️ Cài đặt</button>
+          <button id="btnReload2">🔄 Tải lại</button>
+        </div>
+      </header>
+
+      <div id="aiStickySub">
+        <div class="stats" id="statsBar"></div>
+        <div class="report-panel" id="reportPanel" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: TICK AI -->
+    <div id="viewAI">
+      <div class="filters">
+        <div class="filter-row" id="workspaceFilters" style="display:none;">
+          <span class="filter-label">Dự án AI</span>
+        </div>
+        <div class="filter-row" id="projectFilters">
+          <span class="filter-label">Nhóm</span>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Loại</span>
+          <div id="typeFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <input type="search" class="search-box" id="searchBox" placeholder="Tìm nhanh theo tên việc, kênh, mã... (Ctrl+F)" />
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Ưu tiên</span>
+          <div id="prioFilters" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <main id="content"></main>
+    </div>
+
+    <!-- TAB 2: VIỆC HẰNG NGÀY (TICKDAILY) -->
+    <div id="viewDaily" style="display:none;">
+      <div class="daily-quick-add">
+        <div class="daily-quick-row">
+          <input type="text" id="dQuickTitle" class="daily-title-input" placeholder="➕ Nhập việc hằng ngày rồi bấm Enter (VD: Nộp hóa đơn điện, Mua cà phê...)" />
+          <button class="primary" id="btnDailyQuickAdd">➕ Thêm việc</button>
+        </div>
+        <div class="daily-quick-row">
+          <input type="date" id="dQuickDate" title="Ngày hẹn" />
+          <input type="time" id="dQuickTime" title="Giờ nhắc (báo Windows Toast)" />
+          <select id="dQuickRepeat" title="Lặp lại">
+            <option value="none">🔁 Không lặp</option>
+            <option value="daily">🔁 Hằng ngày</option>
+            <option value="weekly">🔁 Hằng tuần</option>
+            <option value="monthly">🔁 Hằng tháng</option>
+          </select>
+          <select id="dQuickPrio" title="Ưu tiên">
+            <option value="high">🔴 Ưu tiên cao</option>
+            <option value="medium" selected>🟡 Trung bình</option>
+            <option value="low">⚪ Thấp</option>
+          </select>
+          <input type="text" id="dQuickTags" placeholder="Nhãn: Cá nhân, Công ty..." style="min-width:160px;flex:1;" />
+        </div>
+      </div>
+
+      <div class="daily-views" id="dailyViewPills"></div>
+      <div id="dailyList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Onboarding 3 Bước: Thiết lập TickAI -->
+  <div class="modal-backdrop" id="wizardModal">
+    <div class="modal" style="max-width:720px;">
+      <h3>🧙 Thiết lập TickAI — Kết nối AI &amp; Thư mục dự án</h3>
+      <div class="wizard-steps">
+        <div class="wizard-step active" id="wStep1Ind">1. Chọn công cụ AI</div>
+        <div class="wizard-step" id="wStep2Ind">2. Chọn thư mục Project</div>
+        <div class="wizard-step" id="wStep3Ind">3. Chọn file / Auto-Scan</div>
+      </div>
+
+      <!-- Bước 1 -->
+      <div id="wPane1">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+          Chọn một hoặc nhiều công cụ AI bạn đang dùng. TickNeo sẽ tạo sẵn <b>Rule dạy AI</b> để AI tự ghi việc ra file <code>.md</code> cho bạn:
+        </div>
+        <div class="ai-grid" id="wAiGrid"></div>
+        <div class="form-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label style="margin:0;">📋 Rule dạy AI (dán vào <span id="wRuleFileLabel">GEMINI.md</span> — bấm 1 chạm copy)</label>
+            <button class="copy-btn primary" id="btnCopyRuleSnippet">📋 Copy Rule dạy AI</button>
+          </div>
+          <div class="rule-preview" id="wRulePreview"></div>
+        </div>
+      </div>
+
+      <!-- Bước 2 -->
+      <div id="wPane2" style="display:none;">
+        <div class="form-row">
+          <label>Tên dự án / Không gian làm việc</label>
+          <input type="text" id="wWsName" placeholder="VD: Hệ thống Xây kênh NeoC, Dự án Web..." />
+        </div>
+        <div class="form-row">
+          <label>Thư mục gốc dự án (Project Folder)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="wFolder" placeholder="VD: E:\Xay kenh\Tổng Hợp" />
+            <button id="btnPickFolder">📁 Chọn thư mục</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+            TickNeo chỉ đọc file <code>.md</code> / <code>.txt</code> trong thư mục này, hoàn toàn offline trên máy bạn.
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Công cụ AI chính của dự án này</label>
+          <select id="wPrimaryAi"></select>
+        </div>
+      </div>
+
+      <!-- Bước 3 -->
+      <div id="wPane3" style="display:none;">
+        <div class="form-row">
+          <label>Chế độ theo dõi file trong thư mục đã chọn</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+            <button class="pill active" id="btnModeFiles">📄 Chọn từng file cụ thể</button>
+            <button class="pill" id="btnModeAuto">🔍 Tự động quét thư mục (Auto-Scan)</button>
+            <button class="copy-btn" id="btnPickMultiFiles">➕ Chọn file rời trên máy</button>
+          </div>
+        </div>
+        <div id="wAutoScanNote" style="display:none;padding:10px 12px;border-radius:10px;background:var(--gold-soft);border:1px solid var(--gold);font-size:12.5px;margin-bottom:10px;">
+          🔍 <b>Auto-Scan đã bật:</b> TickNeo sẽ tự động quét mọi file <code>.md</code> có bảng việc hoặc checklist <code>- [ ]</code> trong thư mục dự án (bỏ qua <code>node_modules</code>, <code>.git</code>, <code>.venv</code>).
+        </div>
+        <div id="wScanStatus" style="font-size:12.5px;color:var(--muted);margin-bottom:6px;"></div>
+        <div class="scan-file-list" id="wFileList"></div>
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button id="btnWizClose">Để sau</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btnWizPrev" style="display:none;">← Quay lại</button>
+          <button class="primary" id="btnWizNext">Tiếp tục →</button>
+          <button class="primary" id="btnWizSave" style="display:none;">✅ Lưu &amp; Bắt đầu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa việc AI -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 id="addModalTitle">➕ Thêm việc mới vào bảng TickAI</h3>
+      <div class="form-row">
+        <label>Dự án / Kênh</label>
+        <select id="addProj"></select>
+      </div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Loại việc</label>
+          <select id="addType">
+            <option value="Thu âm">Thu âm</option>
+            <option value="Quay">Quay</option>
+            <option value="Duyệt / Làm tay" selected>Duyệt / Làm tay</option>
+          </select>
+        </div>
+        <div>
+          <label>Ưu tiên</label>
+          <select id="addPrio">
+            <option value="Đỏ">🔴 Làm ngay</option>
+            <option value="Vàng" selected>🟡 Sớm</option>
+            <option value="Trắng">⚪ Tiện tay</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Model AI dùng cho phiên chat này</label>
+        <select id="addModel">
+          <option value="">Tự động theo kênh / loại việc (mặc định)</option>
+          <option value="Gemini 4 Hydrogen Medium">Gemini 4 Hydrogen Medium (Hỏi/đáp, chốt 3s đầu, caption)</option>
+          <option value="Gemini 4 Neon High">Gemini 4 Neon High (Dựng video / Code nặng)</option>
+          <option value="Gemini 4 Carbon Medium">Gemini 4 Carbon Medium (Dựng lặp theo mẫu)</option>
+          <option value="Claude Opus 5.5 Medium">Claude Opus 5.5 Medium (Hook/kịch bản tự nhiên, dự phòng)</option>
+          <option value="Claude Sonnet 5.5">Claude Sonnet 5.5 (Dự phòng Hỏi/đáp)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Tên việc cần làm</label>
+        <input type="text" id="addTitle" placeholder="Ví dụ: Thu âm Video 22 Bàn Tròn" />
+      </div>
+      <div class="form-row">
+        <label>Hướng dẫn / Ghi chú</label>
+        <textarea id="addGuide" rows="3" placeholder="Đường dẫn thư mục, lưu ý quay/thu..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelAdd">Hủy</button>
+        <button id="btnCopyNewChat">📋 Copy lệnh mở chat mới</button>
+        <button class="primary" id="btnSaveAdd">Lưu việc mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sửa việc Hằng ngày -->
+  <div class="modal-backdrop" id="dailyEditModal">
+    <div class="modal">
+      <h3>✏️ Sửa việc hằng ngày</h3>
+      <input type="hidden" id="deId" />
+      <div class="form-row">
+        <label>Tên việc</label>
+        <input type="text" id="deTitle" />
+      </div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Ngày hẹn</label>
+          <input type="date" id="deDate" />
+        </div>
+        <div>
+          <label>Giờ nhắc (Windows Toast)</label>
+          <input type="time" id="deTime" />
+        </div>
+      </div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Lặp lại</label>
+          <select id="deRepeat">
+            <option value="none">Không lặp</option>
+            <option value="daily">Hằng ngày</option>
+            <option value="weekly">Hằng tuần</option>
+            <option value="monthly">Hằng tháng</option>
+          </select>
+        </div>
+        <div>
+          <label>Ưu tiên</label>
+          <select id="dePrio">
+            <option value="high">🔴 Cao</option>
+            <option value="medium">🟡 Trung bình</option>
+            <option value="low">⚪ Thấp</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Nhãn (cách nhau bằng dấu phẩy)</label>
+        <input type="text" id="deTags" placeholder="Cá nhân, Gia đình, Công ty" />
+      </div>
+      <div class="form-row">
+        <label>Ghi chú chi tiết</label>
+        <textarea id="deNote" rows="3"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelDailyEdit">Hủy</button>
+        <button class="primary" id="btnSaveDailyEdit">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lịch sử đã xong / đã xóa -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal" style="max-width:720px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">📜 Lịch sử việc đã xong / đã xóa (Khôi phục 1 chạm)</h3>
+        <button id="btnClearHistory" class="copy-btn">🧹 Xóa lịch sử</button>
+      </div>
+      <div id="historyList" style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--surface-2);"></div>
+      <div class="modal-actions">
+        <button id="btnCloseHistory">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cài đặt & Cập nhật -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>⚙️ Cài đặt TickNeo &amp; Cập nhật</h3>
+      <div class="form-row">
+        <label>Phiên bản phần mềm</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span id="appVersionInfo" style="font-weight:600;">v2.0.0</span>
+          <button id="btnCheckUpdate">🔍 Kiểm tra cập nhật</button>
+        </div>
+        <div id="updateStatus" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+      <div class="form-row">
+        <label>File nguồn mặc định (VIEC-ANH-CAN-LAM.md)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="cfgMdPath" />
+          <button id="btnBrowseMd">📁 Chọn</button>
+          <button id="btnOpenMd">📂 Mở</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Các thư mục AI đang theo dõi</label>
+        <div id="cfgWorkspaceList" style="font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;"></div>
+        <button id="btnOpenWizardFromSettings" style="margin-top:6px;" class="copy-btn">🧙 Mở trình thiết lập AI &amp; Thư mục</button>
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <span style="font-size:13px;font-weight:600;">Tự mở cùng Windows</span>
+        <input type="checkbox" id="cfgStartup" class="chk" />
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <span style="font-size:13px;font-weight:600;">Thông báo nhắc giờ Windows Toast</span>
+        <input type="checkbox" id="cfgNotif" class="chk" />
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <span style="font-size:13px;font-weight:600;">Tự đồng bộ file viec-data.js</span>
+        <input type="checkbox" id="cfgSyncJs" class="chk" />
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <span style="font-size:13px;font-weight:600;">Giao diện Sáng / Tối</span>
+        <button id="btnThemeToggle">☀️ Đổi Sáng / Tối</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseSettings">Đóng</button>
+        <button class="primary" id="btnSaveSettings">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đồng bộ iPhone / Máy Win / macOS khác -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal">
+      <h3>📱 Dùng TickNeo trên iPhone, Win khác &amp; macOS</h3>
+      <div id="cloudStatusText" style="font-size:13px;color:var(--muted);margin-bottom:10px;">Đang kiểm tra kết nối Cloud...</div>
+      <div style="text-align:center;margin:10px 0;" id="cloudQrWrap">
+        <img id="cloudQrImg" alt="QR kết nối" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);display:none;margin:0 auto;" />
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Mở <b>Camera iPhone</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
+      </div>
+      <div class="form-row">
+        <label>Link mở trên trình duyệt (đồng bộ cả Tab TickAI &amp; Việc Hằng Ngày)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="cloudInviteUrl" readonly />
+          <button id="btnCopyCloudLink">📋 Copy</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnSyncNow">🔄 Đồng bộ ngay</button>
+        <button id="btnOpenCloudWeb">🌐 Mở trên trình duyệt</button>
+        <button class="primary" id="btnCloseCloud">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let appData = null;
+    let appInfo = null;
+    let dailyTasks = [];
+    let activeMainTab = localStorage.getItem("tickneo_tab") || "ai";
+    let activeWorkspace = "all";
+    let selectedIds = new Set();
+    let visibleTaskIds = [];
+    let lastReportGroups = [];
+    let editingTaskId = null;
+    let lastWatchFp = "";
+    let collapsedProjects = new Set(JSON.parse(localStorage.getItem("vcl_collapsed") || "[]"));
+    let activeProject = "Tất cả";
+    let activeType = "Tất cả";
+    let activePrio = "Tất cả";
+    let activeStat = "remaining";
+    let searchQuery = "";
+
+    // Daily tab state
+    let dailyView = "today"; // today | upcoming | inbox | done
+    let expandedDailyIds = new Set();
+
+    // Wizard state
+    let wizStep = 1;
+    let wizAiTools = ["antigravity"];
+    let wizRuleFocus = "antigravity";
+    let wizMode = "files";
+    let wizScannedFiles = [];
+    let wizSelectedFiles = new Set();
+
+    const CHAT_MAP = {
+      "CT-01": "Video - Cường ThếThôi",
+      "CT-02": "Video - Cường ThếThôi",
+      "CT-03": "Video - Cường ThếThôi",
+      "CT-04": "Hỏi/đáp - Cường ThếThôi",
+      "BT-01": "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)",
+      "BT-02": "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)",
+      "VR-01": "Khám & tối ưu kênh Vietnam Road",
+      "VR-02": "Khám & tối ưu kênh Vietnam Road",
+      "VR-03": "Khám & tối ưu kênh Vietnam Road",
+      "TV-01": "TrangVi CáZô",
+      "TV-02": "TrangVi CáZô",
+      "TH-01": "Tạp Hóa 5h Sáng",
+      "WB-01": "🤖Cài đặt tổng hợp các kênh",
+      "WB-02": "Web: cuongthethoi",
+      "WB-03": "Code - Blog Dược VNP",
+      "SW-01": "🤖Cài đặt tổng hợp các kênh",
+      "SW-02": "🤖Cài đặt tổng hợp các kênh",
+      "SW-03": "🤖Cài đặt tổng hợp các kênh",
+      "SW-04": "🤖Cài đặt tổng hợp các kênh",
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = "✅ Đã copy";
+          setTimeout(() => (btn.textContent = old), 1300);
+        }
+        showToast("Đã copy vào bộ nhớ tạm!");
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shortProjLabel(name) {
+      if (name.startsWith("Các dự án Phần mềm")) return "Phần mềm";
+      return name.replace(/\s*\(`@[^`]+`\)/g, "").trim();
+    }
+
+    function getTargetChat(taskId, aiTool) {
+      if (CHAT_MAP[taskId]) return CHAT_MAP[taskId];
+      if (taskId.startsWith("CT-")) return "Video - Cường ThếThôi";
+      if (taskId.startsWith("BT-")) return "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)";
+      if (taskId.startsWith("VR-")) return "Khám & tối ưu kênh Vietnam Road";
+      if (aiTool && aiTool !== "antigravity") {
+        const ai = (appInfo?.ai_catalog || []).find((x) => x.id === aiTool);
+        return ai ? ai.name : "Phiên chat AI";
+      }
+      return "🤖Cài đặt tổng hợp các kênh";
+    }
+
+    function formatGuide(str, projName) {
+      let html = escapeHtml(str);
+      html = html.replace(/`(https?:\/\/[^`]+)`/g, (m, url) => {
+        return `<button class="quick-btn" data-open-url="${encodeURIComponent(url)}">🔗 Mở link</button>`;
+      });
+      html = html.replace(/(^|[\s(])(https?:\/\/[^\s)<]+)/g, (m, pre, url) => {
+        return `${pre}<button class="quick-btn" data-open-url="${encodeURIComponent(url)}">🔗 Mở link</button>`;
+      });
+      html = html.replace(/`([^`]+)`/g, (m, inner) => {
+        if ((inner.includes("\\") || inner.startsWith("projects/") || inner.endsWith("/")) && !inner.startsWith("#")) {
+          const isFolder = inner.endsWith("\\") || inner.endsWith("/");
+          const icon = isFolder ? "📂" : "📄";
+          return `<code>${inner}</code> <button class="quick-btn" data-open-path="${encodeURIComponent(inner)}" data-proj="${encodeURIComponent(projName || "")}">${icon} Mở</button>`;
+        }
+        return `<code>${inner}</code>`;
+      });
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      return html;
+    }
+
+    function typeBadgeClass(t) {
+      if (t.includes("Thu âm")) return "type-voice";
+      if (t.includes("Quay")) return "type-shoot";
+      if (t.includes("Checklist")) return "type-check";
+      return "type-review";
+    }
+
+    function prioBadgeClass(p) {
+      if (p.includes("Đỏ")) return "prio-red";
+      if (p.includes("Vàng")) return "prio-yellow";
+      return "prio-white";
+    }
+
+    function prioLabel(p) {
+      if (p.includes("Đỏ")) return "🔴 Làm ngay";
+      if (p.includes("Vàng")) return "🟡 Sớm";
+      return "⚪ Tiện tay";
+    }
+
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      localStorage.setItem("tickneo_tab", tab);
+      document.getElementById("tabBtnAI").classList.toggle("active", tab === "ai");
+      document.getElementById("tabBtnDaily").classList.toggle("active", tab === "daily");
+      document.getElementById("viewAI").style.display = tab === "ai" ? "block" : "none";
+      document.getElementById("viewDaily").style.display = tab === "daily" ? "block" : "none";
+      document.getElementById("aiActions").style.display = tab === "ai" ? "flex" : "none";
+      document.getElementById("dailyActions").style.display = tab === "daily" ? "flex" : "none";
+      document.getElementById("aiStickySub").style.display = tab === "ai" ? "block" : "none";
+      if (tab === "daily") renderDaily();
+      else render();
+    }
+
+    document.getElementById("tabBtnAI").onclick = () => switchMainTab("ai");
+    document.getElementById("tabBtnDaily").onclick = () => switchMainTab("daily");
+
+    function updateTabBadges() {
+      const aiCount = (appData?.projects || []).reduce((acc, p) => acc + p.tasks.length, 0);
+      const dailyOpen = (dailyTasks || []).filter((t) => !t.done).length;
+      document.getElementById("badgeAI").textContent = aiCount;
+      document.getElementById("badgeDaily").textContent = dailyOpen;
+    }
+
+    function updateCompleteButton() {
+      const btn = document.getElementById("btnComplete");
+      btn.textContent = selectedIds.size
+        ? `✅ Xong & Lưu file (${selectedIds.size})`
+        : "✅ Xong & Lưu file";
+      const toggleBtn = document.getElementById("btnToggleAll");
+      if (toggleBtn) {
+        const allVisSelected = visibleTaskIds.length > 0 && visibleTaskIds.every((id) => selectedIds.has(id));
+        toggleBtn.textContent = allVisSelected ? "🧹 Bỏ chọn tất cả" : "☑️ Chọn tất cả";
+      }
+    }
+
+    function buildReportGroups(tasks) {
+      const grouped = new Map();
+      for (const t of tasks) {
+        const chat = getTargetChat(t.id, t.aiTool);
+        if (!grouped.has(chat)) grouped.set(chat, []);
+        grouped.get(chat).push(t);
+      }
+      const groups = [];
+      for (const [chat, items] of grouped.entries()) {
+        const listStr = items.map((t) => `${t.id} (${t.title})`).join("; ");
+        groups.push({
+          chat,
+          msg: `Anh đã xong ${listStr}. Đã cập nhật xong trên TickNeo, làm tiếp bước tiếp theo giúp anh.`,
+        });
+      }
+      return groups;
+    }
+
+    function renderReportPanel() {
+      const panel = document.getElementById("reportPanel");
+      const allTasks = appData?.projects ? appData.projects.flatMap((p) => p.tasks) : [];
+      const selectedTasks = allTasks.filter((t) => selectedIds.has(t.id));
+
+      let groups = [];
+      let isPreview = false;
+      if (selectedTasks.length > 0) {
+        groups = buildReportGroups(selectedTasks);
+        isPreview = true;
+      } else if (lastReportGroups.length > 0) {
+        groups = lastReportGroups;
+      }
+
+      if (!groups.length) {
+        panel.style.display = "none";
+        panel.innerHTML = "";
+        return;
+      }
+
+      const rows = groups.map((g) => `
+        <tr>
+          <td style="width:230px;"><span class="chat-pill">${escapeHtml(g.chat)}</span></td>
+          <td><div class="report-msg">${escapeHtml(g.msg)}</div></td>
+          <td style="width:92px;text-align:right;">
+            <button class="copy-btn" data-report-copy="${encodeURIComponent(g.msg)}">📋 Copy</button>
+          </td>
+        </tr>
+      `);
+
+      const allMsgs = groups.map((g) => `[${g.chat}] ${g.msg}`).join("\n");
+      const titleText = isPreview
+        ? `📋 Đang chọn ${selectedTasks.length} việc — Copy dòng dưới dán vào phiên chat AI (bấm "✅ Xong & Lưu file" để cập nhật file .md):`
+        : `✅ Đã lưu vào file gốc! Copy dòng tương ứng dán vào phiên chat AI để chạy bước tiếp theo:`;
+      const actionBtns = isPreview
+        ? `<button class="copy-btn primary" id="btnPanelComplete">✅ Xong &amp; Lưu file</button>
+           <button class="copy-btn" id="btnCopyAllReports">📋 Copy tất cả</button>
+           <button class="copy-btn" id="btnClearTicks">🧹 Bỏ tick</button>`
+        : `<button class="copy-btn" id="btnCopyAllReports">📋 Copy tất cả</button>
+           <button class="copy-btn" id="btnCloseReport">✕ Đóng</button>`;
+
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <div class="report-head">
+          <strong>${titleText}</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${actionBtns}</div>
+        </div>
+        <table class="report-table"><tbody>${rows.join("")}</tbody></table>
+      `;
+
+      panel.querySelectorAll("[data-report-copy]").forEach((b) => {
+        b.onclick = () => copyText(decodeURIComponent(b.dataset.reportCopy), b);
+      });
+      document.getElementById("btnCopyAllReports").onclick = (e) => copyText(allMsgs, e.target);
+      if (isPreview) {
+        document.getElementById("btnPanelComplete").onclick = () => document.getElementById("btnComplete").click();
+        document.getElementById("btnClearTicks").onclick = () => {
+          selectedIds.clear();
+          render();
+        };
+      } else {
+        document.getElementById("btnCloseReport").onclick = () => {
+          lastReportGroups = [];
+          renderReportPanel();
+        };
+      }
+    }
+
+    function render() {
+      if (!appData || !appData.projects) return;
+      updateTabBadges();
+
+      document.getElementById("verTag").textContent = `v${appInfo?.version || "2.0.0"}`;
+      const aiCount = (appInfo?.settings?.ai_tools || ["antigravity"]).length;
+      const srcCount = appData.sourceCount || 1;
+      document.getElementById("metaInfo").textContent =
+        `${aiCount} công cụ AI · Đang theo dõi ${srcCount} file nguồn · Cập nhật: ${appData.updatedAt}`;
+
+      // Workspace filter bar (if >1 workspaces)
+      const wsList = appInfo?.settings?.workspaces || [];
+      const wsBar = document.getElementById("workspaceFilters");
+      if (wsList.length > 0) {
+        wsBar.style.display = "flex";
+        const wsItems = [{ id: "all", name: "Tất cả dự án AI" }, ...wsList];
+        wsBar.innerHTML = `<span class="filter-label">Dự án AI</span>` + wsItems
+          .map((w) => `<button class="pill ${activeWorkspace === w.id ? "active" : ""}" data-ws="${escapeHtml(w.id)}">${escapeHtml(w.name)}</button>`)
+          .join("");
+        wsBar.querySelectorAll("button").forEach((b) => {
+          b.onclick = async () => {
+            activeWorkspace = b.dataset.ws;
+            activeProject = "Tất cả";
+            await loadAITasks();
+          };
+        });
+      } else {
+        wsBar.style.display = "none";
+      }
+
+      const allTasks = appData.projects.flatMap((p) =>
+        p.tasks.map((t) => ({ ...t, project: p.name }))
+      );
+      const total = allTasks.length;
+      const urgent = allTasks.filter((t) => t.priority.includes("Đỏ")).length;
+      const voice = allTasks.filter((t) => t.type.includes("Thu âm")).length;
+      const shoot = allTasks.filter((t) => t.type.includes("Quay")).length;
+      const review = allTasks.filter((t) => !t.type.includes("Thu âm") && !t.type.includes("Quay")).length;
+
+      const statsEl = document.getElementById("statsBar");
+      statsEl.innerHTML = `
+        <button class="stat-card ${activeStat === "remaining" ? "active" : ""}" data-stat="remaining"><div class="num">${total}</div><div class="lbl">Tổng việc AI</div></button>
+        <button class="stat-card ${activeStat === "urgent" ? "active" : ""}" data-stat="urgent"><div class="num" style="color:var(--red)">${urgent}</div><div class="lbl">Cần làm ngay</div></button>
+        <button class="stat-card ${activeStat === "voice" ? "active" : ""}" data-stat="voice"><div class="num" style="color:var(--purple)">${voice}</div><div class="lbl">Chưa thu âm</div></button>
+        <button class="stat-card ${activeStat === "shoot" ? "active" : ""}" data-stat="shoot"><div class="num" style="color:var(--blue)">${shoot}</div><div class="lbl">Chưa quay</div></button>
+        <button class="stat-card ${activeStat === "review" ? "active" : ""}" data-stat="review"><div class="num" style="color:var(--amber)">${review}</div><div class="lbl">Duyệt / Checklist</div></button>
+        <button class="stat-card ${selectedIds.size > 0 ? "active" : ""}" data-stat="selected"><div class="num" style="color:var(--green)">${selectedIds.size}</div><div class="lbl">Đang chọn xong</div></button>
+      `;
+
+      statsEl.querySelectorAll(".stat-card").forEach((card) => {
+        card.onclick = () => {
+          const stat = card.dataset.stat;
+          if (stat === "selected") {
+            if (selectedIds.size > 0) document.getElementById("btnComplete").click();
+            else showToast("Tick vào các việc đã xong trước nhé!");
+            return;
+          }
+          if (activeStat === stat && stat !== "remaining") {
+            activeStat = "remaining";
+            activeProject = "Tất cả";
+            activeType = "Tất cả";
+            activePrio = "Tất cả";
+          } else {
+            activeStat = stat;
+            activeProject = "Tất cả";
+            if (stat === "remaining") { activeType = "Tất cả"; activePrio = "Tất cả"; }
+            else if (stat === "urgent") { activeType = "Tất cả"; activePrio = "Đỏ"; }
+            else if (stat === "voice") { activeType = "Thu âm"; activePrio = "Tất cả"; }
+            else if (stat === "shoot") { activeType = "Quay"; activePrio = "Tất cả"; }
+            else if (stat === "review") { activeType = "Duyệt / Làm tay"; activePrio = "Tất cả"; }
+          }
+          render();
+        };
+      });
+
+      const pFilterEl = document.getElementById("projectFilters");
+      const pNames = ["Tất cả", ...appData.projects.map((p) => p.name)];
+      pFilterEl.innerHTML = `<span class="filter-label">Nhóm</span>` + pNames
+        .map((name) => `<button class="pill ${activeProject === name ? "active" : ""}" data-proj="${escapeHtml(name)}">${escapeHtml(shortProjLabel(name))}</button>`)
+        .join("");
+      pFilterEl.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { activeProject = b.dataset.proj; render(); };
+      });
+
+      const types = ["Tất cả", "Thu âm", "Quay", "Duyệt / Làm tay", "Checklist"];
+      const tFilterEl = document.getElementById("typeFilters");
+      tFilterEl.innerHTML = types
+        .map((t) => `<button class="pill ${activeType === t ? "active" : ""}" data-type="${t}">${t}</button>`)
+        .join("");
+      tFilterEl.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { activeType = b.dataset.type; render(); };
+      });
+
+      const prios = [
+        { key: "Tất cả", label: "Tất cả" },
+        { key: "Đỏ", label: "🔴 Làm ngay" },
+        { key: "Vàng", label: "🟡 Sớm" },
+        { key: "Trắng", label: "⚪ Tiện tay" },
+      ];
+      const prioFilterEl = document.getElementById("prioFilters");
+      prioFilterEl.innerHTML = prios
+        .map((p) => `<button class="pill ${activePrio === p.key ? "active" : ""}" data-prio="${p.key}">${p.label}</button>`)
+        .join("");
+      prioFilterEl.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { activePrio = b.dataset.prio; render(); };
+      });
+
+      const q = searchQuery.trim().toLowerCase();
+      const blocks = [];
+      visibleTaskIds = [];
+
+      for (const proj of appData.projects) {
+        if (activeProject !== "Tất cả" && proj.name !== activeProject) continue;
+
+        const tasks = proj.tasks.filter((t) => {
+          if (activeType !== "Tất cả" && t.type !== activeType) return false;
+          if (activePrio !== "Tất cả" && !t.priority.includes(activePrio)) return false;
+          if (!q) return true;
+          return (
+            t.id.toLowerCase().includes(q) ||
+            t.title.toLowerCase().includes(q) ||
+            t.guide.toLowerCase().includes(q) ||
+            proj.name.toLowerCase().includes(q)
+          );
+        });
+
+        const hasVoiceTask = tasks.some((t) => t.type.includes("Thu âm"));
+        const showVoice =
+          (activeType === "Tất cả" || activeType === "Thu âm") &&
+          (activePrio === "Tất cả" || hasVoiceTask) &&
+          proj.voiceovers &&
+          proj.voiceovers.length > 0 &&
+          (!q || proj.voiceovers.some((v) => v.title.toLowerCase().includes(q) || v.segments.some((s) => s.text.toLowerCase().includes(q))));
+
+        if (tasks.length === 0 && !showVoice) continue;
+        tasks.forEach((t) => visibleTaskIds.push(t.id));
+
+        const rowsHtml = tasks.map((t) => {
+          const isSel = selectedIds.has(t.id);
+          const isTable = t.sourceKind !== "checklist";
+          return `
+            <tr class="${isSel ? "selected" : ""}">
+              <td style="width:36px;"><input type="checkbox" class="chk" data-id="${escapeHtml(t.id)}" ${isSel ? "checked" : ""}></td>
+              <td style="width:125px;"><span class="badge ${typeBadgeClass(t.type)}">${escapeHtml(t.type)}</span></td>
+              <td style="width:230px;"><span class="task-id">${escapeHtml(t.id)}</span><span class="task-title">${formatGuide(t.title, proj.name)}</span></td>
+              <td class="guide">${formatGuide(t.guide, proj.name)}</td>
+              <td style="width:110px;"><span class="badge ${prioBadgeClass(t.priority)}">${prioLabel(t.priority)}</span></td>
+              <td style="width:128px;text-align:center;white-space:nowrap;">
+                <button class="copy-btn" data-push-daily="${escapeHtml(t.id)}" title="Đẩy sang Tab Việc Hằng Ngày (Hôm nay)">📅</button>
+                ${isTable ? `<button class="copy-btn" data-edit-id="${escapeHtml(t.id)}" title="Sửa việc này">✏️</button>` : ""}
+                <button class="copy-btn" data-del-id="${escapeHtml(t.id)}" title="Xóa / đánh dấu xong">🗑️</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        let voiceHtml = "";
+        if (showVoice) {
+          voiceHtml = proj.voiceovers.map((vg) => {
+            const allText = vg.segments.map((s) => s.text).join("\n");
+            const segCards = vg.segments.map((seg) => `
+              <div class="seg-card">
+                <div class="seg-top">
+                  <span>${escapeHtml(seg.label)}</span>
+                  <button class="copy-btn" data-copy="${encodeURIComponent(seg.text)}">📋 Copy</button>
+                </div>
+                <div class="seg-text">${escapeHtml(seg.text)}</div>
+              </div>
+            `).join("");
+            return `
+              <div class="voice-box">
+                <div class="voice-head">
+                  <h3>🎙️ ${formatGuide(vg.title, proj.name)}</h3>
+                  <button class="copy-btn" data-copy="${encodeURIComponent(allText)}">📋 Copy cả bài</button>
+                </div>
+                <div class="seg-grid">${segCards}</div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const isCollapsed = collapsedProjects.has(proj.name);
+        const aiTag = proj.aiTool ? `<span class="ai-chip">${escapeHtml(proj.aiTool)}</span>` : "";
+        blocks.push(`
+          <section class="project-card">
+            <div class="project-head" style="cursor:pointer;" data-toggle-proj="${escapeHtml(proj.name)}">
+              <h2>${isCollapsed ? "▸" : "▾"} ${formatGuide(proj.name, proj.name)}</h2>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${aiTag}
+                <button class="quick-btn" data-open-path="." data-proj="${escapeHtml(proj.name)}">📂 Mở thư mục</button>
+                <span class="count-badge">${tasks.length} mục</span>
+              </div>
+            </div>
+            ${isCollapsed ? "" : `${tasks.length > 0 ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>Chọn</th>
+                    <th>Loại</th>
+                    <th>Việc cần làm</th>
+                    <th>Hướng dẫn / Chi tiết</th>
+                    <th>Ưu tiên</th>
+                    <th style="text-align:center;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>` : ""}${voiceHtml}`}
+          </section>
+        `);
+      }
+
+      const contentEl = document.getElementById("content");
+      contentEl.innerHTML = blocks.length
+        ? blocks.join("")
+        : '<div class="empty">Không có việc nào khớp bộ lọc hiện tại.</div>';
+
+      contentEl.querySelectorAll(".chk").forEach((chk) => {
+        chk.onchange = () => {
+          const id = chk.dataset.id;
+          if (chk.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          updateCompleteButton();
+          render();
+        };
+      });
+
+      contentEl.querySelectorAll("[data-toggle-proj]").forEach((head) => {
+        head.onclick = (e) => {
+          if (e.target.closest("button")) return;
+          const pName = head.dataset.toggleProj;
+          if (collapsedProjects.has(pName)) collapsedProjects.delete(pName);
+          else collapsedProjects.add(pName);
+          localStorage.setItem("vcl_collapsed", JSON.stringify(Array.from(collapsedProjects)));
+          render();
+        };
+      });
+
+      contentEl.querySelectorAll("[data-push-daily]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.pushDaily;
+          const t = allTasks.find((x) => x.id === id);
+          if (!t) return;
+          const res = await fetch("/api/daily/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: `[${t.id}] ${t.title}`,
+              note: t.guide === "-" ? "" : t.guide,
+              due_date: todayISO(),
+              priority: t.priority.includes("Đỏ") ? "high" : t.priority.includes("Vàng") ? "medium" : "low",
+              tags: [shortProjLabel(t.project || "TickAI")],
+              source_ai: t.id,
+            }),
+          });
+          if (res.ok) {
+            const out = await res.json();
+            dailyTasks = out.items || dailyTasks;
+            updateTabBadges();
+            showToast(`📅 Đã đẩy ${t.id} sang Việc Hằng Ngày (Hôm nay)!`);
+          }
+        };
+      });
+
+      contentEl.querySelectorAll("[data-edit-id]").forEach((btn) => {
+        btn.onclick = () => openEditModal(btn.dataset.editId);
+      });
+
+      contentEl.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delId;
+          if (!confirm(`Xóa / hoàn thành việc ${id} khỏi file nguồn?`)) return;
+          await deleteTaskIds([id], false);
+        };
+      });
+
+      contentEl.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.onclick = () => copyText(decodeURIComponent(btn.dataset.copy), btn);
+      });
+
+      contentEl.querySelectorAll("[data-open-path]").forEach((btn) => {
+        btn.onclick = async () => {
+          const path = decodeURIComponent(btn.dataset.openPath);
+          const proj = decodeURIComponent(btn.dataset.proj || "");
+          const r = await fetch("/api/open-path", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path, project: proj }),
+          });
+          if (!r.ok) showToast("Không tìm thấy thư mục trên máy!");
+        };
+      });
+
+      contentEl.querySelectorAll("[data-open-url]").forEach((btn) => {
+        btn.onclick = async () => {
+          const url = decodeURIComponent(btn.dataset.openUrl);
+          await fetch("/api/open-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          });
+        };
+      });
+
+      updateCompleteButton();
+      renderReportPanel();
+    }
+
+    // ================= TAB 2: VIỆC HẰNG NGÀY =================
+    function renderDaily() {
+      updateTabBadges();
+      const today = todayISO();
+      const counts = {
+        today: dailyTasks.filter((t) => !t.done && t.due_date && t.due_date <= today).length,
+        upcoming: dailyTasks.filter((t) => !t.done && t.due_date && t.due_date > today).length,
+        inbox: dailyTasks.filter((t) => !t.done && !t.due_date).length,
+        done: dailyTasks.filter((t) => t.done).length,
+      };
+
+      const views = [
+        { id: "today", label: `☀️ Hôm nay (${counts.today})` },
+        { id: "upcoming", label: `📆 Sắp tới (${counts.upcoming})` },
+        { id: "inbox", label: `📥 Hộp thư (${counts.inbox})` },
+        { id: "done", label: `✅ Đã xong (${counts.done})` },
+      ];
+      const pillBox = document.getElementById("dailyViewPills");
+      pillBox.innerHTML = views
+        .map((v) => `<button class="pill ${dailyView === v.id ? "active" : ""}" data-dv="${v.id}">${v.label}</button>`)
+        .join("");
+      pillBox.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { dailyView = b.dataset.dv; renderDaily(); };
+      });
+
+      let filtered = dailyTasks.filter((t) => {
+        if (dailyView === "today") return !t.done && t.due_date && t.due_date <= today;
+        if (dailyView === "upcoming") return !t.done && t.due_date && t.due_date > today;
+        if (dailyView === "inbox") return !t.done && !t.due_date;
+        return !!t.done;
+      });
+
+      const prioRank = { high: 0, medium: 1, low: 2 };
+      filtered.sort((a, b) => {
+        const da = (a.due_date || "9999-99-99") + " " + (a.due_time || "99:99");
+        const db = (b.due_date || "9999-99-99") + " " + (b.due_time || "99:99");
+        if (da !== db) return da.localeCompare(db);
+        return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
+      });
+
+      const listEl = document.getElementById("dailyList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">Chưa có việc nào trong mục này. Gõ việc mới ở ô phía trên để thêm nhanh!</div>`;
+        return;
+      }
+
+      const repLabels = { daily: "🔁 Hằng ngày", weekly: "🔁 Hằng tuần", monthly: "🔁 Hằng tháng" };
+      const prioMap = { high: ["prio-red", "🔴 Cao"], medium: ["prio-yellow", "🟡 Trung bình"], low: ["prio-white", "⚪ Thấp"] };
+
+      listEl.innerHTML = filtered.map((t) => {
+        const isOverdue = !t.done && t.due_date && t.due_date < today;
+        const [pCls, pLbl] = prioMap[t.priority] || prioMap.medium;
+        const subs = t.subtasks || [];
+        const subDone = subs.filter((s) => s.done).length;
+        const isExp = expandedDailyIds.has(t.id);
+
+        const tagsHtml = (t.tags || []).map((tg) => `<span class="count-badge">#${escapeHtml(tg)}</span>`).join("");
+        const dueHtml = t.due_date
+          ? `<span class="badge ${isOverdue ? "prio-red" : "type-shoot"}">${isOverdue ? "⚠️ Quá hạn " : "📅 "}${escapeHtml(t.due_date)}${t.due_time ? " " + escapeHtml(t.due_time) : ""}</span>`
+          : "";
+        const repHtml = t.repeat && t.repeat !== "none" ? `<span class="badge type-voice">${repLabels[t.repeat] || t.repeat}</span>` : "";
+        const srcHtml = t.source_ai ? `<span class="ai-chip">🤖 Từ ${escapeHtml(t.source_ai)}</span>` : "";
+
+        const subHtml = isExp ? `
+          <div class="subtask-box">
+            ${subs.map((s, idx) => `
+              <div class="subtask-item ${s.done ? "done" : ""}">
+                <input type="checkbox" class="chk" data-sub-toggle="${escapeHtml(t.id)}" data-sub-idx="${idx}" ${s.done ? "checked" : ""} />
+                <span style="flex:1;">${escapeHtml(s.text)}</span>
+                <button class="copy-btn" data-sub-del="${escapeHtml(t.id)}" data-sub-idx="${idx}">✕</button>
+              </div>
+            `).join("")}
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <input type="text" placeholder="➕ Thêm việc con (Subtask) rồi Enter..." data-sub-input="${escapeHtml(t.id)}" style="flex:1;padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12.5px;" />
+              <button class="copy-btn" data-sub-add="${escapeHtml(t.id)}">Thêm</button>
+            </div>
+          </div>` : "";
+
+        return `
+          <div class="daily-card ${t.done ? "done" : ""} ${isOverdue ? "overdue" : ""}">
+            <div class="daily-top">
+              <div class="daily-left">
+                <input type="checkbox" class="chk" data-d-toggle="${escapeHtml(t.id)}" ${t.done ? "checked" : ""} />
+                <div style="flex:1;min-width:0;">
+                  <div class="d-title">${escapeHtml(t.title)}</div>
+                  <div class="d-meta">
+                    <span class="badge ${pCls}">${pLbl}</span>
+                    ${dueHtml}
+                    ${repHtml}
+                    ${srcHtml}
+                    ${tagsHtml}
+                    ${subs.length ? `<span class="count-badge">☑️ ${subDone}/${subs.length}</span>` : ""}
+                  </div>
+                  ${t.note ? `<div class="d-note">${escapeHtml(t.note)}</div>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;white-space:nowrap;">
+                <button class="copy-btn" data-d-expand="${escapeHtml(t.id)}" title="Việc con (Subtasks)">${isExp ? "▾ Việc con" : "▸ Việc con"}</button>
+                <button class="copy-btn" data-d-edit="${escapeHtml(t.id)}" title="Sửa">✏️</button>
+                <button class="copy-btn" data-d-del="${escapeHtml(t.id)}" title="Xóa">🗑️</button>
+              </div>
+            </div>
+            ${subHtml}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-d-toggle]").forEach((chk) => {
+        chk.onchange = async () => {
+          const r = await fetch("/api/daily/toggle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: chk.dataset.dToggle, done: chk.checked }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyTasks = out.items || [];
+            renderDaily();
+            if (chk.checked) showToast("✅ Đã hoàn thành việc!");
+          }
+        };
+      });
+
+      listEl.querySelectorAll("[data-d-expand]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.dExpand;
+          if (expandedDailyIds.has(id)) expandedDailyIds.delete(id);
+          else expandedDailyIds.add(id);
+          renderDaily();
+        };
+      });
+
+      listEl.querySelectorAll("[data-d-edit]").forEach((btn) => {
+        btn.onclick = () => {
+          const t = dailyTasks.find((x) => x.id === btn.dataset.dEdit);
+          if (!t) return;
+          document.getElementById("deId").value = t.id;
+          document.getElementById("deTitle").value = t.title || "";
+          document.getElementById("deDate").value = t.due_date || "";
+          document.getElementById("deTime").value = t.due_time || "";
+          document.getElementById("deRepeat").value = t.repeat || "none";
+          document.getElementById("dePrio").value = t.priority || "medium";
+          document.getElementById("deTags").value = (t.tags || []).join(", ");
+          document.getElementById("deNote").value = t.note || "";
+          document.getElementById("dailyEditModal").classList.add("open");
+        };
+      });
+
+      listEl.querySelectorAll("[data-d-del]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("Xóa việc hằng ngày này?")) return;
+          const r = await fetch("/api/daily/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: btn.dataset.dDel }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyTasks = out.items || [];
+            renderDaily();
+            showToast("Đã xóa việc!");
+          }
+        };
+      });
+
+      // Subtasks handlers
+      async function saveSubtasks(taskId, newSubs) {
+        const r = await fetch("/api/daily/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: taskId, subtasks: newSubs }),
+        });
+        if (r.ok) {
+          const out = await r.json();
+          dailyTasks = out.items || [];
+          renderDaily();
+        }
+      }
+
+      listEl.querySelectorAll("[data-sub-toggle]").forEach((chk) => {
+        chk.onchange = () => {
+          const t = dailyTasks.find((x) => x.id === chk.dataset.subToggle);
+          if (!t) return;
+          const subs = [...(t.subtasks || [])];
+          const idx = Number(chk.dataset.subIdx);
+          if (subs[idx]) subs[idx] = { ...subs[idx], done: chk.checked };
+          saveSubtasks(t.id, subs);
+        };
+      });
+
+      listEl.querySelectorAll("[data-sub-del]").forEach((btn) => {
+        btn.onclick = () => {
+          const t = dailyTasks.find((x) => x.id === btn.dataset.subDel);
+          if (!t) return;
+          const subs = [...(t.subtasks || [])];
+          subs.splice(Number(btn.dataset.subIdx), 1);
+          saveSubtasks(t.id, subs);
+        };
+      });
+
+      listEl.querySelectorAll("[data-sub-add]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.subAdd;
+          const inp = listEl.querySelector(`[data-sub-input="${id}"]`);
+          const val = inp ? inp.value.trim() : "";
+          if (!val) return;
+          const t = dailyTasks.find((x) => x.id === id);
+          if (!t) return;
+          const subs = [...(t.subtasks || []), { text: val, done: false }];
+          saveSubtasks(id, subs);
+        };
+      });
+
+      listEl.querySelectorAll("[data-sub-input]").forEach((inp) => {
+        inp.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            const btn = listEl.querySelector(`[data-sub-add="${inp.dataset.subInput}"]`);
+            if (btn) btn.click();
+          }
+        };
+      });
+    }
+
+    async function addDailyQuick() {
+      const titleEl = document.getElementById("dQuickTitle");
+      const title = titleEl.value.trim();
+      if (!title) { showToast("Nhập tên việc hằng ngày trước nhé!"); return; }
+      const due_date = document.getElementById("dQuickDate").value;
+      const due_time = document.getElementById("dQuickTime").value;
+      const repeat = document.getElementById("dQuickRepeat").value;
+      const priority = document.getElementById("dQuickPrio").value;
+      const tags = document.getElementById("dQuickTags").value
+        .split(",").map((s) => s.trim()).filter(Boolean);
+
+      const res = await fetch("/api/daily/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, due_date, due_time, repeat, priority, tags }),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        dailyTasks = out.items || [];
+        titleEl.value = "";
+        document.getElementById("dQuickTime").value = "";
+        document.getElementById("dQuickTags").value = "";
+        if (!due_date) dailyView = "inbox";
+        else if (due_date <= todayISO()) dailyView = "today";
+        else dailyView = "upcoming";
+        renderDaily();
+        showToast("✅ Đã thêm việc hằng ngày!");
+      }
+    }
+
+    document.getElementById("btnDailyQuickAdd").onclick = addDailyQuick;
+    document.getElementById("dQuickTitle").onkeydown = (e) => { if (e.key === "Enter") addDailyQuick(); };
+    document.getElementById("btnCancelDailyEdit").onclick = () => document.getElementById("dailyEditModal").classList.remove("open");
+    document.getElementById("btnSaveDailyEdit").onclick = async () => {
+      const id = document.getElementById("deId").value;
+      const title = document.getElementById("deTitle").value.trim();
+      if (!title) { showToast("Tên việc không được để trống!"); return; }
+      const tags = document.getElementById("deTags").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const res = await fetch("/api/daily/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          title,
+          due_date: document.getElementById("deDate").value,
+          due_time: document.getElementById("deTime").value,
+          repeat: document.getElementById("deRepeat").value,
+          priority: document.getElementById("dePrio").value,
+          tags,
+          note: document.getElementById("deNote").value,
+        }),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        dailyTasks = out.items || [];
+        document.getElementById("dailyEditModal").classList.remove("open");
+        renderDaily();
+        showToast("Đã cập nhật việc!");
+      }
+    };
+
+    // ================= ONBOARDING WIZARD (3 BƯỚC) =================
+    function renderWizardStep() {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`wPane${i}`).style.display = wizStep === i ? "block" : "none";
+        const ind = document.getElementById(`wStep${i}Ind`);
+        ind.classList.remove("active", "done");
+        if (i < wizStep) ind.classList.add("done");
+        else if (i === wizStep) ind.classList.add("active");
+      }
+      document.getElementById("btnWizPrev").style.display = wizStep > 1 ? "inline-block" : "none";
+      document.getElementById("btnWizNext").style.display = wizStep < 3 ? "inline-block" : "none";
+      document.getElementById("btnWizSave").style.display = wizStep === 3 ? "inline-block" : "none";
+    }
+
+    function renderWizardAiGrid() {
+      const catalog = appInfo?.ai_catalog || [];
+      const grid = document.getElementById("wAiGrid");
+      grid.innerHTML = catalog.map((ai) => {
+        const sel = wizAiTools.includes(ai.id);
+        return `
+          <div class="ai-card ${sel ? "selected" : ""}" data-ai-id="${escapeHtml(ai.id)}">
+            <div class="ai-name">${sel ? "✅ " : ""}${escapeHtml(ai.name)}</div>
+            <div class="ai-sub">${escapeHtml(ai.rule_file)}</div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".ai-card").forEach((card) => {
+        card.onclick = () => {
+          const id = card.dataset.aiId;
+          if (wizAiTools.includes(id)) {
+            if (wizAiTools.length > 1) wizAiTools = wizAiTools.filter((x) => x !== id);
+          } else {
+            wizAiTools.push(id);
+          }
+          wizRuleFocus = id;
+          renderWizardAiGrid();
+          renderWizardRule();
+        };
+      });
+      renderWizardRule();
+
+      const selEl = document.getElementById("wPrimaryAi");
+      selEl.innerHTML = catalog
+        .filter((x) => wizAiTools.includes(x.id))
+        .map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`)
+        .join("");
+    }
+
+    function renderWizardRule() {
+      const catalog = appInfo?.ai_catalog || [];
+      const ai = catalog.find((x) => x.id === wizRuleFocus) || catalog[0];
+      if (!ai) return;
+      document.getElementById("wRuleFileLabel").textContent = ai.rule_file;
+      document.getElementById("wRulePreview").textContent = ai.rule_snippet;
+    }
+
+    function renderWizardFiles() {
+      document.getElementById("btnModeFiles").classList.toggle("active", wizMode === "files");
+      document.getElementById("btnModeAuto").classList.toggle("active", wizMode === "autoscan");
+      document.getElementById("wAutoScanNote").style.display = wizMode === "autoscan" ? "block" : "none";
+
+      const listEl = document.getElementById("wFileList");
+      if (!wizScannedFiles.length) {
+        listEl.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;">Chưa tìm thấy file .md/.txt nào. Bấm "➕ Chọn file rời trên máy" hoặc quay lại chọn thư mục khác.</div>';
+        return;
+      }
+      listEl.innerHTML = wizScannedFiles.map((f) => {
+        const checked = wizMode === "autoscan" || wizSelectedFiles.has(f.path);
+        return `
+          <label class="scan-file-item" style="cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <input type="checkbox" class="chk" data-wf="${escapeHtml(f.path)}" ${checked ? "checked" : ""} ${wizMode === "autoscan" ? "disabled" : ""} />
+              <div style="min-width:0;">
+                <div style="font-weight:600;word-break:break-all;">${escapeHtml(f.rel || f.name)}</div>
+              </div>
+            </div>
+            <span class="count-badge">${f.tasks} việc</span>
+          </label>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-wf]").forEach((chk) => {
+        chk.onchange = () => {
+          if (chk.checked) wizSelectedFiles.add(chk.dataset.wf);
+          else wizSelectedFiles.delete(chk.dataset.wf);
+        };
+      });
+    }
+
+    async function scanWizardFolder() {
+      const folder = document.getElementById("wFolder").value.trim();
+      const st = document.getElementById("wScanStatus");
+      if (!folder) {
+        wizScannedFiles = [];
+        st.textContent = "Chưa nhập thư mục dự án (bạn vẫn có thể chọn file .md rời).";
+        renderWizardFiles();
+        return;
+      }
+      st.textContent = "⏳ Đang quét file .md / .txt trong thư mục...";
+      const r = await fetch("/api/workspaces/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder }),
+      });
+      if (!r.ok) {
+        st.textContent = "⚠️ Không tìm thấy thư mục này trên máy.";
+        wizScannedFiles = [];
+        renderWizardFiles();
+        return;
+      }
+      const d = await r.json();
+      wizScannedFiles = d.files || [];
+      wizSelectedFiles = new Set(wizScannedFiles.filter((f) => f.tasks > 0).slice(0, 5).map((f) => f.path));
+      st.textContent = `✅ Quét xong: tìm thấy ${wizScannedFiles.length} file .md/.txt (${wizScannedFiles.filter((f) => f.tasks > 0).length} file đang có việc).`;
+      renderWizardFiles();
+    }
+
+    function openWizardModal() {
+      wizStep = 1;
+      wizAiTools = [...(appInfo?.settings?.ai_tools || ["antigravity"])];
+      wizRuleFocus = wizAiTools[0] || "antigravity";
+      wizMode = "files";
+      const existingWs = (appInfo?.settings?.workspaces || [])[0];
+      document.getElementById("wWsName").value = existingWs?.name || "Hệ thống Xây kênh NeoC";
+      document.getElementById("wFolder").value = existingWs?.folder || "E:\\Xay kenh\\Tổng Hợp";
+      renderWizardAiGrid();
+      renderWizardStep();
+      document.getElementById("wizardModal").classList.add("open");
+    }
+
+    document.getElementById("btnWizard").onclick = openWizardModal;
+    document.getElementById("btnOpenWizardFromSettings").onclick = () => {
+      document.getElementById("settingsModal").classList.remove("open");
+      openWizardModal();
+    };
+    document.getElementById("btnWizClose").onclick = async () => {
+      document.getElementById("wizardModal").classList.remove("open");
+      if (!appInfo?.settings?.onboarding_done) {
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ onboarding_done: true }),
+        });
+      }
+    };
+    document.getElementById("btnCopyRuleSnippet").onclick = (e) => {
+      copyText(document.getElementById("wRulePreview").textContent, e.target);
+    };
+    document.getElementById("btnPickFolder").onclick = async () => {
+      if (window.pywebview?.api?.choose_folder) {
+        const out = await window.pywebview.api.choose_folder();
+        if (out?.ok && out.path) {
+          document.getElementById("wFolder").value = out.path;
+          if (!document.getElementById("wWsName").value.trim()) {
+            const parts = out.path.split(/[\\/]/);
+            document.getElementById("wWsName").value = parts[parts.length - 1] || "Dự án AI";
+          }
+        }
+      } else {
+        showToast("Nhập trực tiếp đường dẫn thư mục vào ô bên cạnh.");
+      }
+    };
+    document.getElementById("btnModeFiles").onclick = () => { wizMode = "files"; renderWizardFiles(); };
+    document.getElementById("btnModeAuto").onclick = () => { wizMode = "autoscan"; renderWizardFiles(); };
+    document.getElementById("btnPickMultiFiles").onclick = async () => {
+      if (window.pywebview?.api?.choose_multiple_files) {
+        const out = await window.pywebview.api.choose_multiple_files();
+        if (out?.ok && out.paths?.length) {
+          out.paths.forEach((p) => {
+            wizSelectedFiles.add(p);
+            if (!wizScannedFiles.some((x) => x.path === p)) {
+              const name = p.split(/[\\/]/).pop();
+              wizScannedFiles.unshift({ path: p, name, rel: p, tasks: 0 });
+            }
+          });
+          wizMode = "files";
+          renderWizardFiles();
+        }
+      } else {
+        showToast("Chỉ hỗ trợ hộp thoại chọn file khi chạy app Desktop.");
+      }
+    };
+    document.getElementById("btnWizPrev").onclick = () => {
+      if (wizStep > 1) { wizStep--; renderWizardStep(); }
+    };
+    document.getElementById("btnWizNext").onclick = async () => {
+      if (wizStep < 3) {
+        wizStep++;
+        renderWizardStep();
+        if (wizStep === 3) await scanWizardFolder();
+      }
+    };
+    document.getElementById("btnWizSave").onclick = async () => {
+      const folder = document.getElementById("wFolder").value.trim();
+      const workspace_name = document.getElementById("wWsName").value.trim();
+      const primary_ai = document.getElementById("wPrimaryAi").value || wizAiTools[0];
+      const files = wizMode === "autoscan" ? [] : Array.from(wizSelectedFiles);
+      const res = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ai_tools: wizAiTools,
+          workspace_name,
+          folder,
+          mode: wizMode,
+          files,
+          primary_ai,
+        }),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        if (appInfo) appInfo.settings = out.settings;
+        appData = out.data;
+        document.getElementById("wizardModal").classList.remove("open");
+        render();
+        showToast("🎉 Đã lưu thiết lập TickAI thành công!");
+      } else {
+        showToast("Lỗi lưu thiết lập!");
+      }
+    };
+
+    // ================= DATA LOADING & WATCHER =================
+    async function loadAITasks() {
+      const res = await fetch(`/api/tasks?workspace=${encodeURIComponent(activeWorkspace)}`);
+      if (res.ok) {
+        appData = await res.json();
+      } else {
+        const err = await res.json().catch(() => ({ detail: "Lỗi đọc file nguồn" }));
+        document.getElementById("content").innerHTML = `<div class="empty">${escapeHtml(err.detail)}</div>`;
+        return;
+      }
+      render();
+    }
+
+    async function loadAll() {
+      const [infoRes, tasksRes, dailyRes, watchRes] = await Promise.all([
+        fetch("/api/info"),
+        fetch(`/api/tasks?workspace=${encodeURIComponent(activeWorkspace)}`),
+        fetch("/api/daily"),
+        fetch("/api/tasks/watch").catch(() => null),
+      ]);
+      if (infoRes.ok) {
+        appInfo = await infoRes.json();
+        if (appInfo.settings?.theme === "light") document.body.classList.add("light");
+        else document.body.classList.remove("light");
+      }
+      if (dailyRes.ok) {
+        const dd = await dailyRes.json();
+        dailyTasks = dd.items || [];
+      }
+      if (watchRes && watchRes.ok) {
+        const w = await watchRes.json();
+        if (w.fingerprint) lastWatchFp = w.fingerprint;
+      }
+      if (tasksRes.ok) {
+        appData = await tasksRes.json();
+      } else {
+        const err = await tasksRes.json().catch(() => ({ detail: "Lỗi đọc file nguồn" }));
+        document.getElementById("content").innerHTML = `<div class="empty">${escapeHtml(err.detail)}</div>`;
+      }
+      document.getElementById("dQuickDate").value = todayISO();
+      switchMainTab(activeMainTab);
+
+      if (appInfo && !appInfo.settings?.onboarding_done) {
+        openWizardModal();
+      }
+    }
+
+    // ================= EXISTING ACTIONS & MODALS =================
+    document.getElementById("searchBox").oninput = (e) => { searchQuery = e.target.value; render(); };
+    document.getElementById("btnReload").onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
+    document.getElementById("btnReload2").onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
+
+    document.getElementById("btnToggleAll").onclick = () => {
+      if (!visibleTaskIds.length) { showToast("Không có việc nào đang hiển thị!"); return; }
+      const allSelected = visibleTaskIds.every((id) => selectedIds.has(id));
+      if (allSelected) visibleTaskIds.forEach((id) => selectedIds.delete(id));
+      else visibleTaskIds.forEach((id) => selectedIds.add(id));
+      render();
+    };
+
+    async function deleteTaskIds(ids, showReport) {
+      const allTasks = appData.projects.flatMap((p) => p.tasks);
+      const targetTasks = ids.map((id) => allTasks.find((x) => x.id === id)).filter(Boolean);
+      const nextReportGroups = showReport ? buildReportGroups(targetTasks) : [];
+
+      const res = await fetch("/api/tasks/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids, action: showReport ? "done" : "delete" }),
+      });
+      if (!res.ok) { showToast("Lỗi khi lưu file nguồn!"); return; }
+      const out = await res.json();
+      appData = out.data;
+      ids.forEach((id) => selectedIds.delete(id));
+      if (showReport) lastReportGroups = nextReportGroups;
+      showToast(`Đã cập nhật ${out.removed.length} việc vào file gốc!`);
+      render();
+    }
+
+    document.getElementById("btnComplete").onclick = async () => {
+      if (!selectedIds.size) { showToast("Tick vào các việc đã xong trước nhé!"); return; }
+      await deleteTaskIds(Array.from(selectedIds), true);
+    };
+
+    document.getElementById("btnDeleteSelected").onclick = async () => {
+      if (!selectedIds.size) { showToast("Tick vào các việc muốn xóa trước nhé!"); return; }
+      if (!confirm(`Xóa hẳn ${selectedIds.size} việc đang chọn khỏi file nguồn?`)) return;
+      await deleteTaskIds(Array.from(selectedIds), false);
+    };
+
+    function populateProjectSelect(selectedProj) {
+      const sel = document.getElementById("addProj");
+      sel.innerHTML = (appData?.projects || []).map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(shortProjLabel(p.name))}</option>`).join("");
+      if (selectedProj) sel.value = selectedProj;
+    }
+
+    function openEditModal(taskId) {
+      if (!appData?.projects?.length) return;
+      let foundProj = null, foundTask = null;
+      for (const p of appData.projects) {
+        const t = p.tasks.find((x) => x.id === taskId);
+        if (t) { foundProj = p.name; foundTask = t; break; }
+      }
+      if (!foundTask) return;
+      editingTaskId = taskId;
+      document.getElementById("addModalTitle").textContent = `✏️ Sửa việc ${taskId}`;
+      populateProjectSelect(foundProj);
+      document.getElementById("addProj").disabled = true;
+      document.getElementById("addType").value = foundTask.type;
+      document.getElementById("addPrio").value = foundTask.priority.includes("Đỏ") ? "Đỏ" : foundTask.priority.includes("Trắng") ? "Trắng" : "Vàng";
+      document.getElementById("addModel").value = "";
+      document.getElementById("addTitle").value = foundTask.title;
+      document.getElementById("addGuide").value = foundTask.guide === "-" ? "" : foundTask.guide;
+      document.getElementById("addModal").classList.add("open");
+    }
+
+    document.getElementById("btnAdd").onclick = () => {
+      if (!appData?.projects?.length) return;
+      editingTaskId = null;
+      document.getElementById("addModalTitle").textContent = "➕ Thêm việc mới vào bảng TickAI";
+      populateProjectSelect();
+      document.getElementById("addProj").disabled = false;
+      document.getElementById("addModel").value = "";
+      document.getElementById("addTitle").value = "";
+      document.getElementById("addGuide").value = "";
+      document.getElementById("addModal").classList.add("open");
+    };
+    document.getElementById("btnCancelAdd").onclick = () => document.getElementById("addModal").classList.remove("open");
+    document.getElementById("btnCopyNewChat").onclick = (e) => {
+      const project = document.getElementById("addProj").value;
+      const model = document.getElementById("addModel").value;
+      const title = document.getElementById("addTitle").value.trim() || "(việc mới)";
+      const guide = document.getElementById("addGuide").value.trim();
+      const prompt = `[${shortProjLabel(project)}] [Model: ${model || "mặc định theo kênh"}] Làm việc mới: ${title}${guide ? ". Chi tiết: " + guide : ""}`;
+      copyText(prompt, e.target);
+    };
+    document.getElementById("btnSaveAdd").onclick = async () => {
+      const project = document.getElementById("addProj").value;
+      const type = document.getElementById("addType").value;
+      const priority = document.getElementById("addPrio").value;
+      const model = document.getElementById("addModel").value;
+      const title = document.getElementById("addTitle").value.trim();
+      let guide = document.getElementById("addGuide").value.trim();
+      if (model) guide = guide ? `[Model: ${model}] ${guide}` : `[Model: ${model}]`;
+      if (!title) { showToast("Vui lòng nhập tên việc!"); return; }
+      const isEdit = !!editingTaskId;
+      const url = isEdit ? "/api/tasks/update" : "/api/tasks/add";
+      const payload = isEdit ? { id: editingTaskId, type, title, guide, priority } : { project, type, title, guide, priority };
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        appData = out.data;
+        editingTaskId = null;
+        document.getElementById("addModal").classList.remove("open");
+        showToast(isEdit ? `Đã cập nhật ${out.id}!` : `Đã thêm ${out.id}!`);
+        render();
+      } else {
+        showToast("Lỗi khi lưu việc!");
+      }
+    };
+
+    // Lịch sử
+    async function loadHistoryModal() {
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);">Đang tải...</div>';
+      const res = await fetch("/api/history");
+      const data = await res.json();
+      const items = data.items || [];
+      if (!items.length) {
+        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">Chưa có việc nào trong lịch sử gần đây.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map((h) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:600;"><span class="task-id">${escapeHtml(h.id)}</span>${escapeHtml(h.title)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(shortProjLabel(h.project || ""))} · ${h.action === "delete" ? "🗑️ Đã xóa" : "✅ Đã xong"} lúc ${escapeHtml(h.at || "")}</div>
+          </div>
+          <button class="quick-btn" data-restore-uid="${escapeHtml(h.uid)}">↩️ Khôi phục</button>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("[data-restore-uid]").forEach((btn) => {
+        btn.onclick = async () => {
+          const r = await fetch("/api/history/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid: btn.dataset.restoreUid }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            appData = out.data;
+            render();
+            await loadHistoryModal();
+            showToast("Đã khôi phục việc về danh sách!");
+          } else showToast("Không khôi phục được!");
+        };
+      });
+    }
+
+    document.getElementById("btnHistory").onclick = async () => {
+      document.getElementById("historyModal").classList.add("open");
+      await loadHistoryModal();
+    };
+    document.getElementById("btnCloseHistory").onclick = () => document.getElementById("historyModal").classList.remove("open");
+    document.getElementById("btnClearHistory").onclick = async () => {
+      if (!confirm("Xóa sạch lịch sử gần đây?")) return;
+      await fetch("/api/history/clear", { method: "POST" });
+      await loadHistoryModal();
+      showToast("Đã xóa lịch sử!");
+    };
+
+    // Cài đặt
+    async function openSettingsModal() {
+      const res = await fetch("/api/info");
+      if (res.ok) {
+        appInfo = await res.json();
+        document.getElementById("appVersionInfo").textContent = `TickNeo v${appInfo.version} · ${appInfo.author}`;
+        document.getElementById("cfgMdPath").value = appInfo.settings.md_path || "";
+        document.getElementById("cfgStartup").checked = !!appInfo.startup_enabled;
+        document.getElementById("cfgNotif").checked = appInfo.settings.notifications_enabled !== false;
+        document.getElementById("cfgSyncJs").checked = appInfo.settings.auto_sync_js !== false;
+        document.getElementById("updateStatus").textContent = "";
+
+        const wsList = appInfo.settings.workspaces || [];
+        document.getElementById("cfgWorkspaceList").innerHTML = wsList.length
+          ? wsList.map((w) => `• <b>${escapeHtml(w.name)}</b> (${w.mode === "autoscan" ? "Auto-Scan" : (w.files?.length || 0) + " file"}) — <code>${escapeHtml(w.folder || "")}</code>`).join("<br>")
+          : "Đang dùng file mặc định VIEC-ANH-CAN-LAM.md";
+      }
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    document.getElementById("btnSettings").onclick = openSettingsModal;
+    document.getElementById("btnSettings2").onclick = openSettingsModal;
+    document.getElementById("btnCloseSettings").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+
+    document.getElementById("btnBrowseMd").onclick = async () => {
+      if (window.pywebview?.api?.choose_md_file) {
+        const out = await window.pywebview.api.choose_md_file();
+        if (out?.ok && out.path) document.getElementById("cfgMdPath").value = out.path;
+      } else showToast("Nhập trực tiếp đường dẫn file .md vào ô bên cạnh.");
+    };
+    document.getElementById("btnOpenMd").onclick = () => fetch("/api/open-md", { method: "POST" });
+    document.getElementById("btnThemeToggle").onclick = async () => {
+      const isLight = document.body.classList.toggle("light");
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: isLight ? "light" : "dark" }),
+      });
+    };
+    document.getElementById("btnCheckUpdate").onclick = async () => {
+      const st = document.getElementById("updateStatus");
+      st.textContent = "Đang kiểm tra...";
+      const res = await fetch("/api/check-update");
+      const d = await res.json();
+      if (d.has_update) {
+        st.innerHTML = `Có bản mới <strong>v${escapeHtml(d.latest)}</strong>! <button class="quick-btn" onclick="fetch('/api/open-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'${d.release_url}'})})">⬇️ Tải bản mới</button>`;
+      } else {
+        st.textContent = `Đang dùng bản mới nhất (v${d.current}).`;
+      }
+    };
+    document.getElementById("btnSaveSettings").onclick = async () => {
+      const md_path = document.getElementById("cfgMdPath").value.trim();
+      const auto_sync_js = document.getElementById("cfgSyncJs").checked;
+      const notifications_enabled = document.getElementById("cfgNotif").checked;
+      const enableStartup = document.getElementById("cfgStartup").checked;
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ md_path, auto_sync_js, notifications_enabled }),
+      });
+      await fetch("/api/startup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enable: enableStartup }),
+      });
+      document.getElementById("settingsModal").classList.remove("open");
+      await loadAll();
+      showToast("Đã lưu cài đặt!");
+    };
+
+    // Cloud Sync Modal
+    async function loadCloudModal() {
+      const stEl = document.getElementById("cloudStatusText");
+      const qrImg = document.getElementById("cloudQrImg");
+      const urlIn = document.getElementById("cloudInviteUrl");
+      stEl.textContent = "Đang kiểm tra kết nối Cloud...";
+      try {
+        const res = await fetch("/api/cloud/status");
+        const d = await res.json();
+        if (d.enabled) {
+          stEl.innerHTML = `✅ Đã kết nối Secret Gist <code>${escapeHtml(d.gistId)}</code> · Đồng bộ gần nhất: <b>${escapeHtml(d.lastSync)}</b>${d.error ? " · ⚠️ " + escapeHtml(d.error) : ""}`;
+          urlIn.value = d.inviteUrl || d.pwaUrl || "";
+          if (d.qrDataUrl) { qrImg.src = d.qrDataUrl; qrImg.style.display = "block"; }
+          else qrImg.style.display = "none";
+        } else {
+          stEl.textContent = "⚠️ Chưa phát hiện GitHub Token trên máy (cần đăng nhập gh auth login).";
+          qrImg.style.display = "none";
+        }
+      } catch (e) {
+        stEl.textContent = "❌ Lỗi kiểm tra Cloud: " + e.message;
+      }
+    }
+
+    async function openCloudModal() {
+      document.getElementById("cloudModal").classList.add("open");
+      await loadCloudModal();
+    }
+    document.getElementById("btnCloudSync").onclick = openCloudModal;
+    document.getElementById("btnCloudSync2").onclick = openCloudModal;
+    document.getElementById("btnCloseCloud").onclick = () => document.getElementById("cloudModal").classList.remove("open");
+    document.getElementById("btnCopyCloudLink").onclick = () => {
+      const val = document.getElementById("cloudInviteUrl").value;
+      if (val) copyText(val, document.getElementById("btnCopyCloudLink"));
+    };
+    document.getElementById("btnOpenCloudWeb").onclick = async () => {
+      const url = document.getElementById("cloudInviteUrl").value;
+      if (!url) return;
+      await fetch("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+    };
+    document.getElementById("btnSyncNow").onclick = async () => {
+      const btn = document.getElementById("btnSyncNow");
+      btn.disabled = true; btn.textContent = "⏳ Đang đồng bộ...";
+      try {
+        const r = await fetch("/api/cloud/sync", { method: "POST" });
+        const d = await r.json();
+        await loadCloudModal();
+        await loadAll();
+        showToast(d.ok ? "☁️ Đã đồng bộ xong cả 2 tab!" : ("⚠️ " + (d.error || "Lỗi đồng bộ")));
+      } finally {
+        btn.disabled = false; btn.textContent = "🔄 Đồng bộ ngay";
+      }
+    };
+
+    // Phím tắt nhanh
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && activeMainTab === "ai") {
+        e.preventDefault();
+        const box = document.getElementById("searchBox");
+        box.focus(); box.select();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        if (activeMainTab === "ai") document.getElementById("btnAdd").click();
+        else document.getElementById("dQuickTitle").focus();
+      } else if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+      }
+    });
+
+    // File Watcher live mỗi 3 giây + Nhận nhắc giờ Hằng ngày (0 tốn token)
+    setInterval(async () => {
+      if (document.querySelector(".modal-backdrop.open")) return;
+      try {
+        const r = await fetch("/api/tasks/watch");
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.alerts && d.alerts.length) {
+          const first = d.alerts[0];
+          showToast(`⏰ Đến giờ: ${first.title}`);
+        }
+        if (d.fingerprint && lastWatchFp && d.fingerprint !== lastWatchFp) {
+          lastWatchFp = d.fingerprint;
+          await loadAITasks();
+          showToast("🤖 File nguồn AI vừa cập nhật!");
+        } else if (d.fingerprint && !lastWatchFp) {
+          lastWatchFp = d.fingerprint;
+        }
+      } catch {}
+    }, 3000);
+
+    loadAll();
+    fetch("/api/cloud/status").catch(() => {});
+  </script>
+</body>
+</html>
