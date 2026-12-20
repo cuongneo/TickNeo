@@ -143,13 +143,14 @@
 
     /* Sticky Navbar — Đồng bộ 100% kích thước & bố cục KeepDriveNeo / SweepNeo */
     header.nav {
-      position: -webkit-sticky; position: sticky; top: 0; z-index: 80;
-      background: rgba(5, 8, 17, 0.84);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+      background: rgba(5, 8, 17, 0.9);
       backdrop-filter: blur(18px) saturate(165%);
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       border-bottom: 1px solid var(--border);
       width: 100%;
     }
+    main#top { padding-top: var(--nav-h, 68px); }
     .nav-inner {
       max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; height: 68px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -957,7 +958,19 @@
       document.getElementById("floatBar").classList.toggle("show", st > 520);
     });
 
+    function syncNavOffset() {
+      const nav = document.querySelector("header.nav");
+      const main = document.getElementById("top");
+      if (nav && main) main.style.setProperty("--nav-h", Math.ceil(nav.getBoundingClientRect().height) + "px");
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const navEl = document.querySelector("header.nav");
+      if (navEl) new ResizeObserver(syncNavOffset).observe(navEl);
+    }
+    window.addEventListener("resize", syncNavOffset);
+
     applyLang(currentLang);
+    syncNavOffset();
   </script>
 </body>
 </html>
