@@ -84,12 +84,15 @@
   input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   input[type="search"] { flex: 1; min-width: 180px; }
   .report-panel {
-    margin-top: 10px; background: var(--card); border: 1px solid var(--green);
-    border-radius: 12px; padding: 11px 14px; box-shadow: var(--shadow); display: none;
+    margin-top: 8px; background: var(--card); border: 1px solid var(--green);
+    border-radius: 12px; padding: 8px 12px; box-shadow: var(--shadow); display: none;
   }
   .report-panel.show { display: block; }
-  .report-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .report-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
+  .report-panel.expanded .report-head { margin-bottom: 6px; }
   .report-title { font-weight: 700; color: var(--green); font-size: 13px; }
+  #reportList { display: none; max-height: 36vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+  .report-panel.expanded #reportList { display: block; }
   .report-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
@@ -219,6 +222,7 @@
   .daily-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; min-height: 30px; }
   .daily-pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
   .daily-pill.folder-add { border-style: dashed; color: var(--accent); border-color: rgba(234,179,8,.45); background: transparent; }
+  .daily-pill.folder-act { padding: 5px 9px; font-size: 11.5px; }
   .daily-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 11px 13px; margin-bottom: 9px;
@@ -282,7 +286,10 @@
     .title-cell { font-size: 14px; line-height: 1.4; word-break: break-word; }
     .guide { font-size: 12.5px; line-height: 1.45; margin-top: 3px; word-break: break-word; overflow-wrap: anywhere; }
     .guide code, .title-cell code { word-break: break-all; }
-    .report-panel { padding: 9px 10px; }
+    .report-panel { padding: 7px 10px; }
+    .report-head .actions { display: flex; width: 100%; flex-wrap: wrap; gap: 5px; }
+    .report-head .actions button { padding: 5px 8px; font-size: 12px; min-height: 30px; }
+    #reportList { max-height: 32vh; }
     .report-item { padding: 7px 8px; }
   }
 </style>
@@ -403,10 +410,11 @@
 
       <div class="report-panel" id="reportPanel">
         <div class="report-head">
-          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc — Copy dòng dưới dán vào phiên AI:</div>
+          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc</div>
           <div class="actions">
+            <button id="btnToggleReport" onclick="toggleReportExpand()">▼ Xem lệnh</button>
             <button onclick="copyAllReports()">📋 Copy tất cả</button>
-            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong &amp; Lưu Cloud</button>
+            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong &amp; Lưu</button>
             <button onclick="clearSelection()">🧹 Bỏ chọn</button>
           </div>
         </div>
@@ -530,6 +538,7 @@ let state = {
   dailyFolder: "ALL",
   data: { updatedAt: "", projects: [] },
   selectedIds: new Set(),
+  reportExpanded: false,
   statMode: "ALL",
   editingTaskId: null,
   gistUpdatedAt: "",
@@ -817,13 +826,26 @@ document.addEventListener("click", (e) => {
 });
 
 function getDailyFolders() {
-  let saved = [];
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_DAILY_FOLDERS) || "[]"); } catch {}
-  const set = new Set([...DEFAULT_DAILY_FOLDERS, ...(Array.isArray(saved) ? saved : [])]);
+  const raw = localStorage.getItem(STORAGE_DAILY_FOLDERS);
+  let saved;
+  if (raw === null) {
+    saved = [...DEFAULT_DAILY_FOLDERS];
+    localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(saved));
+  } else {
+    try { saved = JSON.parse(raw); } catch { saved = []; }
+    if (!Array.isArray(saved)) saved = [];
+  }
+  const set = new Set(saved.map(x => String(x || "").trim()).filter(Boolean));
   for (const t of (state.daily || [])) {
     if (t && t.folder && String(t.folder).trim()) set.add(String(t.folder).trim());
   }
   return [...set];
+}
+
+function saveDailyFolders(list) {
+  const clean = [...new Set(list.map(x => String(x || "").trim()).filter(Boolean))];
+  localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(clean));
+  return clean;
 }
 
 function addDailyFolder() {
@@ -831,16 +853,65 @@ function addDailyFolder() {
   const name = (raw || "").trim();
   if (!name) return;
   const folders = getDailyFolders();
-  if (!folders.includes(name)) {
-    let saved = [];
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_DAILY_FOLDERS) || "[]"); } catch {}
-    if (!Array.isArray(saved)) saved = [];
-    saved.push(name);
-    localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify([...new Set(saved)]));
-  }
+  if (!folders.includes(name)) saveDailyFolders([...folders, name]);
   state.dailyFolder = name;
   renderDailyPwa();
   showToast(`📁 Đã tạo & chọn thư mục "${name}"`);
+}
+
+async function renameDailyFolder() {
+  const oldName = state.dailyFolder;
+  if (!oldName || oldName === "ALL") return;
+  const raw = prompt(`Đổi tên thư mục "${oldName}" thành:`, oldName);
+  const newName = (raw || "").trim();
+  if (!newName || newName === oldName) return;
+  const folders = getDailyFolders();
+  const nextFolders = folders.map(f => f === oldName ? newName : f);
+  saveDailyFolders(nextFolders);
+  state.dailyFolder = newName;
+
+  const needCloud = (state.daily || []).some(t => (t.folder || "") === oldName);
+  if (needCloud) {
+    const nextDaily = state.daily.map(t => (t.folder || "") === oldName ? { ...t, folder: newName, updated_at: nowStamp() } : t);
+    try {
+      await pushToCloud(state.mdText, state.history, nextDaily);
+      showToast(`✏️ Đã đổi tên thành "${newName}" & đồng bộ Cloud!`);
+    } catch (e) {
+      renderDailyPwa();
+      showToast("⚠️ Đổi tên cục bộ xong nhưng lỗi Cloud: " + e.message);
+    }
+  } else {
+    renderDailyPwa();
+    showToast(`✏️ Đã đổi tên thư mục thành "${newName}"`);
+  }
+}
+
+async function deleteDailyFolder() {
+  const target = state.dailyFolder;
+  if (!target || target === "ALL") return;
+  const affected = (state.daily || []).filter(t => (t.folder || "") === target).length;
+  const msg = affected > 0
+    ? `Xóa thư mục "${target}"?\n(${affected} việc bên trong vẫn được giữ nguyên và chuyển về "Chưa phân loại")`
+    : `Xóa thư mục "${target}"?`;
+  if (!confirm(msg)) return;
+
+  const folders = getDailyFolders().filter(f => f !== target);
+  saveDailyFolders(folders);
+  state.dailyFolder = "ALL";
+
+  if (affected > 0) {
+    const nextDaily = state.daily.map(t => (t.folder || "") === target ? { ...t, folder: "", updated_at: nowStamp() } : t);
+    try {
+      await pushToCloud(state.mdText, state.history, nextDaily);
+      showToast(`🗑️ Đã xóa thư mục "${target}" & đồng bộ Cloud!`);
+    } catch (e) {
+      renderDailyPwa();
+      showToast("⚠️ Xóa thư mục cục bộ xong nhưng lỗi Cloud: " + e.message);
+    }
+  } else {
+    renderDailyPwa();
+    showToast(`🗑️ Đã xóa thư mục "${target}"`);
+  }
 }
 
 function selectDailyFolder(folder) {
@@ -855,6 +926,7 @@ function renderDailyPwa() {
   if (dInp && !dInp.value) dInp.value = today;
 
   const folders = getDailyFolders();
+  if (state.dailyFolder !== "ALL" && !folders.includes(state.dailyFolder)) state.dailyFolder = "ALL";
   const allList = state.daily || [];
 
   // Thanh thư mục
@@ -865,10 +937,14 @@ function renderDailyPwa() {
       `<button class="daily-pill ${state.dailyFolder === "ALL" ? "active" : ""}" onclick="selectDailyFolder('ALL')">📁 Tất cả (${openAll})</button>`
     ];
     for (const f of folders) {
-      const cnt = allList.filter(t => !t.done && (t.folder || "Việc cá nhân") === f).length;
+      const cnt = allList.filter(t => !t.done && (t.folder || "") === f).length;
       pills.push(`<button class="daily-pill ${state.dailyFolder === f ? "active" : ""}" data-folder="${esc(f)}" onclick="selectDailyFolder(this.dataset.folder)">📂 ${esc(f)} (${cnt})</button>`);
     }
-    pills.push(`<button class="daily-pill folder-add" onclick="addDailyFolder()">➕ Tạo thư mục</button>`);
+    pills.push(`<button class="daily-pill folder-add" onclick="addDailyFolder()">➕ Thêm thư mục</button>`);
+    if (state.dailyFolder !== "ALL") {
+      pills.push(`<button class="daily-pill folder-act" onclick="renameDailyFolder()" title="Đổi tên thư mục đang chọn">✏️ Đổi tên</button>`);
+      pills.push(`<button class="daily-pill folder-act danger" onclick="deleteDailyFolder()" title="Xóa thư mục đang chọn">🗑️ Xóa mục</button>`);
+    }
     foldersBox.innerHTML = pills.join("");
   }
 
@@ -876,19 +952,22 @@ function renderDailyPwa() {
   const fSel = document.getElementById("dqFolder");
   if (fSel) {
     const prev = fSel.value;
-    fSel.innerHTML = folders.map(f => `<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("");
+    fSel.innerHTML = folders.map(f => `<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")
+      + `<option value="">📁 Chưa phân loại</option>`;
     if (state.dailyFolder !== "ALL" && folders.includes(state.dailyFolder)) {
       fSel.value = state.dailyFolder;
     } else if (prev && folders.includes(prev)) {
       fSel.value = prev;
-    } else if (folders.includes("Việc cá nhân")) {
-      fSel.value = "Việc cá nhân";
+    } else if (folders.length) {
+      fSel.value = folders[0];
+    } else {
+      fSel.value = "";
     }
   }
 
   const list = state.dailyFolder === "ALL"
     ? allList
-    : allList.filter(t => (t.folder || "Việc cá nhân") === state.dailyFolder);
+    : allList.filter(t => (t.folder || "") === state.dailyFolder);
 
   const counts = {
     today: list.filter(t => !t.done && t.due_date && t.due_date <= today).length,
@@ -923,7 +1002,7 @@ function renderDailyPwa() {
     const overdue = !t.done && t.due_date && t.due_date < today;
     const priCls = t.priority === "high" ? "b-ngay" : t.priority === "low" ? "b-tien" : "b-tuan";
     const priTxt = t.priority === "high" ? "🔴 Cao" : t.priority === "low" ? "⚪ Thấp" : "🟡 Trung bình";
-    const folderName = t.folder || "Việc cá nhân";
+    const folderName = (t.folder || "").trim();
     return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}">
       <div class="dc-top">
         <div class="dc-left">
@@ -931,7 +1010,7 @@ function renderDailyPwa() {
           <div style="flex:1;min-width:0;">
             <div class="dc-title">${esc(t.title)}</div>
             <div class="dc-meta">
-              <span class="badge b-count">📁 ${esc(folderName)}</span>
+              ${folderName ? `<span class="badge b-count">📁 ${esc(folderName)}</span>` : `<span class="badge b-tien">📁 Chưa phân loại</span>`}
               <span class="badge ${priCls}">${priTxt}</span>
               ${t.due_date ? `<span class="badge ${overdue ? "b-ngay" : "b-quay"}">📅 ${esc(t.due_date)}${t.due_time ? " " + esc(t.due_time) : ""}</span>` : ""}
               ${t.repeat && t.repeat !== "none" ? `<span class="badge b-thu">${repMap[t.repeat] || t.repeat}</span>` : ""}
@@ -950,7 +1029,7 @@ async function addDailyPwa() {
   const titleEl = document.getElementById("dqTitle");
   const title = titleEl.value.trim();
   if (!title) return showToast("⚠️ Nhập tên việc trước đã anh!");
-  const folder = (document.getElementById("dqFolder") && document.getElementById("dqFolder").value) || "Việc cá nhân";
+  const folder = document.getElementById("dqFolder") ? document.getElementById("dqFolder").value : "";
   const due_date = document.getElementById("dqDate").value;
   const due_time = document.getElementById("dqTime").value;
   const repeat = document.getElementById("dqRepeat").value;
@@ -1050,26 +1129,36 @@ function renderStats() {
 
 function setStatMode(k) { state.statMode = k; render(); }
 
+function toggleReportExpand() {
+  state.reportExpanded = !state.reportExpanded;
+  renderReportPanel();
+}
+
 function renderReportPanel() {
   const panel = document.getElementById("reportPanel");
   const delBtn = document.getElementById("btnDeleteSelected");
   const mDelBtn = document.getElementById("mMenuDeleteSel");
   const mToggle = document.getElementById("mMenuToggleAll");
+  const togBtn = document.getElementById("btnToggleReport");
   const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
   if (!all.length) {
-    panel.classList.remove("show");
+    state.reportExpanded = false;
+    panel.classList.remove("show", "expanded");
     delBtn.style.display = "none";
     if (mDelBtn) mDelBtn.style.display = "none";
     document.getElementById("btnToggleAll").textContent = "☑️ Chọn tất cả";
     if (mToggle) mToggle.textContent = "☑️ Chọn tất cả";
+    syncStickyOffset();
     return;
   }
   panel.classList.add("show");
+  panel.classList.toggle("expanded", !!state.reportExpanded);
   delBtn.style.display = "inline-flex";
   if (mDelBtn) mDelBtn.style.display = "inline-flex";
   document.getElementById("btnToggleAll").textContent = "🧹 Bỏ chọn tất cả";
   if (mToggle) mToggle.textContent = "🧹 Bỏ chọn tất cả";
-  document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc — Copy dòng dưới dán vào phiên Antigravity:`;
+  document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc`;
+  if (togBtn) togBtn.textContent = state.reportExpanded ? "▲ Thu gọn" : `▼ Xem lệnh (${all.length})`;
   document.getElementById("reportList").innerHTML = all.map(t => {
     const chat = inferChat(t.project);
     const cmd = `Đã xong việc [${t.id}] ${t.title.replace(/`/g, "")} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`;
@@ -1081,6 +1170,7 @@ function renderReportPanel() {
       <button class="icon-btn" data-copy="${esc(cmd)}" onclick="copyText(this.dataset.copy)">📋 Copy</button>
     </div>`;
   }).join("");
+  syncStickyOffset();
 }
 
 function badgeClass(type) {
