@@ -120,7 +120,7 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
       color: var(--text);
       line-height: 1.65;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; transition: color 0.18s ease; }
@@ -143,15 +143,16 @@
 
     /* Sticky Navbar — Đồng bộ 100% kích thước & bố cục KeepDriveNeo / SweepNeo */
     header.nav {
-      position: sticky; top: 0; z-index: 80;
+      position: -webkit-sticky; position: sticky; top: 0; z-index: 80;
       background: rgba(5, 8, 17, 0.84);
       backdrop-filter: blur(18px) saturate(165%);
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       border-bottom: 1px solid var(--border);
+      width: 100%;
     }
     .nav-inner {
-      max-width: 1220px; margin: 0 auto; padding: 0 22px; height: 68px;
-      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; height: 68px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .brand {
       display: flex; align-items: center; gap: 10px; color: #fff;
@@ -163,8 +164,8 @@
     }
     .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25; }
     .nav-links {
-      display: flex; align-items: center; gap: 22px;
-      font-size: 14px; font-weight: 500; color: var(--muted); flex-wrap: nowrap;
+      display: flex; align-items: center; gap: 16px;
+      font-size: 13.5px; font-weight: 500; color: var(--muted); flex-wrap: nowrap; min-width: 0;
     }
     .nav-links a { white-space: nowrap; padding: 6px 2px; }
     .nav-links a:hover { color: #fff; }
@@ -414,10 +415,11 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 1140px) {
+    @media (max-width: 1240px) {
       .nav-links { display: none; }
     }
     @media (max-width: 900px) {
+      .nav-dl-desktop { display: none; }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .demo-stats { grid-template-columns: repeat(2, 1fr); }
       .hero { padding: 40px 0 28px; }
@@ -427,21 +429,22 @@
       .float-bar .fb-title { display: none; }
     }
     @media (max-width: 680px) {
-      .nav-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+      .nav-inner { height: auto; padding: 10px 12px; flex-wrap: wrap; row-gap: 8px; column-gap: 6px; }
       .brand { font-size: 16px; gap: 9px; flex: 1 1 100%; min-width: 0; }
-      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
       .brand small { display: block; font-size: 10.5px; }
       .nav-dl-desktop { display: none; }
-      .nav-actions { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-      .nav-actions .btn-sm { padding: 7px 10px; font-size: 12.5px; gap: 5px; }
-      .nav-actions .btn-home-brand { flex: 1 1 auto; min-width: 0; }
-      .nav-actions #langBtn { flex: 0 0 auto; }
-      .nav-actions #navLoginBtn { flex: 1 1 auto; min-width: 0; }
+      .nav-actions { width: 100%; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+      .nav-actions .btn-sm { padding: 7px 8px; font-size: 12px; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .nav-actions .btn-home-brand { flex: 1 1 0; min-width: 0; }
+      .nav-actions .btn-home-brand span { overflow: hidden; text-overflow: ellipsis; }
+      .nav-actions #langBtn { flex: 0 0 auto; padding: 7px 9px; }
+      .nav-actions #navLoginBtn { flex: 0.9 1 0; min-width: 0; }
       section { scroll-margin-top: 112px; }
       .float-bar { display: none !important; }
     }
     @media (max-width: 370px) {
-      .nav-actions .btn-sm { padding: 6px 7px; font-size: 11.5px; gap: 4px; }
+      .nav-actions .btn-sm { padding: 6px 6px; font-size: 11px; gap: 3px; }
     }
   </style>
 </head>
