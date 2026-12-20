@@ -10,7 +10,7 @@ from pathlib import Path
 
 APP_NAME = "TickNeo"
 APP_TITLE = "TickNeo — Nhắc Việc AI & Hằng Ngày"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 APP_AUTHOR = "NeoC (cuongthethoi.com)"
 
 if sys.platform == "win32":
@@ -36,6 +36,7 @@ LEGACY_APPDATA_DIR = _APPDATA_ROOT / "ViecCanLam"
 SETTINGS_FILE = APPDATA_DIR / "settings.json"
 HISTORY_FILE = APPDATA_DIR / "history.json"
 DAILY_FILE = APPDATA_DIR / "daily-tasks.json"
+DAILY_FOLDERS_FILE = APPDATA_DIR / "daily-folders.json"
 
 
 def _migrate_legacy_if_needed() -> None:

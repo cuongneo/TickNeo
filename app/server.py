@@ -29,10 +29,14 @@ from app.config import (
     save_settings,
 )
 from app.daily_store import (
+    add_daily_folder,
     add_daily_task,
+    delete_daily_folder,
     delete_daily_task,
+    load_daily_folders,
     load_daily_tasks,
     pop_recent_alerts,
+    rename_daily_folder,
     start_reminder_loop,
     toggle_daily_task,
     update_daily_task,
@@ -132,6 +136,7 @@ class DailyAddRequest(BaseModel):
     due_time: str = ""
     repeat: str = "none"
     priority: str = "medium"
+    folder: str = ""
     tags: list[str] = []
     subtasks: list[dict] = []
     source_ai: str = ""
@@ -145,9 +150,23 @@ class DailyUpdateRequest(BaseModel):
     due_time: str | None = None
     repeat: str | None = None
     priority: str | None = None
+    folder: str | None = None
     tags: list[str] | None = None
     subtasks: list[dict] | None = None
     done: bool | None = None
+
+
+class DailyFolderAddRequest(BaseModel):
+    name: str
+
+
+class DailyFolderRenameRequest(BaseModel):
+    old_name: str
+    new_name: str
+
+
+class DailyFolderDeleteRequest(BaseModel):
+    name: str
 
 
 class DailyToggleRequest(BaseModel):
@@ -365,7 +384,7 @@ def api_update_task(req: UpdateTaskRequest):
 # --- API Tab 2: Việc Hằng Ngày (TickDaily) ---
 @api.get("/api/daily")
 def api_get_daily():
-    return {"items": load_daily_tasks()}
+    return {"items": load_daily_tasks(), "folders": load_daily_folders()}
 
 
 @api.post("/api/daily/add")
@@ -379,10 +398,35 @@ def api_add_daily(req: DailyAddRequest):
         due_time=req.due_time,
         repeat=req.repeat,
         priority=req.priority,
+        folder=req.folder,
         tags=req.tags,
         subtasks=req.subtasks,
         source_ai=req.source_ai,
     )
+
+
+@api.post("/api/daily/folders/add")
+def api_add_daily_folder(req: DailyFolderAddRequest):
+    res = add_daily_folder(req.name)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error"))
+    return res
+
+
+@api.post("/api/daily/folders/rename")
+def api_rename_daily_folder(req: DailyFolderRenameRequest):
+    res = rename_daily_folder(req.old_name, req.new_name)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error"))
+    return res
+
+
+@api.post("/api/daily/folders/delete")
+def api_delete_daily_folder(req: DailyFolderDeleteRequest):
+    res = delete_daily_folder(req.name)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error"))
+    return res
 
 
 @api.post("/api/daily/update")

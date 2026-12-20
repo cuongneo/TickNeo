@@ -15,10 +15,10 @@ import urllib.error
 import urllib.request
 
 from app.config import get_md_path, load_history, load_settings, save_history, save_settings
-from app.daily_store import load_daily_tasks, save_daily_tasks
+from app.daily_store import load_daily_folders, load_daily_tasks, save_daily_folders, save_daily_tasks
 from app.md_store import parse_markdown, sync_viec_data_js
 
-DEFAULT_GIST_ID = ""
+DEFAULT_GIST_ID = "aea471b7efae8e94441d97729c52ae11"
 DEFAULT_PWA_URL = "https://tickneo.cuongthethoi.com/app.html"
 
 _SYNC_LOCK = threading.Lock()
@@ -99,7 +99,8 @@ def sync_with_cloud(force_push: bool = False) -> dict:
 
         local_md = md_path.read_text(encoding="utf-8")
         local_daily = json.dumps(load_daily_tasks(), ensure_ascii=False, indent=2)
-        local_hash = _sha256(local_md + "\n---DAILY---\n" + local_daily)
+        local_folders = json.dumps(load_daily_folders(), ensure_ascii=False, indent=2)
+        local_hash = _sha256(local_md + "\n---DAILY---\n" + local_daily + "\n---FOLDERS---\n" + local_folders)
         settings = load_settings()
         last_hash = settings.get("cloud_last_hash", "")
         last_gist_at = settings.get("cloud_last_gist_at", "")
@@ -110,7 +111,13 @@ def sync_with_cloud(force_push: bool = False) -> dict:
         remote_md = (files.get("VIEC-ANH-CAN-LAM.md") or {}).get("content", "")
         remote_hist_raw = (files.get("viec-history.json") or {}).get("content", "[]")
         remote_daily_raw = (files.get("tickneo-daily.json") or {}).get("content", "[]")
-        remote_hash = _sha256(remote_md + "\n---DAILY---\n" + remote_daily_raw) if remote_md else ""
+        has_remote_folders = "tickneo-folders.json" in files
+        remote_folders_raw = (files.get("tickneo-folders.json") or {}).get("content", local_folders)
+        remote_hash = (
+            _sha256(remote_md + "\n---DAILY---\n" + remote_daily_raw + "\n---FOLDERS---\n" + remote_folders_raw)
+            if remote_md
+            else ""
+        )
 
         action = "unchanged"
         if force_push or (local_hash != last_hash and gist_at == last_gist_at) or not remote_md:
@@ -125,6 +132,7 @@ def sync_with_cloud(force_push: bool = False) -> dict:
                             "VIEC-ANH-CAN-LAM.md": {"content": local_md},
                             "viec-history.json": {"content": json.dumps(hist[:50], ensure_ascii=False, indent=2)},
                             "tickneo-daily.json": {"content": local_daily},
+                            "tickneo-folders.json": {"content": local_folders},
                         }
                     },
                 )
@@ -147,6 +155,13 @@ def sync_with_cloud(force_push: bool = False) -> dict:
                     save_daily_tasks(remote_daily)
             except Exception:
                 pass
+            if has_remote_folders:
+                try:
+                    remote_folders = json.loads(remote_folders_raw)
+                    if isinstance(remote_folders, list):
+                        save_daily_folders(remote_folders)
+                except Exception:
+                    pass
             save_settings({"cloud_last_hash": remote_hash, "cloud_last_gist_at": gist_at})
             action = "pulled"
         else:

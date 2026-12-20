@@ -226,10 +226,8 @@
       background: var(--surface);
       border: 1px solid var(--gold);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       box-shadow: var(--shadow);
-      max-height: 250px;
-      overflow-y: auto;
     }
 
     .report-head {
@@ -237,7 +235,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .report-table-wrap {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .daily-folders {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 12px 0;
+    }
+
+    .folder-badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.32);
     }
 
     .report-head strong { font-size: 13px; color: var(--gold); }
@@ -731,7 +750,7 @@
       <header>
         <div class="brand-row">
           <div class="brand">
-            <h1>✅ TickNeo <span class="ver-tag" id="verTag">v2.0.0</span></h1>
+            <h1>✅ TickNeo <span class="ver-tag" id="verTag">v2.1.0</span></h1>
             <div class="meta" id="metaInfo">Đang tải dữ liệu...</div>
           </div>
           <div class="main-tabs" role="tablist">
@@ -813,11 +832,15 @@
             <option value="medium" selected>🟡 Trung bình</option>
             <option value="low">⚪ Thấp</option>
           </select>
+          <select id="dQuickFolder" title="Thư mục">
+            <option value="">📂 Chưa phân loại</option>
+          </select>
           <input type="text" id="dQuickTags" placeholder="Nhãn: Cá nhân, Công ty..." style="min-width:160px;flex:1;" />
         </div>
       </div>
 
       <div class="daily-views" id="dailyViewPills"></div>
+      <div class="daily-folders" id="dailyFolderBar"></div>
       <div id="dailyList"></div>
     </div>
   </div>
@@ -989,6 +1012,12 @@
         </div>
       </div>
       <div class="form-row">
+        <label>Thư mục</label>
+        <select id="deFolder">
+          <option value="">📂 Chưa phân loại</option>
+        </select>
+      </div>
+      <div class="form-row">
         <label>Nhãn (cách nhau bằng dấu phẩy)</label>
         <input type="text" id="deTags" placeholder="Cá nhân, Gia đình, Công ty" />
       </div>
@@ -1024,7 +1053,7 @@
       <div class="form-row">
         <label>Phiên bản phần mềm</label>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span id="appVersionInfo" style="font-weight:600;">v2.0.0</span>
+          <span id="appVersionInfo" style="font-weight:600;">v2.1.0</span>
           <button id="btnCheckUpdate">🔍 Kiểm tra cập nhật</button>
         </div>
         <div id="updateStatus" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
@@ -1111,7 +1140,10 @@
 
     // Daily tab state
     let dailyView = "today"; // today | upcoming | inbox | done
+    let dailyFolders = ["Công ty", "Cá nhân"];
+    let dailyFolder = "all"; // all | __none__ | <folder name>
     let expandedDailyIds = new Set();
+    let reportExpanded = false;
 
     // Wizard state
     let wizStep = 1;
@@ -1305,6 +1337,7 @@
       if (!groups.length) {
         panel.style.display = "none";
         panel.innerHTML = "";
+        reportExpanded = false;
         return;
       }
 
@@ -1320,13 +1353,16 @@
 
       const allMsgs = groups.map((g) => `[${g.chat}] ${g.msg}`).join("\n");
       const titleText = isPreview
-        ? `📋 Đang chọn ${selectedTasks.length} việc — Copy dòng dưới dán vào phiên chat AI (bấm "✅ Xong & Lưu file" để cập nhật file .md):`
-        : `✅ Đã lưu vào file gốc! Copy dòng tương ứng dán vào phiên chat AI để chạy bước tiếp theo:`;
+        ? `✅ Đang chọn ${selectedTasks.length} việc (${groups.length} phiên chat)`
+        : `✅ Đã lưu vào file gốc (${groups.length} phiên chat)`;
+      const toggleLabel = reportExpanded ? "▲ Thu gọn" : `▼ Xem lệnh (${groups.length})`;
       const actionBtns = isPreview
-        ? `<button class="copy-btn primary" id="btnPanelComplete">✅ Xong &amp; Lưu file</button>
+        ? `<button class="copy-btn" id="btnToggleReport">${toggleLabel}</button>
+           <button class="copy-btn primary" id="btnPanelComplete">✅ Xong &amp; Lưu file</button>
            <button class="copy-btn" id="btnCopyAllReports">📋 Copy tất cả</button>
            <button class="copy-btn" id="btnClearTicks">🧹 Bỏ tick</button>`
-        : `<button class="copy-btn" id="btnCopyAllReports">📋 Copy tất cả</button>
+        : `<button class="copy-btn" id="btnToggleReport">${toggleLabel}</button>
+           <button class="copy-btn" id="btnCopyAllReports">📋 Copy tất cả</button>
            <button class="copy-btn" id="btnCloseReport">✕ Đóng</button>`;
 
       panel.style.display = "block";
@@ -1335,9 +1371,13 @@
           <strong>${titleText}</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">${actionBtns}</div>
         </div>
-        <table class="report-table"><tbody>${rows.join("")}</tbody></table>
+        ${reportExpanded ? `<div class="report-table-wrap"><table class="report-table"><tbody>${rows.join("")}</tbody></table></div>` : ""}
       `;
 
+      document.getElementById("btnToggleReport").onclick = () => {
+        reportExpanded = !reportExpanded;
+        renderReportPanel();
+      };
       panel.querySelectorAll("[data-report-copy]").forEach((b) => {
         b.onclick = () => copyText(decodeURIComponent(b.dataset.reportCopy), b);
       });
@@ -1346,11 +1386,13 @@
         document.getElementById("btnPanelComplete").onclick = () => document.getElementById("btnComplete").click();
         document.getElementById("btnClearTicks").onclick = () => {
           selectedIds.clear();
+          reportExpanded = false;
           render();
         };
       } else {
         document.getElementById("btnCloseReport").onclick = () => {
           lastReportGroups = [];
+          reportExpanded = false;
           renderReportPanel();
         };
       }
@@ -1360,7 +1402,7 @@
       if (!appData || !appData.projects) return;
       updateTabBadges();
 
-      document.getElementById("verTag").textContent = `v${appInfo?.version || "2.0.0"}`;
+      document.getElementById("verTag").textContent = `v${appInfo?.version || "2.1.0"}`;
       const aiCount = (appInfo?.settings?.ai_tools || ["antigravity"]).length;
       const srcCount = appData.sourceCount || 1;
       document.getElementById("metaInfo").textContent =
@@ -1664,14 +1706,45 @@
     }
 
     // ================= TAB 2: VIỆC HẰNG NGÀY =================
+    function syncDailyFolderSelects() {
+      const qSel = document.getElementById("dQuickFolder");
+      const eSel = document.getElementById("deFolder");
+      const extraFromTasks = [...new Set(dailyTasks.map((t) => (t.folder || "").trim()).filter(Boolean))];
+      const allFolders = [...new Set([...(dailyFolders || []), ...extraFromTasks])];
+      const optsHtml = `<option value="">📂 Chưa phân loại</option>` +
+        allFolders.map((f) => `<option value="${escapeHtml(f)}">📁 ${escapeHtml(f)}</option>`).join("");
+      if (qSel) {
+        const cur = qSel.value;
+        qSel.innerHTML = optsHtml;
+        if (dailyFolder !== "all" && dailyFolder !== "__none__" && allFolders.includes(dailyFolder)) {
+          qSel.value = dailyFolder;
+        } else if (cur && allFolders.includes(cur)) {
+          qSel.value = cur;
+        }
+      }
+      if (eSel) {
+        const curE = eSel.value;
+        eSel.innerHTML = optsHtml;
+        if (curE && allFolders.includes(curE)) eSel.value = curE;
+      }
+    }
+
     function renderDaily() {
       updateTabBadges();
+      syncDailyFolderSelects();
       const today = todayISO();
+
+      const folderMatch = (t) => {
+        if (dailyFolder === "all") return true;
+        if (dailyFolder === "__none__") return !(t.folder || "").trim();
+        return (t.folder || "").trim() === dailyFolder;
+      };
+
       const counts = {
-        today: dailyTasks.filter((t) => !t.done && t.due_date && t.due_date <= today).length,
-        upcoming: dailyTasks.filter((t) => !t.done && t.due_date && t.due_date > today).length,
-        inbox: dailyTasks.filter((t) => !t.done && !t.due_date).length,
-        done: dailyTasks.filter((t) => t.done).length,
+        today: dailyTasks.filter((t) => folderMatch(t) && !t.done && t.due_date && t.due_date <= today).length,
+        upcoming: dailyTasks.filter((t) => folderMatch(t) && !t.done && t.due_date && t.due_date > today).length,
+        inbox: dailyTasks.filter((t) => folderMatch(t) && !t.done && !t.due_date).length,
+        done: dailyTasks.filter((t) => folderMatch(t) && t.done).length,
       };
 
       const views = [
@@ -1688,7 +1761,111 @@
         b.onclick = () => { dailyView = b.dataset.dv; renderDaily(); };
       });
 
+      // Folder filter & CRUD bar
+      const folderBar = document.getElementById("dailyFolderBar");
+      const extraFromTasks = [...new Set(dailyTasks.map((t) => (t.folder || "").trim()).filter(Boolean))];
+      const allFolders = [...new Set([...(dailyFolders || []), ...extraFromTasks])];
+      if (dailyFolder !== "all" && dailyFolder !== "__none__" && !allFolders.includes(dailyFolder)) {
+        dailyFolder = "all";
+      }
+      const openAll = dailyTasks.filter((t) => !t.done).length;
+      const openNone = dailyTasks.filter((t) => !t.done && !(t.folder || "").trim()).length;
+      const folderBtns = [
+        `<button class="pill ${dailyFolder === "all" ? "active" : ""}" data-df="all">📁 Tất cả (${openAll})</button>`,
+        ...allFolders.map((f) => {
+          const c = dailyTasks.filter((t) => !t.done && (t.folder || "").trim() === f).length;
+          return `<button class="pill ${dailyFolder === f ? "active" : ""}" data-df="${escapeHtml(f)}">📁 ${escapeHtml(f)} (${c})</button>`;
+        }),
+        `<button class="pill ${dailyFolder === "__none__" ? "active" : ""}" data-df="__none__">📂 Chưa phân loại (${openNone})</button>`,
+        `<button class="copy-btn" id="btnAddDailyFolder">➕ Thêm thư mục</button>`,
+      ];
+      if (dailyFolder !== "all" && dailyFolder !== "__none__" && (dailyFolders || []).includes(dailyFolder)) {
+        folderBtns.push(
+          `<button class="copy-btn" id="btnRenameDailyFolder">✏️ Đổi tên</button>`,
+          `<button class="copy-btn" id="btnDeleteDailyFolder" style="color:var(--red);">🗑️ Xóa mục</button>`
+        );
+      }
+      folderBar.innerHTML = folderBtns.join("");
+      folderBar.querySelectorAll("[data-df]").forEach((b) => {
+        b.onclick = () => {
+          dailyFolder = b.dataset.df;
+          const qSel = document.getElementById("dQuickFolder");
+          if (qSel && dailyFolder !== "all" && dailyFolder !== "__none__") qSel.value = dailyFolder;
+          renderDaily();
+        };
+      });
+      const btnAddF = document.getElementById("btnAddDailyFolder");
+      if (btnAddF) {
+        btnAddF.onclick = async () => {
+          const name = prompt("Nhập tên thư mục mới (VD: Công ty, Cá nhân, Gia đình...):");
+          if (!name || !name.trim()) return;
+          const r = await fetch("/api/daily/folders/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: name.trim() }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyFolders = out.folders || dailyFolders;
+            dailyFolder = out.name || name.trim();
+            renderDaily();
+            showToast(`📁 Đã tạo thư mục "${dailyFolder}"!`);
+          } else {
+            const err = await r.json().catch(() => ({ detail: "Không thể thêm thư mục" }));
+            showToast("⚠️ " + err.detail);
+          }
+        };
+      }
+      const btnRenF = document.getElementById("btnRenameDailyFolder");
+      if (btnRenF) {
+        btnRenF.onclick = async () => {
+          const oldName = dailyFolder;
+          const newName = prompt(`Đổi tên thư mục "${oldName}" thành:`, oldName);
+          if (!newName || !newName.trim() || newName.trim() === oldName) return;
+          const r = await fetch("/api/daily/folders/rename", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ old_name: oldName, new_name: newName.trim() }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyFolders = out.folders || dailyFolders;
+            if (out.items) dailyTasks = out.items;
+            dailyFolder = out.name || newName.trim();
+            renderDaily();
+            showToast(`✏️ Đã đổi tên thành "${dailyFolder}"!`);
+          } else {
+            const err = await r.json().catch(() => ({ detail: "Không thể đổi tên thư mục" }));
+            showToast("⚠️ " + err.detail);
+          }
+        };
+      }
+      const btnDelF = document.getElementById("btnDeleteDailyFolder");
+      if (btnDelF) {
+        btnDelF.onclick = async () => {
+          const target = dailyFolder;
+          if (!confirm(`Xóa thư mục "${target}"?\n(Các việc bên trong vẫn được giữ lại và chuyển về "Chưa phân loại")`)) return;
+          const r = await fetch("/api/daily/folders/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: target }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyFolders = out.folders || dailyFolders;
+            if (out.items) dailyTasks = out.items;
+            dailyFolder = "all";
+            renderDaily();
+            showToast(`🗑️ Đã xóa thư mục "${target}"!`);
+          } else {
+            const err = await r.json().catch(() => ({ detail: "Không thể xóa thư mục" }));
+            showToast("⚠️ " + err.detail);
+          }
+        };
+      }
+
       let filtered = dailyTasks.filter((t) => {
+        if (!folderMatch(t)) return false;
         if (dailyView === "today") return !t.done && t.due_date && t.due_date <= today;
         if (dailyView === "upcoming") return !t.done && t.due_date && t.due_date > today;
         if (dailyView === "inbox") return !t.done && !t.due_date;
@@ -1719,6 +1896,9 @@
         const subDone = subs.filter((s) => s.done).length;
         const isExp = expandedDailyIds.has(t.id);
 
+        const folderHtml = (t.folder || "").trim()
+          ? `<span class="badge folder-badge">📁 ${escapeHtml(t.folder)}</span>`
+          : "";
         const tagsHtml = (t.tags || []).map((tg) => `<span class="count-badge">#${escapeHtml(tg)}</span>`).join("");
         const dueHtml = t.due_date
           ? `<span class="badge ${isOverdue ? "prio-red" : "type-shoot"}">${isOverdue ? "⚠️ Quá hạn " : "📅 "}${escapeHtml(t.due_date)}${t.due_time ? " " + escapeHtml(t.due_time) : ""}</span>`
@@ -1750,6 +1930,7 @@
                   <div class="d-title">${escapeHtml(t.title)}</div>
                   <div class="d-meta">
                     <span class="badge ${pCls}">${pLbl}</span>
+                    ${folderHtml}
                     ${dueHtml}
                     ${repHtml}
                     ${srcHtml}
@@ -1805,6 +1986,8 @@
           document.getElementById("deTime").value = t.due_time || "";
           document.getElementById("deRepeat").value = t.repeat || "none";
           document.getElementById("dePrio").value = t.priority || "medium";
+          syncDailyFolderSelects();
+          document.getElementById("deFolder").value = t.folder || "";
           document.getElementById("deTags").value = (t.tags || []).join(", ");
           document.getElementById("deNote").value = t.note || "";
           document.getElementById("dailyEditModal").classList.add("open");
@@ -1894,13 +2077,14 @@
       const due_time = document.getElementById("dQuickTime").value;
       const repeat = document.getElementById("dQuickRepeat").value;
       const priority = document.getElementById("dQuickPrio").value;
+      const folder = document.getElementById("dQuickFolder").value;
       const tags = document.getElementById("dQuickTags").value
         .split(",").map((s) => s.trim()).filter(Boolean);
 
       const res = await fetch("/api/daily/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, due_date, due_time, repeat, priority, tags }),
+        body: JSON.stringify({ title, due_date, due_time, repeat, priority, folder, tags }),
       });
       if (res.ok) {
         const out = await res.json();
@@ -1934,6 +2118,7 @@
           due_time: document.getElementById("deTime").value,
           repeat: document.getElementById("deRepeat").value,
           priority: document.getElementById("dePrio").value,
+          folder: document.getElementById("deFolder").value,
           tags,
           note: document.getElementById("deNote").value,
         }),
@@ -2197,6 +2382,7 @@
       if (dailyRes.ok) {
         const dd = await dailyRes.json();
         dailyTasks = dd.items || [];
+        if (Array.isArray(dd.folders)) dailyFolders = dd.folders;
       }
       if (watchRes && watchRes.ok) {
         const w = await watchRes.json();

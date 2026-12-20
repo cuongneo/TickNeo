@@ -11,7 +11,9 @@ import threading
 import time
 import uuid
 
-from app.config import APPDATA_DIR, DAILY_FILE, load_settings
+from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, load_settings
+
+DEFAULT_DAILY_FOLDERS = ["Công ty", "Cá nhân"]
 
 _DAILY_LOCK = threading.Lock()
 _REMINDER_STARTED = False
@@ -37,6 +39,91 @@ def save_daily_tasks(items: list[dict]) -> list[dict]:
         return items
 
 
+def load_daily_folders() -> list[str]:
+    with _DAILY_LOCK:
+        try:
+            if DAILY_FOLDERS_FILE.exists():
+                data = json.loads(DAILY_FOLDERS_FILE.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    cleaned = []
+                    for x in data:
+                        s = str(x or "").strip()
+                        if s and s not in cleaned:
+                            cleaned.append(s)
+                    return cleaned
+        except Exception:
+            pass
+        return list(DEFAULT_DAILY_FOLDERS)
+
+
+def save_daily_folders(folders: list[str]) -> list[str]:
+    with _DAILY_LOCK:
+        cleaned = []
+        for x in folders:
+            s = str(x or "").strip()
+            if s and s not in cleaned:
+                cleaned.append(s)
+        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
+        DAILY_FOLDERS_FILE.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+        return cleaned
+
+
+def add_daily_folder(name: str) -> dict:
+    clean = (name or "").strip()
+    if not clean:
+        return {"ok": False, "error": "Tên thư mục không được để trống."}
+    folders = load_daily_folders()
+    if any(f.lower() == clean.lower() for f in folders):
+        return {"ok": False, "error": f"Thư mục '{clean}' đã tồn tại."}
+    folders.append(clean)
+    saved = save_daily_folders(folders)
+    return {"ok": True, "folders": saved, "name": clean}
+
+
+def rename_daily_folder(old_name: str, new_name: str) -> dict:
+    old_c = (old_name or "").strip()
+    new_c = (new_name or "").strip()
+    if not old_c or not new_c:
+        return {"ok": False, "error": "Tên thư mục không hợp lệ."}
+    folders = load_daily_folders()
+    if old_c not in folders:
+        return {"ok": False, "error": f"Không tìm thấy thư mục '{old_c}'."}
+    if old_c.lower() != new_c.lower() and any(f.lower() == new_c.lower() for f in folders):
+        return {"ok": False, "error": f"Thư mục '{new_c}' đã tồn tại."}
+    new_folders = [new_c if f == old_c else f for f in folders]
+    saved_folders = save_daily_folders(new_folders)
+    items = load_daily_tasks()
+    changed = False
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    for it in items:
+        if (it.get("folder") or "").strip() == old_c:
+            it["folder"] = new_c
+            it["updated_at"] = now_iso
+            changed = True
+    if changed:
+        save_daily_tasks(items)
+    return {"ok": True, "folders": saved_folders, "items": items, "name": new_c}
+
+
+def delete_daily_folder(name: str) -> dict:
+    clean = (name or "").strip()
+    folders = load_daily_folders()
+    if clean not in folders:
+        return {"ok": False, "error": f"Không tìm thấy thư mục '{clean}'."}
+    saved_folders = save_daily_folders([f for f in folders if f != clean])
+    items = load_daily_tasks()
+    changed = False
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    for it in items:
+        if (it.get("folder") or "").strip() == clean:
+            it["folder"] = ""
+            it["updated_at"] = now_iso
+            changed = True
+    if changed:
+        save_daily_tasks(items)
+    return {"ok": True, "folders": saved_folders, "items": items}
+
+
 def add_daily_task(
     title: str,
     note: str = "",
@@ -44,12 +131,14 @@ def add_daily_task(
     due_time: str = "",
     repeat: str = "none",
     priority: str = "medium",
+    folder: str = "",
     tags: list[str] | None = None,
     subtasks: list[dict] | None = None,
     source_ai: str = "",
 ) -> dict:
     items = load_daily_tasks()
     now_iso = datetime.now().isoformat(timespec="seconds")
+    folder_clean = (folder or "").strip()
     task = {
         "id": f"dl_{uuid.uuid4().hex[:8]}",
         "title": title.strip(),
@@ -58,6 +147,7 @@ def add_daily_task(
         "due_time": due_time.strip(),
         "repeat": repeat if repeat in ("none", "daily", "weekly", "monthly") else "none",
         "priority": priority if priority in ("high", "medium", "low") else "medium",
+        "folder": folder_clean,
         "tags": [t.strip() for t in (tags or []) if t and t.strip()],
         "subtasks": subtasks or [],
         "done": False,
@@ -76,7 +166,7 @@ def update_daily_task(task_id: str, patch: dict) -> dict:
     target = None
     for item in items:
         if item.get("id") == task_id:
-            for k in ("title", "note", "due_date", "due_time", "repeat", "priority", "tags", "subtasks", "done"):
+            for k in ("title", "note", "due_date", "due_time", "repeat", "priority", "folder", "tags", "subtasks", "done"):
                 if k in patch and patch[k] is not None:
                     item[k] = patch[k]
             if "due_date" in patch or "due_time" in patch:

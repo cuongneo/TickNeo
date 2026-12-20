@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag to attach DMGs"
         required: true
-        default: "v2.0.0"
+        default: "v2.1.0"
 
 permissions:
   contents: write
@@ -39,7 +39,7 @@ jobs:
       - name: Upload DMG to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.release_tag || 'v2.0.0' }}
+          TAG: ${{ inputs.release_tag || 'v2.1.0' }}
         run: |
           shasum -a 256 release/*.dmg > "release/SHA256_${{ matrix.arch }}.txt"
           cat "release/SHA256_${{ matrix.arch }}.txt"
