@@ -351,7 +351,7 @@
         <div class="title-block">
           <img src="icon-192.png" alt="Logo">
           <div class="title-meta">
-            <h1>TickNeo <span class="ver-badge">v2.0.7</span></h1>
+            <h1>TickNeo <span class="ver-badge">v2.0.8</span></h1>
             <div class="sub" id="subInfo">Đang tải...</div>
           </div>
         </div>
@@ -533,6 +533,7 @@ let state = {
   mdText: "",
   history: [],
   daily: [],
+  dailyFolders: null,
   activeTab: localStorage.getItem("tickneo_pwa_tab") || "ai",
   dailyView: "today",
   dailyFolder: "ALL",
@@ -740,6 +741,7 @@ async function syncFromCloud(manual = false) {
     const mdFile = g.files["VIEC-ANH-CAN-LAM.md"];
     const histFile = g.files["viec-history.json"];
     const dailyFile = g.files["tickneo-daily.json"];
+    const foldersFile = g.files["tickneo-folders.json"];
     if (mdFile && typeof mdFile.content === "string") {
       state.mdText = mdFile.content;
       state.data = parseMarkdown(state.mdText);
@@ -753,6 +755,15 @@ async function syncFromCloud(manual = false) {
         state.daily = Array.isArray(parsedDaily) ? parsedDaily : [];
       } catch {}
     }
+    if (foldersFile && typeof foldersFile.content === "string") {
+      try {
+        const parsedFolders = JSON.parse(foldersFile.content);
+        if (Array.isArray(parsedFolders)) {
+          state.dailyFolders = [...new Set(parsedFolders.map(x => String(x || "").trim()).filter(Boolean))];
+          localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(state.dailyFolders));
+        }
+      } catch {}
+    }
     populateProjectSelects();
     render();
     renderDailyPwa();
@@ -764,17 +775,24 @@ async function syncFromCloud(manual = false) {
   }
 }
 
-async function pushToCloud(newMd, newHistory, newDaily = null) {
+async function pushToCloud(newMd, newHistory, newDaily = null, newFolders = null) {
   const files = {
     "VIEC-ANH-CAN-LAM.md": { content: newMd },
     "viec-history.json": { content: JSON.stringify(newHistory.slice(0, 50), null, 2) },
     "tickneo-daily.json": { content: JSON.stringify(newDaily !== null ? newDaily : state.daily, null, 2) }
   };
+  if (newFolders !== null) {
+    files["tickneo-folders.json"] = { content: JSON.stringify(newFolders, null, 2) };
+  }
   const g = await gistApi("PATCH", { files });
   state.gistUpdatedAt = g.updated_at;
   state.mdText = newMd;
   state.history = newHistory.slice(0, 50);
   if (newDaily !== null) state.daily = newDaily;
+  if (newFolders !== null) {
+    state.dailyFolders = newFolders;
+    localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(newFolders));
+  }
   state.data = parseMarkdown(newMd);
   populateProjectSelects();
   render();
@@ -826,14 +844,18 @@ document.addEventListener("click", (e) => {
 });
 
 function getDailyFolders() {
-  const raw = localStorage.getItem(STORAGE_DAILY_FOLDERS);
   let saved;
-  if (raw === null) {
-    saved = [...DEFAULT_DAILY_FOLDERS];
-    localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(saved));
+  if (Array.isArray(state.dailyFolders)) {
+    saved = state.dailyFolders;
   } else {
-    try { saved = JSON.parse(raw); } catch { saved = []; }
-    if (!Array.isArray(saved)) saved = [];
+    const raw = localStorage.getItem(STORAGE_DAILY_FOLDERS);
+    if (raw === null) {
+      saved = [...DEFAULT_DAILY_FOLDERS];
+      localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(saved));
+    } else {
+      try { saved = JSON.parse(raw); } catch { saved = []; }
+      if (!Array.isArray(saved)) saved = [];
+    }
   }
   const set = new Set(saved.map(x => String(x || "").trim()).filter(Boolean));
   for (const t of (state.daily || [])) {
@@ -842,21 +864,27 @@ function getDailyFolders() {
   return [...set];
 }
 
-function saveDailyFolders(list) {
+function saveDailyFoldersLocal(list) {
   const clean = [...new Set(list.map(x => String(x || "").trim()).filter(Boolean))];
+  state.dailyFolders = clean;
   localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(clean));
   return clean;
 }
 
-function addDailyFolder() {
+async function addDailyFolder() {
   const raw = prompt("Nhập tên thư mục mới (VD: Công việc công ty, Dự án riêng, Tài chính...):");
   const name = (raw || "").trim();
   if (!name) return;
   const folders = getDailyFolders();
-  if (!folders.includes(name)) saveDailyFolders([...folders, name]);
+  const nextFolders = folders.includes(name) ? folders : saveDailyFoldersLocal([...folders, name]);
   state.dailyFolder = name;
   renderDailyPwa();
-  showToast(`📁 Đã tạo & chọn thư mục "${name}"`);
+  try {
+    await pushToCloud(state.mdText, state.history, state.daily, nextFolders);
+    showToast(`📁 Đã tạo thư mục "${name}" & đồng bộ Cloud!`);
+  } catch (e) {
+    showToast("⚠️ Đã tạo cục bộ nhưng lỗi Cloud: " + e.message);
+  }
 }
 
 async function renameDailyFolder() {
@@ -866,23 +894,15 @@ async function renameDailyFolder() {
   const newName = (raw || "").trim();
   if (!newName || newName === oldName) return;
   const folders = getDailyFolders();
-  const nextFolders = folders.map(f => f === oldName ? newName : f);
-  saveDailyFolders(nextFolders);
+  const nextFolders = saveDailyFoldersLocal(folders.map(f => f === oldName ? newName : f));
   state.dailyFolder = newName;
-
-  const needCloud = (state.daily || []).some(t => (t.folder || "") === oldName);
-  if (needCloud) {
-    const nextDaily = state.daily.map(t => (t.folder || "") === oldName ? { ...t, folder: newName, updated_at: nowStamp() } : t);
-    try {
-      await pushToCloud(state.mdText, state.history, nextDaily);
-      showToast(`✏️ Đã đổi tên thành "${newName}" & đồng bộ Cloud!`);
-    } catch (e) {
-      renderDailyPwa();
-      showToast("⚠️ Đổi tên cục bộ xong nhưng lỗi Cloud: " + e.message);
-    }
-  } else {
+  const nextDaily = (state.daily || []).map(t => (t.folder || "") === oldName ? { ...t, folder: newName, updated_at: nowStamp() } : t);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily, nextFolders);
+    showToast(`✏️ Đã đổi tên thành "${newName}" & đồng bộ Cloud!`);
+  } catch (e) {
     renderDailyPwa();
-    showToast(`✏️ Đã đổi tên thư mục thành "${newName}"`);
+    showToast("⚠️ Đổi tên cục bộ xong nhưng lỗi Cloud: " + e.message);
   }
 }
 
@@ -895,22 +915,17 @@ async function deleteDailyFolder() {
     : `Xóa thư mục "${target}"?`;
   if (!confirm(msg)) return;
 
-  const folders = getDailyFolders().filter(f => f !== target);
-  saveDailyFolders(folders);
+  const nextFolders = saveDailyFoldersLocal(getDailyFolders().filter(f => f !== target));
   state.dailyFolder = "ALL";
-
-  if (affected > 0) {
-    const nextDaily = state.daily.map(t => (t.folder || "") === target ? { ...t, folder: "", updated_at: nowStamp() } : t);
-    try {
-      await pushToCloud(state.mdText, state.history, nextDaily);
-      showToast(`🗑️ Đã xóa thư mục "${target}" & đồng bộ Cloud!`);
-    } catch (e) {
-      renderDailyPwa();
-      showToast("⚠️ Xóa thư mục cục bộ xong nhưng lỗi Cloud: " + e.message);
-    }
-  } else {
+  const nextDaily = affected > 0
+    ? (state.daily || []).map(t => (t.folder || "") === target ? { ...t, folder: "", updated_at: nowStamp() } : t)
+    : state.daily;
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily, nextFolders);
+    showToast(`🗑️ Đã xóa thư mục "${target}" & đồng bộ Cloud!`);
+  } catch (e) {
     renderDailyPwa();
-    showToast(`🗑️ Đã xóa thư mục "${target}"`);
+    showToast("⚠️ Xóa thư mục cục bộ xong nhưng lỗi Cloud: " + e.message);
   }
 }
 
