@@ -211,6 +211,30 @@
   }
   .pwa-tab.active { background: var(--accent); color: #111; }
   .pwa-tab .tbadge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.22); margin-left: 4px; }
+  .tab-short { display: none; }
+  .today-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(234,179,8,.13), rgba(59,130,246,.08));
+    border: 1px solid rgba(234,179,8,.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .today-sec-title {
+    font-size: 13.5px; font-weight: 700; color: var(--accent); margin: 14px 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .today-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .today-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; min-height: 28px;
+    border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted);
+    background: rgba(255,255,255,.04); border: 1px solid var(--border); cursor: pointer; transition: .15s;
+  }
+  body.light .today-pill { background: rgba(0,0,0,.03); }
+  .today-pill:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+  .today-pill.active { color: #111; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .today-pill.active b { color: #111; }
+  .today-pill-clear {
+    font-size: 11.5px; color: var(--accent); background: transparent;
+    border: 1px dashed rgba(234,179,8,.5);
+  }
   .daily-quick {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
@@ -255,9 +279,12 @@
       padding: 5px 7px; min-height: 32px; min-width: 32px; justify-content: center; font-size: 13px;
     }
     .pwa-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 8px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-top: 8px;
     }
-    .pwa-tab { justify-content: center; padding: 7px 8px; font-size: 12.5px; }
+    .pwa-tab { justify-content: center; padding: 7px 4px; font-size: 11.5px; gap: 3px; white-space: nowrap; }
+    .pwa-tab .tbadge { margin-left: 2px; padding: 1px 5px; font-size: 10px; }
+    .tab-full { display: none; }
+    .tab-short { display: inline; }
     .stats {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px; margin-top: 0;
@@ -383,8 +410,9 @@
       </header>
 
       <div class="pwa-tabs">
-        <button class="pwa-tab active" id="pwaTabAI" onclick="switchPwaTab('ai')">🤖 TickAI <span class="tbadge" id="pwaBadgeAI">0</span></button>
-        <button class="pwa-tab" id="pwaTabDaily" onclick="switchPwaTab('daily')">📅 Việc Hằng Ngày <span class="tbadge" id="pwaBadgeDaily">0</span></button>
+        <button class="pwa-tab active" id="pwaTabToday" onclick="switchPwaTab('today')">🎯 Hôm nay <span class="tbadge" id="pwaBadgeToday">0</span></button>
+        <button class="pwa-tab" id="pwaTabAI" onclick="switchPwaTab('ai')">🤖 TickAI <span class="tbadge" id="pwaBadgeAI">0</span></button>
+        <button class="pwa-tab" id="pwaTabDaily" onclick="switchPwaTab('daily')">📅 <span class="tab-full">Việc Hằng Ngày</span><span class="tab-short">Hằng ngày</span> <span class="tbadge" id="pwaBadgeDaily">0</span></button>
       </div>
 
       <div id="aiHeaderExtra">
@@ -424,6 +452,10 @@
     </div>
   </div>
 
+  <div class="main" id="todayArea" style="display:none;">
+    <div class="today-banner" id="todayBanner"></div>
+    <div id="todayContent"></div>
+  </div>
   <div class="main stats-wrap" id="statsWrap">
     <div class="stats" id="statsBar"></div>
   </div>
@@ -534,7 +566,8 @@ let state = {
   history: [],
   daily: [],
   dailyFolders: null,
-  activeTab: localStorage.getItem("tickneo_pwa_tab") || "ai",
+  activeTab: localStorage.getItem("tickneo_pwa_tab") || "today",
+  todayFilter: "all",
   dailyView: "today",
   dailyFolder: "ALL",
   data: { updatedAt: "", projects: [] },
@@ -767,6 +800,7 @@ async function syncFromCloud(manual = false) {
     populateProjectSelects();
     render();
     renderDailyPwa();
+    renderTodayPwa();
     if (manual) showToast("☁️ Đã đồng bộ mới nhất từ Cloud!");
   } catch (e) {
     if (manual) showToast("⚠️ Lỗi đồng bộ: " + e.message);
@@ -797,22 +831,41 @@ async function pushToCloud(newMd, newHistory, newDaily = null, newFolders = null
   populateProjectSelects();
   render();
   renderDailyPwa();
+  renderTodayPwa();
+}
+
+function getTodayFocusData() {
+  const today = todayISO();
+  const daily = state.daily || [];
+  const overdue = daily.filter(t => !t.done && t.due_date && t.due_date < today);
+  const dueToday = daily.filter(t => !t.done && t.due_date && t.due_date === today);
+  const aiUrgent = getAllTasks().filter(t => priLevel(t.priority) === "NGAY");
+  return { overdue, dueToday, aiUrgent };
 }
 
 function updatePwaBadges() {
+  const { overdue, dueToday, aiUrgent } = getTodayFocusData();
+  const todayN = overdue.length + dueToday.length + aiUrgent.length;
   const aiN = getAllTasks().length;
   const dN = (state.daily || []).filter(t => !t.done).length;
+  const b0 = document.getElementById("pwaBadgeToday");
   const b1 = document.getElementById("pwaBadgeAI");
   const b2 = document.getElementById("pwaBadgeDaily");
+  if (b0) b0.textContent = todayN;
   if (b1) b1.textContent = aiN;
   if (b2) b2.textContent = dN;
 }
 
 function switchPwaTab(tab) {
+  if (!["today", "ai", "daily"].includes(tab)) tab = "today";
   state.activeTab = tab;
   localStorage.setItem("tickneo_pwa_tab", tab);
+  const tToday = document.getElementById("pwaTabToday");
+  if (tToday) tToday.classList.toggle("active", tab === "today");
   document.getElementById("pwaTabAI").classList.toggle("active", tab === "ai");
   document.getElementById("pwaTabDaily").classList.toggle("active", tab === "daily");
+  const todayArea = document.getElementById("todayArea");
+  if (todayArea) todayArea.style.display = tab === "today" ? "block" : "none";
   document.getElementById("aiHeaderExtra").style.display = tab === "ai" ? "block" : "none";
   document.getElementById("statsWrap").style.display = tab === "ai" ? "block" : "none";
   document.getElementById("contentArea").style.display = tab === "ai" ? "block" : "none";
@@ -826,8 +879,134 @@ function switchPwaTab(tab) {
   if (addMob) addMob.style.display = tab === "ai" ? "inline-flex" : "none";
   if (histMob) histMob.style.display = tab === "ai" ? "inline-flex" : "none";
   if (mToggle) mToggle.style.display = tab === "ai" ? "inline-flex" : "none";
-  if (tab === "daily") renderDailyPwa();
+  if (tab === "today") renderTodayPwa();
+  else if (tab === "daily") renderDailyPwa();
   else render();
+  syncStickyOffset();
+}
+
+function setTodayFilter(val) {
+  state.todayFilter = (val === "all" || state.todayFilter === val) ? "all" : val;
+  renderTodayPwa();
+}
+
+function openTodayAddDaily() {
+  switchPwaTab("daily");
+  const inp = document.getElementById("dqTitle");
+  if (inp) inp.focus();
+}
+
+function openAiTaskFromToday(taskId) {
+  switchPwaTab("ai");
+  state.statMode = "ALL";
+  const fp = document.getElementById("filterProject");
+  const ft = document.getElementById("filterType");
+  const fpri = document.getElementById("filterPriority");
+  const sb = document.getElementById("searchBox");
+  if (fp) fp.value = "ALL";
+  if (ft) ft.value = "ALL";
+  if (fpri) fpri.value = "ALL";
+  if (sb) sb.value = taskId;
+  render();
+}
+
+function renderTodayPwa() {
+  updatePwaBadges();
+  const banner = document.getElementById("todayBanner");
+  const box = document.getElementById("todayContent");
+  if (!banner || !box) return;
+  const { overdue, dueToday, aiUrgent } = getTodayFocusData();
+  const nowD = new Date();
+  const dStr = `${String(nowD.getDate()).padStart(2, "0")}/${String(nowD.getMonth() + 1).padStart(2, "0")}/${nowD.getFullYear()}`;
+  const f = state.todayFilter || "all";
+
+  banner.innerHTML = `
+    <div style="flex:1;min-width:220px;">
+      <div style="font-size:15px;font-weight:700;color:var(--text);">🎯 Tập trung Hôm nay — ${dStr}</div>
+      <div class="today-filter-bar">
+        <button type="button" class="today-pill${f === "overdue" ? " active" : ""}" onclick="setTodayFilter('overdue')">🔴 <b>${overdue.length}</b> quá hạn</button>
+        <button type="button" class="today-pill${f === "dueToday" ? " active" : ""}" onclick="setTodayFilter('dueToday')">📅 <b>${dueToday.length}</b> đến hạn hôm nay</button>
+        <button type="button" class="today-pill${f === "aiUrgent" ? " active" : ""}" onclick="setTodayFilter('aiUrgent')">🤖 <b>${aiUrgent.length}</b> TickAI cần làm ngay</button>
+        ${f !== "all" ? `<button type="button" class="today-pill today-pill-clear" onclick="setTodayFilter('all')">✕ Xem tất cả</button>` : ""}
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openTodayAddDaily()">➕ Thêm việc hôm nay</button>
+  `;
+
+  const combinedDaily = f === "overdue"
+    ? overdue
+    : f === "dueToday"
+      ? dueToday
+      : f === "aiUrgent"
+        ? []
+        : [...overdue, ...dueToday];
+  const shownAiUrgent = (f === "all" || f === "aiUrgent") ? aiUrgent : [];
+
+  if (!combinedDaily.length && !shownAiUrgent.length) {
+    const emptyMsg = f === "overdue"
+      ? "✅ Không có việc nào bị quá hạn."
+      : f === "dueToday"
+        ? "✅ Không có việc hằng ngày nào đến hạn hôm nay."
+        : f === "aiUrgent"
+          ? "✅ Không có việc TickAI nào đang ở mức Cần làm ngay."
+          : "🎉 Tuyệt vời! Hôm nay không còn việc quá hạn hay khẩn cấp nào.";
+    box.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+    return;
+  }
+
+  let html = "";
+  const today = todayISO();
+  if (combinedDaily.length) {
+    const dailySecTitle = f === "overdue"
+      ? `🔴 Việc Hằng Ngày quá hạn (${combinedDaily.length})`
+      : f === "dueToday"
+        ? `📅 Việc Hằng Ngày đến hạn hôm nay (${combinedDaily.length})`
+        : `📅 Việc Hằng Ngày cần xử lý (${combinedDaily.length})`;
+    html += `<div class="today-sec-title">${dailySecTitle}</div>`;
+    html += combinedDaily.map(t => {
+      const isOver = t.due_date && t.due_date < today;
+      const dueBadge = isOver
+        ? `<span class="badge b-ngay">⚠️ Quá hạn ${esc(t.due_date)}${t.due_time ? " " + esc(t.due_time) : ""}</span>`
+        : `<span class="badge b-quay">⏰ ${t.due_time ? esc(t.due_time) : "Hôm nay"}</span>`;
+      const fldBadge = t.folder ? `<span class="badge b-count">📁 ${esc(t.folder)}</span>` : "";
+      return `<div class="daily-card ${isOver ? "overdue" : ""}">
+        <div class="dc-top">
+          <div class="dc-left">
+            <input type="checkbox" class="chk" ${t.done ? "checked" : ""} onchange="toggleDailyPwa('${esc(t.id)}', this.checked)">
+            <div style="flex:1;min-width:0;">
+              <div class="dc-title">${esc(t.title)}</div>
+              <div class="dc-meta">${dueBadge} ${fldBadge}</div>
+              ${t.note ? `<div class="dc-note">${esc(t.note)}</div>` : ""}
+            </div>
+          </div>
+          <button class="icon-btn" onclick="switchPwaTab('daily')">↗ Chi tiết</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  if (shownAiUrgent.length) {
+    html += `<div class="today-sec-title">🤖 TickAI — Ưu tiên Làm ngay (${shownAiUrgent.length})</div>`;
+    html += shownAiUrgent.map(t => `
+      <div class="daily-card">
+        <div class="dc-top">
+          <div class="dc-left">
+            <div style="flex:1;min-width:0;">
+              <div class="dc-title"><span class="badge b-ngay">${esc(t.id)}</span> ${fmtMdInline(t.title)}</div>
+              <div class="dc-meta">
+                <span class="badge b-duyet">${esc(t.project || "")}</span>
+                <span class="badge ${badgeClass(t.type || "")}">${esc(t.type || "")}</span>
+              </div>
+              ${t.guide ? `<div class="dc-note">${fmtMdInline(t.guide.slice(0, 180))}${t.guide.length > 180 ? "..." : ""}</div>` : ""}
+            </div>
+          </div>
+          <button class="icon-btn" style="white-space:nowrap;" onclick="openAiTaskFromToday('${esc(t.id)}')">↗ Mở ở TickAI</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  box.innerHTML = html;
 }
 
 function toggleMoreMenu(e) {
