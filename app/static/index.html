@@ -1077,9 +1077,12 @@
         <span style="font-size:13px;font-weight:600;">Tự mở cùng Windows</span>
         <input type="checkbox" id="cfgStartup" class="chk" />
       </div>
-      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
-        <span style="font-size:13px;font-weight:600;">Thông báo nhắc giờ Windows Toast</span>
-        <input type="checkbox" id="cfgNotif" class="chk" />
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;gap:8px;">
+        <span style="font-size:13px;font-weight:600;">Thông báo nhắc giờ nổi bật + Chuông</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="btnTestAlert" style="padding:4px 10px;font-size:12px;">🔔 Thử thông báo</button>
+          <input type="checkbox" id="cfgNotif" class="chk" />
+        </div>
       </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-size:13px;font-weight:600;">Tự đồng bộ file viec-data.js</span>
@@ -1161,6 +1164,7 @@
     let lastReportGroups = [];
     let editingTaskId = null;
     let lastWatchFp = "";
+    let lastDailyFp = "";
     let collapsedProjects = new Set(JSON.parse(localStorage.getItem("vcl_collapsed") || "[]"));
     let activeProject = "Tất cả";
     let activeType = "Tất cả";
@@ -2417,6 +2421,7 @@
       if (watchRes && watchRes.ok) {
         const w = await watchRes.json();
         if (w.fingerprint) lastWatchFp = w.fingerprint;
+        if (w.daily_fingerprint) lastDailyFp = w.daily_fingerprint;
       }
       if (tasksRes.ok) {
         appData = await tasksRes.json();
@@ -2772,7 +2777,16 @@
       }
     });
 
-    // File Watcher live mỗi 3 giây + Nhận nhắc giờ Hằng ngày (0 tốn token)
+    document.getElementById("btnTestAlert").onclick = async () => {
+      try {
+        await fetch("/api/alerts/test", { method: "POST" });
+        showToast("🔔 Đã gửi thẻ báo thức thử nghiệm!");
+      } catch {
+        showToast("Không gửi được thông báo thử.", "error");
+      }
+    };
+
+    // File Watcher live mỗi 3 giây + Tự làm mới Việc Hằng Ngày từ iPhone/Thêm nhanh + Nhận nhắc giờ (0 tốn token)
     setInterval(async () => {
       if (document.querySelector(".modal-backdrop.open")) return;
       try {
@@ -2789,6 +2803,12 @@
           showToast("🤖 File nguồn AI vừa cập nhật!");
         } else if (d.fingerprint && !lastWatchFp) {
           lastWatchFp = d.fingerprint;
+        }
+        if (d.daily_fingerprint && lastDailyFp && d.daily_fingerprint !== lastDailyFp) {
+          lastDailyFp = d.daily_fingerprint;
+          await loadDailyTasks();
+        } else if (d.daily_fingerprint && !lastDailyFp) {
+          lastDailyFp = d.daily_fingerprint;
         }
       } catch {}
     }, 3000);

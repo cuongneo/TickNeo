@@ -22,6 +22,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+if sys.platform == "win32":
+    try:
+        import winsound
+    except Exception:
+        winsound = None  # type: ignore
+else:
+    winsound = None  # type: ignore
+
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageTk
 except Exception:
@@ -279,9 +287,10 @@ class TickNeoOverlayApp:
         self._sync_bubble_visibility()
         self._restart_hotkey_listener()
 
-        # Vòng lặp nhẹ kiểm tra clipboard (450ms), fullscreen (1.5s), đồng bộ settings/badge (10s)
+        # Vòng lặp nhẹ kiểm tra clipboard (450ms), fullscreen (1.5s), báo thức (2.5s), đồng bộ settings/badge (10s)
         self.root.after(450, self._poll_clipboard)
         self.root.after(1500, self._poll_fullscreen)
+        self.root.after(2500, self._poll_alerts)
         self.root.after(10000, self._poll_remote_state)
 
     def _load_app_icons(self) -> None:
@@ -709,7 +718,7 @@ class TickNeoOverlayApp:
         win.geometry(f"{ww}x{wh}+{(sw - ww) // 2}+{max(40, (sh - wh) // 3)}")
         self.capture_win = win
 
-        # Style Combobox tối
+        # Style Combobox tối (kể cả trạng thái readonly & danh sách xổ xuống)
         style = ttk.Style(win)
         try:
             style.theme_use("clam")
@@ -720,7 +729,22 @@ class TickNeoOverlayApp:
                 foreground="#f8fafc",
                 arrowcolor="#f5c96b",
                 bordercolor="#334155",
+                lightcolor="#162036",
+                darkcolor="#162036",
             )
+            style.map(
+                "Dark.TCombobox",
+                fieldbackground=[("readonly", "#162036"), ("disabled", "#162036"), ("active", "#1e293b")],
+                foreground=[("readonly", "#f8fafc"), ("active", "#f8fafc"), ("disabled", "#94a3b8")],
+                background=[("readonly", "#1e293b"), ("active", "#334155")],
+                selectbackground=[("readonly", "#162036")],
+                selectforeground=[("readonly", "#f5c96b")],
+            )
+            win.option_add("*TCombobox*Listbox.background", "#162036")
+            win.option_add("*TCombobox*Listbox.foreground", "#f8fafc")
+            win.option_add("*TCombobox*Listbox.selectBackground", "#f5c96b")
+            win.option_add("*TCombobox*Listbox.selectForeground", "#0b1120")
+            win.option_add("*TCombobox*Listbox.font", ("Segoe UI", 10))
         except Exception:
             pass
 
@@ -919,6 +943,178 @@ class TickNeoOverlayApp:
         win.focus_force()
         ent_title.focus_set()
         ent_title.icursor("end")
+
+    # ---------------- THẺ BÁO THỨC NHẮC LỊCH NỔI BẬT (ALWAYS-ON-TOP + CHUÔNG) ----------------
+    def _poll_alerts(self) -> None:
+        def worker():
+            try:
+                res = _api_call(self.base_url, "/api/alerts/pending", timeout=2.5)
+                alerts = res.get("alerts") or []
+                for al in alerts:
+                    self.root.after(0, lambda a=al: self.show_alarm_popup(a))
+            except Exception:
+                pass
+
+        threading.Thread(target=worker, daemon=True).start()
+        self.root.after(2500, self._poll_alerts)
+
+    def _play_alarm_sound(self) -> None:
+        def beep_worker():
+            if winsound is not None:
+                try:
+                    for _ in range(2):
+                        winsound.PlaySound("SystemExclamation", winsound.SND_ALIAS)
+                        time.sleep(0.35)
+                    return
+                except Exception:
+                    pass
+            try:
+                self.root.after(0, self.root.bell)
+            except Exception:
+                pass
+
+        threading.Thread(target=beep_worker, daemon=True).start()
+
+    def show_alarm_popup(self, alert: dict[str, Any]) -> None:
+        """Hiển thị Thẻ Báo Thức nổi bật trên cùng mọi ứng dụng + phát tiếng chuông."""
+        self._play_alarm_sound()
+
+        aw = tk.Toplevel(self.root)
+        aw.title("⏰ TickNeo — Đến giờ nhắc lịch!")
+        if self._app_icon is not None:
+            try:
+                aw.iconphoto(False, self._app_icon)
+            except Exception:
+                pass
+        aw.attributes("-topmost", True)
+        aw.configure(bg="#f59e0b")
+        aw.resizable(False, False)
+
+        ww, wh = 470, 270
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        aw.geometry(f"{ww}x{wh}+{(sw - ww) // 2}+{max(48, (sh - wh) // 3)}")
+
+        outer = tk.Frame(aw, bg="#0b1120")
+        outer.pack(fill="both", expand=True, padx=3, pady=3)
+
+        # Header đỏ/vàng nổi bật
+        hdr = tk.Frame(outer, bg="#1e1b18", height=50)
+        hdr.pack(fill="x")
+        hdr.pack_propagate(False)
+        if self._hdr_icon is not None:
+            tk.Label(hdr, image=self._hdr_icon, bg="#1e1b18").pack(side="left", padx=(14, 0), pady=12)
+        due_t = alert.get("due_time") or datetime.datetime.now().strftime("%H:%M")
+        tk.Label(
+            hdr,
+            text=f"⏰ ĐẾN GIỜ NHẮC LỊCH — {due_t}",
+            font=("Segoe UI", 12, "bold"),
+            fg="#fbbf24",
+            bg="#1e1b18",
+        ).pack(side="left", padx=(10, 12), pady=12)
+
+        folder = (alert.get("folder") or "").strip()
+        if folder:
+            tk.Label(
+                hdr,
+                text=f"📁 {folder}",
+                font=("Segoe UI", 9, "bold"),
+                fg="#0b1120",
+                bg="#fbbf24",
+                padx=8,
+                pady=2,
+            ).pack(side="right", padx=14)
+
+        body = tk.Frame(outer, bg="#0b1120")
+        body.pack(fill="both", expand=True, padx=18, pady=14)
+
+        title = (alert.get("title") or "Công việc cần làm").strip()
+        tk.Label(
+            body,
+            text=title,
+            font=("Segoe UI", 13, "bold"),
+            fg="#ffffff",
+            bg="#0b1120",
+            wraplength=425,
+            justify="left",
+            anchor="w",
+        ).pack(fill="x", pady=(0, 8))
+
+        note = (alert.get("note") or "").strip()
+        if note:
+            tk.Label(
+                body,
+                text=note[:220] + ("..." if len(note) > 220 else ""),
+                font=("Segoe UI", 10),
+                fg="#cbd5e1",
+                bg="#162036",
+                wraplength=410,
+                justify="left",
+                anchor="w",
+                padx=10,
+                pady=8,
+            ).pack(fill="x", pady=(0, 10))
+
+        ftr = tk.Frame(body, bg="#0b1120")
+        ftr.pack(fill="x", side="bottom", pady=(6, 0))
+
+        task_id = str(alert.get("id") or "")
+        is_test = bool(alert.get("is_test")) or task_id == "__test__"
+
+        def mark_done() -> None:
+            if not is_test and task_id:
+                threading.Thread(
+                    target=lambda: (_api_call(self.base_url, "/api/daily/toggle", {"id": task_id, "done": True}), self._refresh_remote_state()),
+                    daemon=True,
+                ).start()
+            aw.destroy()
+
+        def snooze(mins: int) -> None:
+            if not is_test and task_id:
+                threading.Thread(
+                    target=lambda: (_api_call(self.base_url, "/api/daily/snooze", {"id": task_id, "minutes": mins}), self._refresh_remote_state()),
+                    daemon=True,
+                ).start()
+            aw.destroy()
+
+        tk.Button(
+            ftr, text="✅ Đánh dấu xong", command=mark_done,
+            font=("Segoe UI", 10, "bold"), bg="#10b981", fg="#ffffff",
+            relief="flat", padx=12, pady=7, cursor="hand2",
+        ).pack(side="left")
+
+        tk.Button(
+            ftr, text="⏰ +10 phút", command=lambda: snooze(10),
+            font=("Segoe UI", 10, "bold"), bg="#f59e0b", fg="#0b1120",
+            relief="flat", padx=10, pady=7, cursor="hand2",
+        ).pack(side="left", padx=(8, 0))
+
+        tk.Button(
+            ftr, text="⏰ +30 phút", command=lambda: snooze(30),
+            font=("Segoe UI", 10), bg="#1e293b", fg="#fbbf24",
+            relief="flat", padx=10, pady=7, cursor="hand2",
+        ).pack(side="left", padx=(6, 0))
+
+        tk.Button(
+            ftr, text="Đóng", command=aw.destroy,
+            font=("Segoe UI", 10), bg="#334155", fg="#e2e8f0",
+            relief="flat", padx=12, pady=7, cursor="hand2",
+        ).pack(side="right")
+
+        aw.bind("<Escape>", lambda _e: aw.destroy())
+
+        # Hiệu ứng nhấp nháy viền vàng <-> đỏ 6 nhịp để cực kỳ bắt mắt
+        def pulse(step: int = 0) -> None:
+            if not aw.winfo_exists() or step >= 6:
+                if aw.winfo_exists():
+                    aw.configure(bg="#f59e0b")
+                return
+            aw.configure(bg="#ef4444" if step % 2 == 0 else "#f59e0b")
+            aw.after(380, lambda: pulse(step + 1))
+
+        pulse(0)
+        aw.lift()
+        aw.focus_force()
 
     def run(self) -> None:
         self.root.mainloop()

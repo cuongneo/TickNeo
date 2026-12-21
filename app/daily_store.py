@@ -18,6 +18,19 @@ DEFAULT_DAILY_FOLDERS = ["Công ty", "Cá nhân"]
 _DAILY_LOCK = threading.Lock()
 _REMINDER_STARTED = False
 _RECENT_ALERTS: list[dict] = []
+_OVERLAY_ALERTS: list[dict] = []
+
+
+def get_daily_fingerprint() -> str:
+    """Trả về dấu vân tay thời gian/kích thước của file Việc Hằng Ngày & Thư mục để UI tự làm mới."""
+    parts = []
+    for p in (DAILY_FILE, DAILY_FOLDERS_FILE):
+        try:
+            st = p.stat()
+            parts.append(f"{p.name}:{int(st.st_mtime_ns)}:{st.st_size}")
+        except Exception:
+            parts.append(f"{p.name}:0:0")
+    return "|".join(parts)
 
 
 def load_daily_tasks() -> list[dict]:
@@ -239,6 +252,27 @@ def delete_daily_task(task_id: str) -> dict:
     return {"ok": True, "items": new_items}
 
 
+def snooze_daily_task(task_id: str, minutes: int = 10) -> dict:
+    """Hoãn nhắc lịch thêm N phút kể từ thời điểm hiện tại."""
+    mins = max(1, min(int(minutes or 10), 1440))
+    items = load_daily_tasks()
+    target = None
+    next_dt = datetime.now() + timedelta(minutes=mins)
+    for item in items:
+        if item.get("id") == task_id:
+            item["due_date"] = next_dt.strftime("%Y-%m-%d")
+            item["due_time"] = next_dt.strftime("%H:%M")
+            item["notified"] = False
+            item["done"] = False
+            item["updated_at"] = datetime.now().isoformat(timespec="seconds")
+            target = item
+            break
+    if not target:
+        return {"ok": False, "error": "Không tìm thấy việc để hoãn nhắc."}
+    save_daily_tasks(items)
+    return {"ok": True, "task": target, "items": items, "next_time": next_dt.strftime("%H:%M")}
+
+
 def _send_os_notification(title: str, message: str) -> None:
     if os.name == "nt":
         try:
@@ -277,6 +311,32 @@ def pop_recent_alerts() -> list[dict]:
     return out
 
 
+def pop_overlay_alerts() -> list[dict]:
+    global _OVERLAY_ALERTS
+    out = list(_OVERLAY_ALERTS)
+    _OVERLAY_ALERTS = []
+    return out
+
+
+def push_test_alert() -> dict:
+    """Đẩy 1 thông báo mẫu để người dùng kiểm tra giao diện Thẻ Báo Thức + Chuông ngay lập tức."""
+    now_t = datetime.now().strftime("%H:%M")
+    sample = {
+        "id": "__test__",
+        "title": "Thử thông báo nhắc lịch TickNeo",
+        "note": "Khi đến đúng ngày giờ nhắc, thẻ nổi này sẽ bật đè lên mọi ứng dụng kèm tiếng chuông để anh không bao giờ bỏ lỡ việc!",
+        "due_date": datetime.now().strftime("%Y-%m-%d"),
+        "due_time": now_t,
+        "folder": "Kiểm tra nhanh",
+        "priority": "high",
+        "is_test": True,
+    }
+    _OVERLAY_ALERTS.append(sample)
+    _RECENT_ALERTS.append({"id": sample["id"], "title": sample["title"], "time": now_t})
+    _send_os_notification("⏰ TickNeo — Thử thông báo nhắc lịch", sample["title"])
+    return sample
+
+
 def start_reminder_loop() -> None:
     global _REMINDER_STARTED
     if _REMINDER_STARTED:
@@ -305,7 +365,18 @@ def start_reminder_loop() -> None:
                         if due_dt <= now:
                             item["notified"] = True
                             changed = True
+                            alert_payload = {
+                                "id": item["id"],
+                                "title": item["title"],
+                                "note": item.get("note", ""),
+                                "due_date": d_str,
+                                "due_time": t_str,
+                                "folder": item.get("folder", ""),
+                                "priority": item.get("priority", "medium"),
+                                "is_test": False,
+                            }
                             _RECENT_ALERTS.append({"id": item["id"], "title": item["title"], "time": t_str})
+                            _OVERLAY_ALERTS.append(alert_payload)
                             _send_os_notification("⏰ TickNeo — Đến giờ làm việc", item["title"])
                     if changed:
                         save_daily_tasks(items)

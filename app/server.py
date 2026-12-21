@@ -33,10 +33,14 @@ from app.daily_store import (
     add_daily_task,
     delete_daily_folder,
     delete_daily_task,
+    get_daily_fingerprint,
     load_daily_folders,
     load_daily_tasks,
+    pop_overlay_alerts,
     pop_recent_alerts,
+    push_test_alert,
     rename_daily_folder,
+    snooze_daily_task,
     start_reminder_loop,
     toggle_daily_task,
     update_daily_task,
@@ -336,7 +340,21 @@ def api_get_tasks(workspace: str = "all"):
 
 @api.get("/api/tasks/watch")
 def api_watch_tasks():
-    return {**get_watched_fingerprint(), "alerts": pop_recent_alerts()}
+    return {
+        **get_watched_fingerprint(),
+        "daily_fingerprint": get_daily_fingerprint(),
+        "alerts": pop_recent_alerts(),
+    }
+
+
+@api.get("/api/alerts/pending")
+def api_pending_alerts():
+    return {"alerts": pop_overlay_alerts()}
+
+
+@api.post("/api/alerts/test")
+def api_test_alert():
+    return {"ok": True, "alert": push_test_alert()}
 
 
 @api.get("/api/tasks/mtime")
@@ -457,6 +475,19 @@ def api_update_daily(req: DailyUpdateRequest):
 @api.post("/api/daily/toggle")
 def api_toggle_daily(req: DailyToggleRequest):
     res = toggle_daily_task(req.id, req.done)
+    if not res.get("ok"):
+        raise HTTPException(status_code=404, detail=res.get("error"))
+    return res
+
+
+class DailySnoozeRequest(BaseModel):
+    id: str
+    minutes: int = 10
+
+
+@api.post("/api/daily/snooze")
+def api_snooze_daily(req: DailySnoozeRequest):
+    res = snooze_daily_task(req.id, req.minutes)
     if not res.get("ok"):
         raise HTTPException(status_code=404, detail=res.get("error"))
     return res
