@@ -716,7 +716,7 @@
                 <tr>
                   <td><b>TickNeo_Setup_v2.2.0.exe</b></td>
                   <td>47.38 MB</td>
-                  <td class="sha-code">385037633B0CEEA4B1EEE8F8BD98BE1642139588AE91F4BF6CB3B02128C79A8F</td>
+                  <td class="sha-code">F5AAAC9E84DCC5E6C9F429FF23588A4198D3CA65806D6FACAD5E5CDBD3D8C86C</td>
                   <td><button class="btn btn-sm" onclick="copyVal(this, 'win')">Copy</button></td>
                 </tr>
                 <tr>
@@ -751,6 +751,7 @@
               <li data-vi="Bổ sung Bong bóng nổi trên màn hình Desktop (tùy chọn bật/tắt ngay khi cài đặt hoặc trong Cài đặt): huy hiệu đếm việc cần làm, tự mờ khi không dùng, kéo thả bám mép và tự ẩn khi xem toàn màn hình." data-en="Added Desktop Floating Bubble (opt-in during setup or in Settings): live task badge, idle fade, drag &amp; edge-snap, and auto-hide in fullscreen apps.">Bổ sung <b>Bong bóng nổi trên màn hình Desktop</b> (tùy chọn bật/tắt ngay khi cài đặt hoặc trong Cài đặt): huy hiệu đếm việc cần làm, tự mờ khi không dùng, kéo thả bám mép và tự ẩn khi xem toàn màn hình.</li>
               <li data-vi="Thêm nhanh từ Zalo &amp; mọi phần mềm bằng phím tắt toàn cục Ctrl+Alt+T hoặc bấm copy 2 lần (Ctrl+C × 2) — tự đọc tiêu đề, ghi chú, ngày/giờ tiếng Việt (14h30, ngày mai, 25/12) và lưu vào Tab Việc Hằng Ngày hoặc TickAI." data-en="Quick Capture from Zalo &amp; any app via global hotkey Ctrl+Alt+T or double-copy (Ctrl+C × 2) — smart-parses titles, notes, Vietnamese dates/times and saves directly to Daily Tasks or TickAI."><b>Thêm nhanh từ Zalo &amp; mọi phần mềm</b> bằng phím tắt toàn cục <code>Ctrl+Alt+T</code> hoặc bấm copy 2 lần (<code>Ctrl+C × 2</code>) — tự đọc tiêu đề, ghi chú, ngày/giờ tiếng Việt (<code>14h30</code>, <code>ngày mai</code>, <code>25/12</code>) và lưu vào Tab Việc Hằng Ngày hoặc TickAI.</li>
               <li data-vi="Đưa nút ☁️ Đồng bộ ngay ra thẳng thanh công cụ chính ở cả 2 tab để 1 chạm đồng bộ 2 chiều ngay lập tức giữa Windows, macOS và iPhone." data-en="Moved the ☁️ Sync Now button directly onto the main toolbar in both tabs for instant 1-click 2-way sync across Windows, macOS &amp; iPhone.">Đưa nút <b>☁️ Đồng bộ ngay</b> ra thẳng thanh công cụ chính ở cả 2 tab để 1 chạm đồng bộ 2 chiều ngay lập tức giữa Windows, macOS và iPhone.</li>
+              <li data-vi="Siết bảo mật toàn diện: mã hóa GitHub Token trên Windows bằng DPAPI, chặn truy cập chéo miền vào API cục bộ, tạo/kết nối Secret Gist riêng ngay trong app và xác thực 2 trường bắt buộc trên Cloudflare Worker." data-en="Comprehensive security hardening: Windows DPAPI token encryption, local API CSRF/Origin guard, built-in personal Secret Gist setup, and strict ID+Password Cloudflare Worker auth."><b>Siết bảo mật toàn diện:</b> mã hóa GitHub Token trên Windows bằng <b>DPAPI</b>, chặn truy cập chéo miền vào API cục bộ, hỗ trợ tạo/kết nối Secret Gist riêng ngay trong app và xác thực bắt buộc ID + Mật khẩu trên Cloudflare Worker.</li>
             </ul>
           </div>
           <div class="cl-item">
@@ -794,8 +795,8 @@
           </div>
           <div class="faq-list">
             <details class="faq" open>
-              <summary data-vi="Dữ liệu việc cần làm được lưu ở đâu, có bị lộ công khai không?" data-en="Where is my data stored, and is it ever public?">Dữ liệu việc cần làm được lưu ở đâu, có bị lộ công khai không?</summary>
-              <p data-vi="Tuyệt đối không. Mã nguồn trang web công khai hoàn toàn trống (0 byte mật khẩu hay token). Dữ liệu lưu trong GitHub Secret Gist riêng tư, xác thực trực tiếp trên máy chủ Cloudflare có khóa IP 15 phút nếu nhập sai quá 5 lần, và bất kỳ ai cũng có thể dùng tab Gist / Token riêng cho kho cá nhân của mình." data-en="Never. The public web repo contains zero credentials. Data lives in your private GitHub Secret Gist, owner login is verified server-side on Cloudflare with 5-attempt IP lockout, and anyone can connect their own private Gist/Token.">Tuyệt đối không. Mã nguồn trang web công khai hoàn toàn trống (0 byte mật khẩu hay token). Dữ liệu lưu trong GitHub Secret Gist riêng tư, xác thực trực tiếp trên máy chủ Cloudflare có khóa IP 15 phút nếu nhập sai quá 5 lần, và bất kỳ ai cũng có thể dùng tab Gist / Token riêng cho kho cá nhân của mình.</p>
+              <summary data-vi="Dữ liệu việc cần làm được lưu ở đâu, có thu thập thông tin người dùng không?" data-en="Where is my data stored, and do you collect any user data?">Dữ liệu việc cần làm được lưu ở đâu, có thu thập thông tin người dùng không?</summary>
+              <p data-vi="100% dữ liệu việc cần làm của bạn được lưu cục bộ trên máy tính cá nhân — TickNeo không thu thập telemetry, không quảng cáo và không gửi dữ liệu về bất kỳ máy chủ nào của tác giả. Khi bật đồng bộ Cloud, dữ liệu đi thẳng từ thiết bị của bạn tới GitHub Secret Gist riêng do chính bạn sở hữu; GitHub Token trên Windows được mã hóa bảo vệ bằng Windows DPAPI theo tài khoản máy, và API cục bộ chỉ lắng nghe trên 127.0.0.1 kèm lớp chặn truy cập chéo miền." data-en="100% of your tasks stay local on your own device — TickNeo collects zero telemetry, has zero ads, and never sends data to any NeoC server. When Cloud Sync is enabled, data syncs directly to your own private GitHub Secret Gist; tokens on Windows are encrypted with Windows DPAPI, and the local API binds strictly to 127.0.0.1 with Origin/Host protection.">100% dữ liệu việc cần làm của bạn được lưu <b>cục bộ trên máy tính cá nhân</b> — TickNeo <b>không thu thập dữ liệu (0 telemetry)</b>, không quảng cáo và không gửi dữ liệu về máy chủ tác giả. Khi bật đồng bộ Cloud, dữ liệu đi thẳng tới <b>GitHub Secret Gist riêng</b> do chính bạn sở hữu; Token trên Windows được mã hóa bằng <b>Windows DPAPI</b> theo tài khoản máy, và API cục bộ chỉ chạy trên <code>127.0.0.1</code> có lớp chặn truy cập chéo miền.</p>
             </details>
             <details class="faq">
               <summary data-vi="Tắt máy tính ở nhà thì trên iPhone có xem và tick việc được không?" data-en="Can I check off tasks on iPhone when my PC is turned off?">Tắt máy tính ở nhà thì trên iPhone có xem và tick việc được không?</summary>
@@ -993,7 +994,7 @@
     }
 
     const COPY_MAP = {
-      win: "385037633B0CEEA4B1EEE8F8BD98BE1642139588AE91F4BF6CB3B02128C79A8F",
+      win: "F5AAAC9E84DCC5E6C9F429FF23588A4198D3CA65806D6FACAD5E5CDBD3D8C86C",
       mac_arm: "B4DEA41CF30A8057935B49923E6CF461DE9FD5A6ECDFE37CFF225072C79CF839",
       mac_intel: "3881E0E3A019913AF72848202A6817A6743D3E08C04126765EE52D7EE17CAB30",
       mac_cmd: "xattr -cr /Applications/TickNeo.app"

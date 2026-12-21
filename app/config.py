@@ -14,7 +14,7 @@ APP_VERSION = "2.2.0"
 APP_AUTHOR = "NeoC (cuongthethoi.com)"
 
 if sys.platform == "win32":
-    DEFAULT_MD_PATH = Path(r"E:\Xay kenh\Tổng Hợp\VIEC-ANH-CAN-LAM.md")
+    DEFAULT_MD_PATH = Path.home() / "Documents" / "TickNeo" / "VIEC-ANH-CAN-LAM.md"
     _APPDATA_ROOT = Path(os.environ.get("APPDATA", str(Path.home())))
 elif sys.platform == "darwin":
     DEFAULT_MD_PATH = Path.home() / "Documents" / "TickNeo" / "VIEC-ANH-CAN-LAM.md"
@@ -120,6 +120,11 @@ def save_settings(new_data: dict) -> dict:
     current.update(new_data)
     APPDATA_DIR.mkdir(parents=True, exist_ok=True)
     SETTINGS_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    if sys.platform != "win32":
+        try:
+            os.chmod(SETTINGS_FILE, 0o600)
+        except OSError:
+            pass
     return current
 
 

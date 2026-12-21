@@ -9,13 +9,13 @@ import uuid
 import webbrowser
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.ai_rules import get_ai_catalog
-from app.cloud_sync import get_cloud_status, start_background_sync, sync_with_cloud
+from app.cloud_sync import get_cloud_status, save_cloud_config, start_background_sync, sync_with_cloud
 from app.config import (
     APP_AUTHOR,
     APP_NAME,
@@ -73,6 +73,30 @@ RUN_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 api = FastAPI(title=f"{APP_NAME} API", version=APP_VERSION)
 api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+def _safe_settings(settings: dict) -> dict:
+    """Ẩn cloud_token khỏi phản hồi API cục bộ để tránh lộ khóa bí mật ra frontend."""
+    clean = dict(settings)
+    has_token = bool(clean.pop("cloud_token", ""))
+    clean["has_cloud_token"] = has_token
+    return clean
+
+
+@api.middleware("http")
+async def _local_origin_guard(request: Request, call_next):
+    """Chặn DNS rebinding và request CSRF chéo miền từ web bên ngoài gọi vào API localhost."""
+    host = (request.headers.get("host") or "").lower().split(":")[0]
+    if host and host not in ("127.0.0.1", "localhost"):
+        return JSONResponse({"detail": "Forbidden host"}, status_code=403)
+    origin = (request.headers.get("origin") or "").lower()
+    if origin and not (
+        origin.startswith("http://127.0.0.1:")
+        or origin.startswith("http://localhost:")
+        or origin in ("http://127.0.0.1", "http://localhost")
+    ):
+        return JSONResponse({"detail": "Forbidden origin"}, status_code=403)
+    return await call_next(request)
 
 start_reminder_loop()
 
@@ -292,7 +316,7 @@ def api_info():
         "title": APP_TITLE,
         "version": APP_VERSION,
         "author": APP_AUTHOR,
-        "settings": load_settings(),
+        "settings": _safe_settings(load_settings()),
         "ai_catalog": get_ai_catalog(),
         "md_exists": get_md_path().exists(),
         "startup_enabled": _get_startup_enabled(),
@@ -587,6 +611,20 @@ def api_cloud_status():
     return get_cloud_status()
 
 
+class CloudConfigRequest(BaseModel):
+    gist_id: str = ""
+    token: str = ""
+    create_new: bool = False
+
+
+@api.post("/api/cloud/config")
+def api_cloud_config(req: CloudConfigRequest):
+    res = save_cloud_config(gist_id=req.gist_id, token=req.token, create_new=req.create_new)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error", "Không lưu được cấu hình Cloud."))
+    return res
+
+
 @api.post("/api/cloud/sync")
 def api_cloud_sync():
     return sync_with_cloud(force_push=False)
@@ -639,7 +677,7 @@ def api_quit_app():
 def api_save_settings(req: SettingsRequest):
     patch = {k: v for k, v in req.model_dump().items() if v is not None}
     updated = save_settings(patch)
-    return {"ok": True, "settings": updated}
+    return {"ok": True, "settings": _safe_settings(updated)}
 
 
 @api.post("/api/startup")

@@ -334,37 +334,37 @@
     </div>
 
     <div class="auth-tabs">
-      <button class="auth-tab active" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
-      <button class="auth-tab" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
+      <button class="auth-tab active" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
+      <button class="auth-tab" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
     </div>
 
-    <div id="authPaneOwner">
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">Nhập <b>ID / SĐT &amp; Mật khẩu</b>, hoặc chỉ nhập <b>Mã PIN 6 số</b> để vào nhanh.</p>
-      <div class="form-row">
-        <label>ID hoặc Số điện thoại (bỏ trống nếu dùng PIN)</label>
-        <input id="inUser" type="text" autocomplete="username" placeholder="ID hoặc SĐT..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
-      </div>
-      <div class="form-row">
-        <label>Mật khẩu hoặc Mã PIN</label>
-        <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu hoặc PIN 6 số..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
-      </div>
-      <div class="auth-err" id="authErrBox"></div>
-      <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:10px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
-      <div class="auth-note">🛡️ Xác thực trực tiếp trên máy chủ Cloudflare (không lưu mật khẩu/token trong mã nguồn web). Tự động khóa IP 15 phút nếu nhập sai quá 5 lần.</div>
-    </div>
-
-    <div id="authPaneToken" style="display:none;">
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">Dành cho người dùng tự lưu dữ liệu bằng <b>GitHub Secret Gist</b> riêng (hoặc mở bằng <b>mã QR</b> từ ứng dụng TickNeo trên Windows / macOS).</p>
+    <div id="authPaneToken">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Kết nối trực tiếp bằng <b>GitHub Secret Gist</b> cá nhân của bạn (hoặc quét <b>mã QR</b> trong ứng dụng TickNeo trên Windows / macOS).</p>
       <div class="form-row">
         <label>Gist ID cá nhân</label>
         <input id="inGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6...">
       </div>
       <div class="form-row">
-        <label>GitHub Token (quyền gist)</label>
+        <label>GitHub Token (chỉ cần quyền gist)</label>
         <input id="inToken" type="password" placeholder="ghp_... hoặc github_pat_...">
       </div>
       <button class="primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveManualAuth()">🔗 Kết nối kho Gist cá nhân</button>
-      <div class="auth-note">💡 Token chỉ lưu cục bộ trong trình duyệt máy này, không gửi lên bất kỳ máy chủ trung gian nào.</div>
+      <div class="auth-note">🛡️ Token chỉ lưu cục bộ trong trình duyệt máy này và gọi thẳng GitHub API — không đi qua bất kỳ máy chủ trung gian nào.</div>
+    </div>
+
+    <div id="authPaneOwner" style="display:none;">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Dành cho tài khoản Cloud đã được cấp riêng. Bắt buộc nhập đủ <b>ID và Mật khẩu</b>.</p>
+      <div class="form-row">
+        <label>ID tài khoản</label>
+        <input id="inUser" type="text" autocomplete="username" placeholder="Nhập ID tài khoản..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+      </div>
+      <div class="form-row">
+        <label>Mật khẩu</label>
+        <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
+      </div>
+      <div class="auth-err" id="authErrBox"></div>
+      <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:10px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
+      <div class="auth-note">🛡️ Xác thực trực tiếp trên Cloudflare Worker (không lưu mật khẩu/token trong mã nguồn web). Tự động khóa IP 15 phút nếu nhập sai quá 5 lần.</div>
     </div>
 
     <a href="./" style="display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
@@ -584,20 +584,8 @@ function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-const TARGET_CHAT_MAP = [
-  [/cường thếthôi|cuongthethoi/i, "Video - Cường ThếThôi (hoặc Hỏi/đáp - Cường ThếThôi)"],
-  [/bàn tròn cơm nhà|bantroncomnha/i, "Video - Bàn Tròn Cơm Nhà (hoặc Hỏi/đáp - Bàn Tròn Cơm Nhà)"],
-  [/vietnam road/i, "Video - Vietnam Road (hoặc Hỏi/đáp - Vietnam Road)"],
-  [/trangvi|cázô/i, "Video - TrangVi CáZô (hoặc Hỏi/đáp - TrangVi CáZô)"],
-  [/tạp hóa 5h/i, "Video - Tạp Hóa 5h Sáng"],
-  [/web|bio|cuongthethoi\.com/i, "Web: cuongthethoi / Tối ưu Lnk.Bio"],
-  [/dược vnp|duocvnp/i, "Code - Blog Dược VNP"],
-  [/cài đặt|hệ thống|phần mềm/i, "Cài đặt trợ lý Mạnh Cường"]
-];
-
 function inferChat(projName) {
-  for (const [rx, label] of TARGET_CHAT_MAP) if (rx.test(projName)) return label;
-  return projName;
+  return projName || "Phiên chat AI";
 }
 
 function showToast(msg) {
@@ -1658,7 +1646,7 @@ async function loginWithIdPass() {
   const u = document.getElementById("inUser").value.trim().toLowerCase();
   const p = document.getElementById("inPass").value.trim();
   showAuthErr("");
-  if (!p) return showAuthErr("⚠️ Vui lòng nhập Mật khẩu hoặc Mã PIN!");
+  if (!u || !p) return showAuthErr("⚠️ Vui lòng nhập đầy đủ ID và Mật khẩu!");
   const btn = document.getElementById("btnLoginId");
   btn.disabled = true; btn.textContent = "⏳ Đang xác thực...";
   try {

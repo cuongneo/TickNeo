@@ -523,20 +523,13 @@ def add_task(project_name: str, task_type: str, title: str, guide: str, priority
     text = md_path.read_text(encoding="utf-8")
     data = parse_markdown(text, source_file=str(md_path))
 
-    prefix_map = {
-        "Cường ThếThôi": "CT",
-        "Bàn Tròn Cơm Nhà": "BT",
-        "Vietnam Road": "VR",
-        "TrangVi CáZô": "TV",
-        "Tạp Hóa 5h Sáng": "TH",
-        "Web, Bio": "WB",
-        "Các dự án Phần mềm": "SW",
-    }
-    prefix = "CV"
-    for k, v in prefix_map.items():
-        if project_name.startswith(k):
-            prefix = v
-            break
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", project_name) if w]
+    if len(words) >= 2:
+        prefix = (words[0][0] + words[1][0]).upper()
+    elif words:
+        prefix = words[0][:2].upper()
+    else:
+        prefix = "CV"
 
     existing_nums = []
     for p in data["projects"]:
@@ -601,28 +594,17 @@ def resolve_local_path(raw_path: str, project_name: str = "") -> Path:
         return p
 
     norm = cleaned.replace("\\", "/").lstrip("/")
-    if norm.startswith(("Youtube - ", "Tiktok Youtube - ", "Tổng Hợp/")):
-        return Path(r"E:\Xay kenh") / norm
-    if norm.startswith("projects/"):
-        return Path(r"E:\Xay kenh\Antigravity - Google") / norm
-
-    base = Path(r"E:\Xay kenh\Antigravity - Google")
-    if project_name.startswith("Cường ThếThôi"):
-        base = Path(r"E:\Xay kenh\Tiktok Youtube - Cường ThếThôi")
-    elif project_name.startswith("Bàn Tròn Cơm Nhà"):
-        base = Path(r"E:\Xay kenh\Tiktok Youtube - Bàn Tròn Cơm Nhà")
-    elif project_name.startswith("Vietnam Road"):
-        base = Path(r"E:\Xay kenh\Youtube - Vietnam Road")
-    elif project_name.startswith("TrangVi CáZô"):
-        base = Path(r"E:\Xay kenh\Tiktok Youtube - TrangVi CáZô")
-    elif project_name.startswith("Tạp Hóa 5h Sáng"):
-        base = Path(r"E:\Xay kenh\Tiktok Youtube - Tạp Hóa 5h Sáng")
-    elif project_name.startswith(("Web, Bio", "Các dự án Phần mềm")):
-        base = Path(r"E:\Xay kenh\Antigravity - Google\projects")
+    md_parent = get_md_path().parent
+    base = md_parent if md_parent.exists() else (Path.home() / "Documents")
 
     if norm in ("", "."):
         return base
-    return base / norm
+    candidate = base / norm
+    if candidate.exists():
+        return candidate
+    if base.parent.exists() and (base.parent / norm).exists():
+        return base.parent / norm
+    return candidate
 
 
 def open_in_explorer(raw_path: str, project_name: str = "") -> dict:

@@ -1180,7 +1180,7 @@
         <div class="form-row">
           <label>Thư mục gốc dự án (Project Folder)</label>
           <div style="display:flex;gap:6px;">
-            <input type="text" id="wFolder" placeholder="VD: E:\Xay kenh\Tổng Hợp" />
+            <input type="text" id="wFolder" placeholder="VD: C:\Users\TenBan\Documents\TickNeo" />
             <button id="btnPickFolder">📁 Chọn thư mục</button>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;">
@@ -1260,7 +1260,7 @@
       </div>
       <div class="form-row">
         <label>Tên việc cần làm</label>
-        <input type="text" id="addTitle" placeholder="Ví dụ: Thu âm Video 22 Bàn Tròn" />
+        <input type="text" id="addTitle" placeholder="Ví dụ: Hoàn thiện bản thiết kế trang chủ" />
       </div>
       <div class="form-row">
         <label>Hướng dẫn / Ghi chú</label>
@@ -1446,6 +1446,9 @@
       <div style="text-align:center;margin:10px 0;" id="cloudQrWrap">
         <img id="cloudQrImg" alt="QR kết nối" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);display:none;margin:0 auto;" />
         <div style="font-size:12px;color:var(--muted);margin-top:6px;">Mở <b>Camera điện thoại / máy tính bảng</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
+        <div style="font-size:11.5px;color:#f59e0b;margin-top:6px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28);border-radius:8px;padding:6px 10px;">
+          🛡️ <b>Cảnh báo bảo mật:</b> Mã QR và link bên dưới chứa GitHub Token riêng của bạn. <b>Không chụp màn hình hoặc gửi cho người khác.</b>
+        </div>
       </div>
       <div class="form-row">
         <label>Link mở trên trình duyệt (đồng bộ cả Tab TickAI &amp; Việc Hằng Ngày)</label>
@@ -1454,6 +1457,24 @@
           <button id="btnCopyCloudLink">📋 Copy</button>
         </div>
       </div>
+      <details style="margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.02);">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text);">⚙️ Cấu hình GitHub Secret Gist / Token riêng</summary>
+        <div style="margin-top:8px;">
+          <div class="form-row" style="margin-bottom:8px;">
+            <label>GitHub Secret Gist ID cá nhân</label>
+            <input type="text" id="cloudGistInput" placeholder="Dán Gist ID riêng (hoặc bấm Tạo Gist mới bên dưới)" />
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label>GitHub Personal Access Token (chỉ cần quyền gist · để trống nếu giữ token cũ)</label>
+            <input type="password" id="cloudTokenInput" placeholder="ghp_... hoặc github_pat_..." />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnSaveCloudCfg" class="primary">💾 Lưu kết nối</button>
+            <button id="btnCreateCloudGist">✨ Tạo Gist bí mật mới</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">🔒 Token được mã hóa bảo vệ theo tài khoản Windows (DPAPI) và chỉ lưu cục bộ trên máy bạn.</div>
+        </div>
+      </details>
       <div class="modal-actions">
         <button id="btnSyncNow">🔄 Đồng bộ ngay</button>
         <button id="btnOpenCloudWeb">🌐 Mở trên trình duyệt</button>
@@ -1535,27 +1556,7 @@
     let wizScannedFiles = [];
     let wizSelectedFiles = new Set();
 
-    const CHAT_MAP = {
-      "CT-01": "Video - Cường ThếThôi",
-      "CT-02": "Video - Cường ThếThôi",
-      "CT-03": "Video - Cường ThếThôi",
-      "CT-04": "Hỏi/đáp - Cường ThếThôi",
-      "BT-01": "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)",
-      "BT-02": "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)",
-      "VR-01": "Khám & tối ưu kênh Vietnam Road",
-      "VR-02": "Khám & tối ưu kênh Vietnam Road",
-      "VR-03": "Khám & tối ưu kênh Vietnam Road",
-      "TV-01": "TrangVi CáZô",
-      "TV-02": "TrangVi CáZô",
-      "TH-01": "Tạp Hóa 5h Sáng",
-      "WB-01": "🤖Cài đặt tổng hợp các kênh",
-      "WB-02": "Web: cuongthethoi",
-      "WB-03": "Code - Blog Dược VNP",
-      "SW-01": "🤖Cài đặt tổng hợp các kênh",
-      "SW-02": "🤖Cài đặt tổng hợp các kênh",
-      "SW-03": "🤖Cài đặt tổng hợp các kênh",
-      "SW-04": "🤖Cài đặt tổng hợp các kênh",
-    };
+    const CHAT_MAP = {};
 
     function todayISO() {
       const d = new Date();
@@ -1621,14 +1622,11 @@
 
     function getTargetChat(taskId, aiTool) {
       if (CHAT_MAP[taskId]) return CHAT_MAP[taskId];
-      if (taskId.startsWith("CT-")) return "Video - Cường ThếThôi";
-      if (taskId.startsWith("BT-")) return "Bàn Tròn Cơm Nhà (Hỏi/đáp & Video)";
-      if (taskId.startsWith("VR-")) return "Khám & tối ưu kênh Vietnam Road";
       if (aiTool && aiTool !== "antigravity") {
         const ai = (appInfo?.ai_catalog || []).find((x) => x.id === aiTool);
         return ai ? ai.name : "Phiên chat AI";
       }
-      return "🤖Cài đặt tổng hợp các kênh";
+      return "Phiên chat AI";
     }
 
     function formatGuide(str, projName) {
@@ -2886,7 +2884,7 @@
       wizMode = "files";
       const existingWs = (appInfo?.settings?.workspaces || [])[0];
       document.getElementById("wWsName").value = existingWs?.name || "Hệ thống Xây kênh NeoC";
-      document.getElementById("wFolder").value = existingWs?.folder || "E:\\Xay kenh\\Tổng Hợp";
+      document.getElementById("wFolder").value = existingWs?.folder || "";
       renderWizardAiGrid();
       renderWizardStep();
       document.getElementById("wizardModal").classList.add("open");
@@ -3317,13 +3315,16 @@
       try {
         const res = await fetch("/api/cloud/status");
         const d = await res.json();
+        const gIn = document.getElementById("cloudGistInput");
+        if (gIn) gIn.value = d.gistId || "";
         if (d.enabled) {
           stEl.innerHTML = `✅ Đã kết nối Secret Gist <code>${escapeHtml(d.gistId)}</code> · Đồng bộ gần nhất: <b>${escapeHtml(d.lastSync)}</b>${d.error ? " · ⚠️ " + escapeHtml(d.error) : ""}`;
           urlIn.value = d.inviteUrl || d.pwaUrl || "";
           if (d.qrDataUrl) { qrImg.src = d.qrDataUrl; qrImg.style.display = "block"; }
           else qrImg.style.display = "none";
         } else {
-          stEl.textContent = "⚠️ Chưa phát hiện GitHub Token trên máy (cần đăng nhập gh auth login).";
+          stEl.textContent = "⚠️ Chưa cấu hình Gist ID hoặc GitHub Token riêng. Mở mục Cấu hình bên dưới để nhập hoặc tạo Gist bí mật mới.";
+          urlIn.value = "";
           qrImg.style.display = "none";
         }
       } catch (e) {
@@ -3346,6 +3347,31 @@
       if (!url) return;
       await fetch("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     };
+    async function saveCloudConfigAction(createNew) {
+      const gistId = (document.getElementById("cloudGistInput")?.value || "").trim();
+      const token = (document.getElementById("cloudTokenInput")?.value || "").trim();
+      try {
+        const res = await fetch("/api/cloud/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gist_id: gistId, token, create_new: !!createNew }),
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.detail || d.error || "Không lưu được cấu hình.");
+        if (document.getElementById("cloudTokenInput")) document.getElementById("cloudTokenInput").value = "";
+        showToast(createNew ? "✨ Đã tạo Secret Gist mới & kết nối!" : "💾 Đã lưu cấu hình Cloud!");
+        await loadCloudModal();
+        await triggerCloudSyncAll();
+      } catch (e) {
+        showToast("❌ " + e.message);
+      }
+    }
+    if (document.getElementById("btnSaveCloudCfg")) {
+      document.getElementById("btnSaveCloudCfg").onclick = () => saveCloudConfigAction(false);
+    }
+    if (document.getElementById("btnCreateCloudGist")) {
+      document.getElementById("btnCreateCloudGist").onclick = () => saveCloudConfigAction(true);
+    }
     async function triggerCloudSyncAll(triggerBtn) {
       const syncBtns = [
         document.getElementById("btnQuickSync"),
