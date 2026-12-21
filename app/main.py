@@ -140,6 +140,9 @@ def _spawn_overlay(port: int) -> subprocess.Popen | None:
         return None
 
 
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _running_port_file():
     return APPDATA_DIR / "running.port"
 
@@ -157,7 +160,7 @@ def _notify_existing_instance(show_window: bool) -> bool:
             req = urllib.request.Request(f"http://127.0.0.1:{old_port}/api/window/show", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
         else:
             req = urllib.request.Request(f"http://127.0.0.1:{old_port}/api/info", method="GET")
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with _LOCAL_OPENER.open(req, timeout=1.5) as resp:
             return resp.status == 200
     except Exception:
         return False
@@ -181,7 +184,7 @@ def _start_system_tray(port: int, on_show, on_quit):
         def worker():
             try:
                 req = urllib.request.Request(f"http://127.0.0.1:{port}/api/cloud/sync", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
-                urllib.request.urlopen(req, timeout=10.0)
+                _LOCAL_OPENER.open(req, timeout=10.0)
             except Exception:
                 pass
         threading.Thread(target=worker, daemon=True).start()
@@ -239,7 +242,18 @@ def main() -> None:
 
     force_quit = [False]
     tray_ref = [None]
-    overlay_proc = _spawn_overlay(port)
+    overlay_ref: list[subprocess.Popen | None] = [_spawn_overlay(port)]
+
+    def _overlay_watchdog() -> None:
+        while not force_quit[0]:
+            time.sleep(5.0)
+            if force_quit[0]:
+                break
+            proc = overlay_ref[0]
+            if proc is None or proc.poll() is not None:
+                overlay_ref[0] = _spawn_overlay(port)
+
+    threading.Thread(target=_overlay_watchdog, daemon=True).start()
 
     def _bring_to_front() -> None:
         try:
@@ -255,9 +269,9 @@ def main() -> None:
                 tray_ref[0].stop()
         except Exception:
             pass
-        if overlay_proc is not None:
+        if overlay_ref[0] is not None:
             try:
-                overlay_proc.terminate()
+                overlay_ref[0].terminate()
             except Exception:
                 pass
         try:

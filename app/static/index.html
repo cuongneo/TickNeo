@@ -774,6 +774,210 @@
       gap: 8px;
     }
 
+    /* Trung tâm Thông báo (Quả chuông) */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bell-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .bell-btn {
+      position: relative;
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .bell-btn:hover { border-color: var(--gold); background: var(--surface-2); }
+    .bell-btn.has-unread { border-color: rgba(245, 158, 11, 0.7); background: rgba(245, 158, 11, 0.12); }
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(-14deg); }
+      40% { transform: rotate(14deg); }
+      60% { transform: rotate(-10deg); }
+      80% { transform: rotate(8deg); }
+    }
+    .bell-btn.ringing { animation: bellShake 0.55s ease; }
+    .bell-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+      pointer-events: none;
+    }
+    .notif-panel {
+      position: fixed;
+      top: 66px;
+      right: 18px;
+      width: 410px;
+      max-width: calc(100vw - 24px);
+      max-height: 76vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .notif-panel.open { display: flex; }
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .notif-head-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .notif-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .notif-filter-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .notif-chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .notif-chip.active {
+      background: var(--gold);
+      color: #14100d;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .notif-list {
+      overflow-y: auto;
+      max-height: 54vh;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .notif-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: var(--surface-2);
+      transition: 0.15s ease;
+    }
+    .notif-item.unread {
+      border-color: rgba(245, 201, 107, 0.55);
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.09), rgba(30, 41, 59, 0.55));
+    }
+    .notif-item.read { opacity: 0.72; }
+    .notif-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ef4444;
+      margin-right: 6px;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .notif-item.read .notif-dot { background: transparent; border: 1px solid var(--border); }
+    .notif-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.35;
+      flex: 1;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .notif-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+    .notif-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .notif-actions button {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+    .alarm-modal-box {
+      border: 2px solid #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), var(--shadow) !important;
+      max-width: 490px !important;
+    }
+    .alarm-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .alarm-stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .alarm-stat-num { font-size: 20px; font-weight: 800; }
+    .alarm-stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
     @media (max-width: 780px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .wrap { padding: 0 12px 48px; }
@@ -802,21 +1006,30 @@
           </div>
         </div>
 
-        <div class="actions" id="aiActions">
-          <button class="primary" id="btnComplete" style="display:none;">✅ Xong &amp; Lưu file</button>
-          <button id="btnDeleteSelected" style="display:none;color:var(--red);">🗑️ Xóa đã chọn</button>
-          <button class="primary" id="btnAdd">➕ Thêm việc</button>
-          <button id="btnToggleAll">☑️ Chọn tất cả</button>
-          <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone) &amp; tải lại file">☁️ Đồng bộ</button>
-          <button id="btnCloudSync" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
-          <button id="btnHistory" title="Lịch sử việc đã xong">📜</button>
-          <button id="btnSettings" title="Cài đặt &amp; Thiết lập AI">⚙️</button>
-        </div>
+        <div class="header-right">
+          <div class="actions" id="aiActions">
+            <button class="primary" id="btnComplete" style="display:none;">✅ Xong &amp; Lưu file</button>
+            <button id="btnDeleteSelected" style="display:none;color:var(--red);">🗑️ Xóa đã chọn</button>
+            <button class="primary" id="btnAdd">➕ Thêm việc</button>
+            <button id="btnToggleAll">☑️ Chọn tất cả</button>
+            <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone) &amp; tải lại file">☁️ Đồng bộ</button>
+            <button id="btnCloudSync" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
+            <button id="btnHistory" title="Lịch sử việc đã xong">📜</button>
+            <button id="btnSettings" title="Cài đặt &amp; Thiết lập AI">⚙️</button>
+          </div>
 
-        <div class="actions" id="dailyActions" style="display:none;">
-          <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone)">☁️ Đồng bộ</button>
-          <button id="btnCloudSync2" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
-          <button id="btnSettings2" title="Cài đặt">⚙️</button>
+          <div class="actions" id="dailyActions" style="display:none;">
+            <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone)">☁️ Đồng bộ</button>
+            <button id="btnCloudSync2" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
+            <button id="btnSettings2" title="Cài đặt">⚙️</button>
+          </div>
+
+          <div class="bell-wrap">
+            <button class="bell-btn" id="btnNotifBell" title="Trung tâm Thông báo">
+              🔔
+              <span class="bell-badge" id="bellBadge" style="display:none;">0</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1205,6 +1418,39 @@
     </div>
   </div>
 
+  <!-- Ngăn Trung tâm Thông báo (Quả chuông) -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-head">
+      <div class="notif-head-title">🔔 Trung tâm Thông báo <span id="notifUnreadTag" style="font-size:11.5px;color:var(--muted);font-weight:600;"></span></div>
+      <button id="btnCloseNotifPanel" style="padding:3px 8px;font-size:12px;">✕</button>
+    </div>
+    <div class="notif-toolbar">
+      <div class="notif-filter-group">
+        <button class="notif-chip active" id="notifFilterAll" data-nf="all">Tất cả</button>
+        <button class="notif-chip" id="notifFilterUnread" data-nf="unread">Chưa đọc</button>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button id="btnNotifReadAll" style="font-size:11.5px;padding:4px 8px;" title="Đánh dấu tất cả là đã đọc">✓ Đọc hết</button>
+        <button id="btnNotifClearRead" style="font-size:11.5px;padding:4px 8px;color:var(--muted);" title="Xóa các thông báo đã đọc">🗑 Xóa đã đọc</button>
+      </div>
+    </div>
+    <div class="notif-list" id="notifList">
+      <div style="text-align:center;color:var(--muted);padding:24px 12px;font-size:13px;">Chưa có thông báo nào.</div>
+    </div>
+  </div>
+
+  <!-- Modal Báo thức / Điểm tin sáng ngay trong giao diện chính -->
+  <div class="modal-backdrop" id="alarmModal" style="z-index:140;">
+    <div class="modal alarm-modal-box">
+      <h3 id="alarmModalTitle" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span>⏰ Đến giờ nhắc lịch!</span>
+        <span id="alarmModalBadge" style="font-size:11.5px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--gold);padding:2px 8px;border-radius:999px;"></span>
+      </h3>
+      <div id="alarmModalBody" style="font-size:13.5px;line-height:1.5;margin-bottom:12px;"></div>
+      <div class="modal-actions" id="alarmModalActions" style="justify-content:space-between;"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1219,6 +1465,10 @@
     let editingTaskId = null;
     let lastWatchFp = "";
     let lastDailyFp = "";
+    let lastNotifFp = "";
+    let notificationsList = [];
+    let notifFilter = "all"; // all | unread
+    let lastUnreadCount = 0;
     let collapsedProjects = new Set(JSON.parse(localStorage.getItem("vcl_collapsed") || "[]"));
     let activeProject = "Tất cả";
     let activeType = "Tất cả";
@@ -3056,38 +3306,354 @@
         if (activeMainTab === "ai") document.getElementById("btnAdd").click();
         else document.getElementById("dQuickTitle").focus();
       } else if (e.key === "Escape") {
+        closeNotifPanel();
         document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
       }
     });
 
     document.getElementById("btnTestAlert").onclick = async () => {
       try {
-        await fetch("/api/alerts/test", { method: "POST" });
+        const r = await fetch("/api/alerts/test", { method: "POST" });
+        const d = await r.json();
+        await loadNotifications(true);
+        if (d.alert) showAlarmModal(d.alert);
         showToast("🔔 Đã gửi thẻ báo thức thử nghiệm!");
       } catch {
-        showToast("Không gửi được thông báo thử.", "error");
+        showToast("Không gửi được thông báo thử.");
       }
     };
     document.getElementById("btnTestBriefing").onclick = async () => {
       try {
-        await fetch("/api/alerts/briefing-test", { method: "POST" });
+        const r = await fetch("/api/alerts/briefing-test", { method: "POST" });
+        const d = await r.json();
+        await loadNotifications(true);
+        if (d.alert) showAlarmModal(d.alert);
         showToast("☀️ Đã gửi thẻ Điểm tin sáng thử nghiệm!");
       } catch {
-        showToast("Không gửi được điểm tin sáng.", "error");
+        showToast("Không gửi được điểm tin sáng.");
       }
     };
 
-    // File Watcher live mỗi 3 giây + Tự làm mới Việc Hằng Ngày từ iPhone/Thêm nhanh + Nhận nhắc giờ (0 tốn token)
+    // ---------------- TRUNG TÂM THÔNG BÁO (QUẢ CHUÔNG) + MODAL BÁO THỨC ----------------
+    function updateBellBadge(unread, ring = false) {
+      const btn = document.getElementById("btnNotifBell");
+      const badge = document.getElementById("bellBadge");
+      const tag = document.getElementById("notifUnreadTag");
+      if (!btn || !badge) return;
+      const cnt = Number(unread || 0);
+      if (cnt > 0) {
+        badge.textContent = cnt > 99 ? "99+" : String(cnt);
+        badge.style.display = "inline-flex";
+        btn.classList.add("has-unread");
+        if (tag) tag.textContent = `(${cnt} chưa đọc)`;
+      } else {
+        badge.style.display = "none";
+        btn.classList.remove("has-unread");
+        if (tag) tag.textContent = "(đã đọc hết)";
+      }
+      if (ring && cnt > lastUnreadCount) {
+        btn.classList.remove("ringing");
+        void btn.offsetWidth;
+        btn.classList.add("ringing");
+      }
+      lastUnreadCount = cnt;
+    }
+
+    function formatNotifTime(iso) {
+      if (!iso) return "";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return String(iso);
+      const today = todayISO();
+      const dPart = `${m[1]}-${m[2]}-${m[3]}`;
+      return dPart === today ? `Hôm nay ${m[4]}:${m[5]}` : `${m[3]}/${m[2]} ${m[4]}:${m[5]}`;
+    }
+
+    async function loadNotifications(ringIfMore = false) {
+      try {
+        const r = await fetch("/api/notifications");
+        if (!r.ok) return;
+        const d = await r.json();
+        notificationsList = d.items || [];
+        updateBellBadge(d.unread || 0, ringIfMore);
+        if (document.getElementById("notifPanel").classList.contains("open")) {
+          renderNotifications();
+        }
+      } catch {}
+    }
+
+    function renderNotifications() {
+      const box = document.getElementById("notifList");
+      if (!box) return;
+      const list = notifFilter === "unread"
+        ? notificationsList.filter((n) => !n.read)
+        : notificationsList;
+
+      if (!list.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px 12px;font-size:13px;">${
+          notifFilter === "unread" ? "🎉 Anh đã đọc hết toàn bộ thông báo!" : "🎉 Chưa có thông báo nào."
+        }</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((n) => {
+        const isBrief = n.kind === "briefing";
+        const isTest = n.is_test || n.kind === "test" || n.task_id === "__test__";
+        const icon = isBrief ? "☀️" : (isTest ? "🔔" : "⏰");
+        const folderTag = n.folder ? `<span style="font-size:11px;padding:1px 6px;border-radius:999px;background:var(--gold-soft);color:var(--gold);margin-left:5px;">📁 ${escapeHtml(n.folder)}</span>` : "";
+        let noteHtml = "";
+        if (isBrief) {
+          const hl = (n.highlights || []).map((x) => `• ${escapeHtml(x)}`).join("\n");
+          noteHtml = `<div class="notif-note">Quá hạn: <b>${n.overdue_count || 0}</b> · Hôm nay: <b>${n.today_count || 0}</b> · TickAI gấp: <b>${n.ai_urgent_count || 0}</b>${hl ? "\n" + hl : ""}</div>`;
+        } else if (n.note) {
+          noteHtml = `<div class="notif-note">${escapeHtml(n.note.slice(0, 180))}${n.note.length > 180 ? "..." : ""}</div>`;
+        }
+        const taskBtns = (!isBrief && !isTest && n.task_id) ? `
+          <button data-na="done" data-nid="${escapeHtml(n.notif_id)}" data-tid="${escapeHtml(n.task_id)}" style="background:#10b981;color:#fff;border-color:#10b981;">✅ Xong</button>
+          <button data-na="snooze10" data-nid="${escapeHtml(n.notif_id)}" data-tid="${escapeHtml(n.task_id)}">⏰ +10p</button>
+          <button data-na="snooze30" data-nid="${escapeHtml(n.notif_id)}" data-tid="${escapeHtml(n.task_id)}">⏰ +30p</button>
+        ` : "";
+        return `
+          <div class="notif-item ${n.read ? "read" : "unread"}" data-nid="${escapeHtml(n.notif_id)}">
+            <div class="notif-item-top">
+              <span class="notif-dot" title="${n.read ? "Đã đọc" : "Chưa đọc"}"></span>
+              <div class="notif-title">${icon} ${escapeHtml(n.title)}${folderTag}</div>
+              <div class="notif-time">${escapeHtml(formatNotifTime(n.created_at) || n.due_time || "")}</div>
+            </div>
+            ${noteHtml}
+            <div class="notif-actions">
+              ${taskBtns}
+              <button data-na="toggle-read" data-nid="${escapeHtml(n.notif_id)}" data-read="${n.read ? "1" : "0"}">${n.read ? "○ Chưa đọc" : "✓ Đã đọc"}</button>
+              <button data-na="delete" data-nid="${escapeHtml(n.notif_id)}" style="margin-left:auto;color:var(--muted);">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("notifList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-na]");
+      if (!btn) return;
+      const act = btn.dataset.na;
+      const nid = btn.dataset.nid;
+      const tid = btn.dataset.tid;
+      try {
+        if (act === "toggle-read") {
+          const nextRead = btn.dataset.read !== "1";
+          const r = await fetch("/api/notifications/read", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: nid, read: nextRead }),
+          });
+          const d = await r.json();
+          notificationsList = d.items || [];
+          updateBellBadge(d.unread || 0);
+          renderNotifications();
+        } else if (act === "delete") {
+          const r = await fetch("/api/notifications/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: nid }),
+          });
+          const d = await r.json();
+          notificationsList = d.items || [];
+          updateBellBadge(d.unread || 0);
+          renderNotifications();
+        } else if (act === "done" && tid) {
+          await fetch("/api/daily/toggle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: tid, done: true }),
+          });
+          await fetch("/api/notifications/read", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: nid, read: true }),
+          });
+          await Promise.all([loadDailyTasks(), loadNotifications()]);
+          if (activeMainTab === "today") renderTodayFocus();
+          showToast("✅ Đã đánh dấu hoàn thành!");
+        } else if ((act === "snooze10" || act === "snooze30") && tid) {
+          const mins = act === "snooze30" ? 30 : 10;
+          const r = await fetch("/api/daily/snooze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: tid, minutes: mins }),
+          });
+          const d = await r.json();
+          await fetch("/api/notifications/read", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: nid, read: true }),
+          });
+          await Promise.all([loadDailyTasks(), loadNotifications()]);
+          if (activeMainTab === "today") renderTodayFocus();
+          showToast(`⏰ Đã hoãn nhắc sang ${d.next_time || ("+" + mins + " phút")}`);
+        }
+      } catch {}
+    });
+
+    function openNotifPanel() {
+      const panel = document.getElementById("notifPanel");
+      panel.classList.add("open");
+      loadNotifications().then(() => renderNotifications());
+    }
+    function closeNotifPanel() {
+      document.getElementById("notifPanel").classList.remove("open");
+    }
+    document.getElementById("btnNotifBell").onclick = (e) => {
+      e.stopPropagation();
+      const panel = document.getElementById("notifPanel");
+      if (panel.classList.contains("open")) closeNotifPanel();
+      else openNotifPanel();
+    };
+    document.getElementById("btnCloseNotifPanel").onclick = closeNotifPanel;
+    document.querySelectorAll(".notif-chip[data-nf]").forEach((chip) => {
+      chip.onclick = () => {
+        notifFilter = chip.dataset.nf;
+        document.querySelectorAll(".notif-chip[data-nf]").forEach((c) => c.classList.toggle("active", c === chip));
+        renderNotifications();
+      };
+    });
+    document.getElementById("btnNotifReadAll").onclick = async () => {
+      const r = await fetch("/api/notifications/read-all", { method: "POST" });
+      const d = await r.json();
+      notificationsList = d.items || [];
+      updateBellBadge(0);
+      renderNotifications();
+      showToast("✓ Đã đánh dấu đọc hết thông báo!");
+    };
+    document.getElementById("btnNotifClearRead").onclick = async () => {
+      const r = await fetch("/api/notifications/clear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ only_read: true }),
+      });
+      const d = await r.json();
+      notificationsList = d.items || [];
+      updateBellBadge(d.unread || 0);
+      renderNotifications();
+      showToast("🗑 Đã dọn sạch thông báo đã đọc!");
+    };
+    document.addEventListener("click", (e) => {
+      const panel = document.getElementById("notifPanel");
+      if (!panel.classList.contains("open")) return;
+      if (!panel.contains(e.target) && !document.getElementById("btnNotifBell").contains(e.target)) {
+        closeNotifPanel();
+      }
+    });
+
+    function showAlarmModal(al) {
+      const modal = document.getElementById("alarmModal");
+      const titleEl = document.getElementById("alarmModalTitle");
+      const bodyEl = document.getElementById("alarmModalBody");
+      const actEl = document.getElementById("alarmModalActions");
+      const isBrief = al.kind === "briefing";
+      const isTest = Boolean(al.is_test) || al.id === "__test__" || al.kind === "test";
+      const nid = al.notif_id || "";
+
+      const markReadAndClose = async () => {
+        modal.classList.remove("open");
+        if (nid) {
+          await fetch("/api/notifications/read", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: nid, read: true }),
+          }).catch(() => {});
+          await loadNotifications();
+        }
+      };
+
+      if (isBrief) {
+        titleEl.innerHTML = `<span>☀️ Chào buổi sáng — ${escapeHtml(al.date || "")}</span><span style="font-size:11.5px;background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#38bdf8;padding:2px 8px;border-radius:999px;">Điểm tin sáng</span>`;
+        const hlHtml = (al.highlights || []).length
+          ? `<div style="margin-top:8px;">${al.highlights.map((h) => `<div style="padding:6px 9px;background:var(--surface-2);border-radius:8px;margin-bottom:5px;font-size:12.5px;">${escapeHtml(h)}</div>`).join("")}</div>`
+          : `<div style="padding:10px;background:var(--surface-2);border-radius:8px;color:#10b981;">🎉 Sáng nay chưa có việc quá hạn hay khẩn cấp nào!</div>`;
+        bodyEl.innerHTML = `
+          <div class="alarm-stat-grid">
+            <div class="alarm-stat-card"><div class="alarm-stat-num" style="color:#ef4444;">${al.overdue_count || 0}</div><div class="alarm-stat-lbl">Quá hạn</div></div>
+            <div class="alarm-stat-card"><div class="alarm-stat-num" style="color:#38bdf8;">${al.today_count || 0}</div><div class="alarm-stat-lbl">Hôm nay</div></div>
+            <div class="alarm-stat-card"><div class="alarm-stat-num" style="color:#f5c96b;">${al.ai_urgent_count || 0}</div><div class="alarm-stat-lbl">TickAI gấp</div></div>
+          </div>
+          ${hlHtml}
+        `;
+        actEl.innerHTML = `
+          <button class="primary" id="btnAlarmGoToday">🎯 Xem tab Hôm nay</button>
+          <button id="btnAlarmClose">Đóng</button>
+        `;
+        document.getElementById("btnAlarmGoToday").onclick = async () => {
+          await markReadAndClose();
+          switchMainTab("today");
+        };
+        document.getElementById("btnAlarmClose").onclick = markReadAndClose;
+      } else {
+        const dueT = al.due_time || al.time || "";
+        const folderBadge = al.folder ? `📁 ${escapeHtml(al.folder)}` : (dueT ? `⏰ ${escapeHtml(dueT)}` : "Nhắc lịch");
+        titleEl.innerHTML = `<span>⏰ ĐẾN GIỜ NHẮC LỊCH ${dueT ? "— " + escapeHtml(dueT) : ""}</span><span style="font-size:11.5px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--gold);padding:2px 8px;border-radius:999px;">${folderBadge}</span>`;
+        bodyEl.innerHTML = `
+          <div style="font-size:15.5px;font-weight:800;color:var(--text);margin-bottom:8px;">${escapeHtml(al.title || "Công việc cần làm")}</div>
+          ${al.note ? `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--muted);white-space:pre-wrap;">${escapeHtml(al.note)}</div>` : ""}
+        `;
+        actEl.innerHTML = `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnAlarmDone" style="background:#10b981;color:#fff;border-color:#10b981;">✅ Đánh dấu xong</button>
+            <button id="btnAlarmSnooze10" class="primary">⏰ +10 phút</button>
+            <button id="btnAlarmSnooze30">⏰ +30 phút</button>
+          </div>
+          <button id="btnAlarmClose">Đóng</button>
+        `;
+        document.getElementById("btnAlarmDone").onclick = async () => {
+          if (!isTest && al.id) {
+            await fetch("/api/daily/toggle", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: al.id, done: true }),
+            }).catch(() => {});
+            await loadDailyTasks();
+            if (activeMainTab === "today") renderTodayFocus();
+          }
+          await markReadAndClose();
+          showToast(isTest ? "✅ Đã đóng thông báo thử!" : "✅ Đã đánh dấu hoàn thành!");
+        };
+        const doSnooze = async (mins) => {
+          if (!isTest && al.id) {
+            const r = await fetch("/api/daily/snooze", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: al.id, minutes: mins }),
+            }).catch(() => null);
+            const d = r ? await r.json().catch(() => ({})) : {};
+            await loadDailyTasks();
+            if (activeMainTab === "today") renderTodayFocus();
+            showToast(`⏰ Đã hoãn nhắc sang ${d.next_time || ("+" + mins + " phút")}`);
+          } else {
+            showToast(`⏰ (Thử nghiệm) Hoãn thêm ${mins} phút!`);
+          }
+          await markReadAndClose();
+        };
+        document.getElementById("btnAlarmSnooze10").onclick = () => doSnooze(10);
+        document.getElementById("btnAlarmSnooze30").onclick = () => doSnooze(30);
+        document.getElementById("btnAlarmClose").onclick = markReadAndClose;
+      }
+      modal.classList.add("open");
+    }
+
+    // File Watcher live mỗi 3 giây + Tự làm mới Việc Hằng Ngày + Quả chuông + Nhận nhắc giờ (0 tốn token)
     setInterval(async () => {
-      if (document.querySelector(".modal-backdrop.open")) return;
       try {
         const r = await fetch("/api/tasks/watch");
         if (!r.ok) return;
         const d = await r.json();
-        if (d.alerts && d.alerts.length) {
-          const first = d.alerts[0];
-          showToast(`⏰ Đến giờ: ${first.title}`);
+        if (typeof d.unread_notifications === "number") {
+          updateBellBadge(d.unread_notifications, true);
         }
+        if (d.notif_fingerprint && d.notif_fingerprint !== lastNotifFp) {
+          lastNotifFp = d.notif_fingerprint;
+          await loadNotifications(true);
+        }
+        if (d.alerts && d.alerts.length) {
+          showAlarmModal(d.alerts[0]);
+        }
+        if (document.querySelector(".modal-backdrop.open")) return;
         if (d.fingerprint && lastWatchFp && d.fingerprint !== lastWatchFp) {
           lastWatchFp = d.fingerprint;
           await loadAITasks();
@@ -3106,6 +3672,7 @@
     }, 3000);
 
     loadAll();
+    loadNotifications();
     fetch("/api/cloud/status").catch(() => {});
   </script>
 </body>

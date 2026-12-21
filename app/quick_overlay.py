@@ -13,6 +13,7 @@ import ctypes
 import datetime
 import json
 import os
+import queue
 import re
 import sys
 import threading
@@ -58,6 +59,9 @@ HOTKEY_MAP = {
 }
 
 
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _api_call(base_url: str, path: str, payload: dict | None = None, timeout: float = 6.0) -> dict:
     url = f"{base_url}{path}"
     if payload is not None:
@@ -65,8 +69,35 @@ def _api_call(base_url: str, path: str, payload: dict | None = None, timeout: fl
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
     else:
         req = urllib.request.Request(url, method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _LOCAL_OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _force_window_topmost(win: tk.Toplevel) -> None:
+    """Ép cửa sổ Tkinter nổi đè lên mọi ứng dụng khác trên Windows/macOS."""
+    try:
+        if not win.winfo_exists():
+            return
+        win.deiconify()
+        win.update_idletasks()
+        win.attributes("-topmost", True)
+        win.lift()
+        if IS_WIN:
+            user32 = ctypes.windll.user32
+            hwnd = user32.GetParent(win.winfo_id()) or win.winfo_id()
+            HWND_TOPMOST = -1
+            SWP_NOSIZE = 0x0001
+            SWP_NOMOVE = 0x0002
+            SWP_SHOWWINDOW = 0x0040
+            user32.ShowWindow(hwnd, 5)  # SW_SHOW
+            user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW)
+            user32.BringWindowToTop(hwnd)
+        try:
+            win.focus_force()
+        except Exception:
+            pass
+    except Exception:
+        pass
 
 
 def _get_cursor_pos(root: tk.Tk) -> tuple[int, int]:
@@ -338,6 +369,7 @@ class TickNeoOverlayApp:
         self._hotkey_thread: threading.Thread | None = None
         self._hotkey_stop = threading.Event()
         self._active_hotkey = ""
+        self._ui_queue: queue.Queue = queue.Queue()
 
         # Khởi tạo clipboard ban đầu để không bật nút ngay khi vừa mở app
         self._last_clip = self._read_clipboard()
@@ -346,11 +378,31 @@ class TickNeoOverlayApp:
         self._sync_bubble_visibility()
         self._restart_hotkey_listener()
 
-        # Vòng lặp nhẹ kiểm tra clipboard (450ms), fullscreen (1.5s), báo thức (2.5s), đồng bộ settings/badge (10s)
+        # Vòng lặp rút hàng đợi UI an toàn (160ms), clipboard (450ms), fullscreen (1.5s), báo thức (2.5s), đồng bộ settings/badge (10s)
+        self.root.after(160, self._drain_ui_queue)
         self.root.after(450, self._poll_clipboard)
         self.root.after(1500, self._poll_fullscreen)
         self.root.after(2500, self._poll_alerts)
         self.root.after(10000, self._poll_remote_state)
+
+    def _enqueue_ui(self, fn) -> None:
+        """Đưa callback UI vào hàng đợi an toàn đa luồng (tránh gọi root.after từ thread phụ)."""
+        try:
+            self._ui_queue.put_nowait(fn)
+        except Exception:
+            pass
+
+    def _drain_ui_queue(self) -> None:
+        for _ in range(25):
+            try:
+                fn = self._ui_queue.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                fn()
+            except Exception:
+                pass
+        self.root.after(160, self._drain_ui_queue)
 
     def _load_app_icons(self) -> None:
         """Nạp logo TickNeo thật (icon-192.png) cho mọi cửa sổ Tkinter (bỏ icon lông vũ mặc định)."""
@@ -410,16 +462,16 @@ class TickNeoOverlayApp:
 
         if count != self.badge_count:
             self.badge_count = count
-            self._redraw_bubble()
+            self._enqueue_ui(self._redraw_bubble)
 
     def _poll_remote_state(self) -> None:
         def worker():
             old_hk = self.settings.get("quick_hotkey", "Ctrl+Alt+T")
             self._refresh_remote_state()
             new_hk = self.settings.get("quick_hotkey", "Ctrl+Alt+T")
-            self.root.after(0, self._sync_bubble_visibility)
+            self._enqueue_ui(self._sync_bubble_visibility)
             if new_hk != old_hk:
-                self.root.after(0, self._restart_hotkey_listener)
+                self._enqueue_ui(self._restart_hotkey_listener)
 
         threading.Thread(target=worker, daemon=True).start()
         self.root.after(10000, self._poll_remote_state)
@@ -646,7 +698,7 @@ class TickNeoOverlayApp:
                 # PeekMessageW non-blocking để dễ dừng sạch khi đổi hotkey
                 if user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
                     if msg.message == WM_HOTKEY and msg.wParam == hk_id:
-                        self.root.after(0, lambda: self.open_quick_capture(self._read_clipboard()))
+                        self._enqueue_ui(lambda: self.open_quick_capture(self._read_clipboard()))
                 else:
                     time.sleep(0.06)
         finally:
@@ -1234,11 +1286,12 @@ class TickNeoOverlayApp:
                             "quick_last_project": proj,
                         })
                     self._refresh_remote_state()
-                    self.root.after(0, lambda: (win.destroy() if win.winfo_exists() else None))
+                    self._enqueue_ui(lambda: (win.destroy() if win.winfo_exists() else None))
                 except Exception as exc:
-                    self.root.after(0, lambda: (
-                        status_lbl.configure(text=f"❌ Lỗi lưu: {exc}", fg="#f43f5e"),
-                        btn_save.configure(state="normal", text="✅ Lưu vào TickNeo (Enter)"),
+                    err_msg = str(exc)
+                    self._enqueue_ui(lambda m=err_msg: (
+                        status_lbl.configure(text=f"❌ Lỗi lưu: {m}", fg="#f43f5e") if status_lbl.winfo_exists() else None,
+                        btn_save.configure(state="normal", text="✅ Lưu vào TickNeo (Enter)") if btn_save.winfo_exists() else None,
                     ))
 
             threading.Thread(target=worker, daemon=True).start()
@@ -1260,8 +1313,7 @@ class TickNeoOverlayApp:
         win.bind("<Control-Return>", do_save)
         ent_title.bind("<Return>", do_save)
 
-        win.lift()
-        win.focus_force()
+        _force_window_topmost(win)
         ent_title.focus_set()
         ent_title.icursor("end")
 
@@ -1272,12 +1324,12 @@ class TickNeoOverlayApp:
                 res = _api_call(self.base_url, "/api/alerts/pending", timeout=2.5)
                 alerts = res.get("alerts") or []
                 for al in alerts:
-                    self.root.after(0, lambda a=al: self.show_alarm_popup(a))
+                    self._enqueue_ui(lambda a=al: self.show_alarm_popup(a))
             except Exception:
                 pass
 
         threading.Thread(target=worker, daemon=True).start()
-        self.root.after(2500, self._poll_alerts)
+        self.root.after(2000, self._poll_alerts)
 
     def _play_alarm_sound(self) -> None:
         def beep_worker():
@@ -1289,12 +1341,17 @@ class TickNeoOverlayApp:
                     return
                 except Exception:
                     pass
-            try:
-                self.root.after(0, self.root.bell)
-            except Exception:
-                pass
+            self._enqueue_ui(self.root.bell)
 
         threading.Thread(target=beep_worker, daemon=True).start()
+
+    def _mark_notif_read_async(self, notif_id: str) -> None:
+        if not notif_id:
+            return
+        threading.Thread(
+            target=lambda: _api_call(self.base_url, "/api/notifications/read", {"id": notif_id, "read": True}),
+            daemon=True,
+        ).start()
 
     def show_alarm_popup(self, alert: dict[str, Any]) -> None:
         """Hiển thị Thẻ Báo Thức nổi bật trên cùng mọi ứng dụng + phát tiếng chuông."""
@@ -1383,23 +1440,33 @@ class TickNeoOverlayApp:
         ftr.pack(fill="x", side="bottom", pady=(6, 0))
 
         task_id = str(alert.get("id") or "")
+        notif_id = str(alert.get("notif_id") or "")
         is_test = bool(alert.get("is_test")) or task_id == "__test__"
 
+        def close_popup() -> None:
+            self._mark_notif_read_async(notif_id)
+            if aw.winfo_exists():
+                aw.destroy()
+
         def mark_done() -> None:
+            self._mark_notif_read_async(notif_id)
             if not is_test and task_id:
                 threading.Thread(
                     target=lambda: (_api_call(self.base_url, "/api/daily/toggle", {"id": task_id, "done": True}), self._refresh_remote_state()),
                     daemon=True,
                 ).start()
-            aw.destroy()
+            if aw.winfo_exists():
+                aw.destroy()
 
         def snooze(mins: int) -> None:
+            self._mark_notif_read_async(notif_id)
             if not is_test and task_id:
                 threading.Thread(
                     target=lambda: (_api_call(self.base_url, "/api/daily/snooze", {"id": task_id, "minutes": mins}), self._refresh_remote_state()),
                     daemon=True,
                 ).start()
-            aw.destroy()
+            if aw.winfo_exists():
+                aw.destroy()
 
         tk.Button(
             ftr, text="✅ Đánh dấu xong", command=mark_done,
@@ -1420,12 +1487,13 @@ class TickNeoOverlayApp:
         ).pack(side="left", padx=(6, 0))
 
         tk.Button(
-            ftr, text="Đóng", command=aw.destroy,
+            ftr, text="Đóng", command=close_popup,
             font=("Segoe UI", 10), bg="#334155", fg="#e2e8f0",
             relief="flat", padx=12, pady=7, cursor="hand2",
         ).pack(side="right")
 
-        aw.bind("<Escape>", lambda _e: aw.destroy())
+        aw.bind("<Escape>", lambda _e: close_popup())
+        aw.protocol("WM_DELETE_WINDOW", close_popup)
 
         # Hiệu ứng nhấp nháy viền vàng <-> đỏ 6 nhịp để cực kỳ bắt mắt
         def pulse(step: int = 0) -> None:
@@ -1437,8 +1505,8 @@ class TickNeoOverlayApp:
             aw.after(380, lambda: pulse(step + 1))
 
         pulse(0)
-        aw.lift()
-        aw.focus_force()
+        _force_window_topmost(aw)
+        aw.after(120, lambda: _force_window_topmost(aw))
 
     def show_briefing_popup(self, briefing: dict[str, Any]) -> None:
         """Thẻ nổi Điểm tin sáng TickNeo (tổng hợp Quá hạn, Hôm nay, TickAI Làm ngay)."""
@@ -1522,9 +1590,18 @@ class TickNeoOverlayApp:
         ftr = tk.Frame(body, bg="#0b1120")
         ftr.pack(fill="x", side="bottom", pady=(8, 0))
 
+        notif_id = str(briefing.get("notif_id") or "")
+
+        def close_briefing() -> None:
+            self._mark_notif_read_async(notif_id)
+            if bw.winfo_exists():
+                bw.destroy()
+
         def open_app_and_close() -> None:
+            self._mark_notif_read_async(notif_id)
             self._show_main_window()
-            bw.destroy()
+            if bw.winfo_exists():
+                bw.destroy()
 
         tk.Button(
             ftr, text="🪟 Mở TickNeo ngay", command=open_app_and_close,
@@ -1532,14 +1609,15 @@ class TickNeoOverlayApp:
             relief="flat", padx=14, pady=7, cursor="hand2",
         ).pack(side="left")
         tk.Button(
-            ftr, text="Đóng", command=bw.destroy,
+            ftr, text="Đóng", command=close_briefing,
             font=("Segoe UI", 10), bg="#334155", fg="#e2e8f0",
             relief="flat", padx=14, pady=7, cursor="hand2",
         ).pack(side="right")
 
-        bw.bind("<Escape>", lambda _e: bw.destroy())
-        bw.lift()
-        bw.focus_force()
+        bw.bind("<Escape>", lambda _e: close_briefing())
+        bw.protocol("WM_DELETE_WINDOW", close_briefing)
+        _force_window_topmost(bw)
+        bw.after(120, lambda: _force_window_topmost(bw))
 
     def run(self) -> None:
         self.root.mainloop()

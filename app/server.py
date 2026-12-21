@@ -31,11 +31,17 @@ from app.config import (
 from app.daily_store import (
     add_daily_folder,
     add_daily_task,
+    clear_notifications,
     delete_daily_folder,
     delete_daily_task,
+    delete_notification,
     get_daily_fingerprint,
+    get_notifications_fingerprint,
     load_daily_folders,
     load_daily_tasks,
+    load_notifications,
+    mark_all_notifications_read,
+    mark_notification_read,
     pop_overlay_alerts,
     pop_recent_alerts,
     push_morning_briefing,
@@ -357,11 +363,54 @@ def api_get_tasks(workspace: str = "all"):
 
 @api.get("/api/tasks/watch")
 def api_watch_tasks():
+    notifs = load_notifications()
     return {
         **get_watched_fingerprint(),
         "daily_fingerprint": get_daily_fingerprint(),
+        "notif_fingerprint": get_notifications_fingerprint(),
+        "unread_notifications": sum(1 for n in notifs if not n.get("read")),
         "alerts": pop_recent_alerts(),
     }
+
+
+@api.get("/api/notifications")
+def api_get_notifications():
+    items = load_notifications()
+    unread = sum(1 for n in items if not n.get("read"))
+    return {"items": items, "unread": unread}
+
+
+class NotifReadRequest(BaseModel):
+    id: str
+    read: bool = True
+
+
+class NotifDeleteRequest(BaseModel):
+    id: str
+
+
+class NotifClearRequest(BaseModel):
+    only_read: bool = False
+
+
+@api.post("/api/notifications/read")
+def api_read_notification(req: NotifReadRequest):
+    return mark_notification_read(req.id, req.read)
+
+
+@api.post("/api/notifications/read-all")
+def api_read_all_notifications():
+    return mark_all_notifications_read()
+
+
+@api.post("/api/notifications/delete")
+def api_delete_notification(req: NotifDeleteRequest):
+    return delete_notification(req.id)
+
+
+@api.post("/api/notifications/clear")
+def api_clear_notifications(req: NotifClearRequest):
+    return clear_notifications(req.only_read)
 
 
 @api.get("/api/alerts/pending")

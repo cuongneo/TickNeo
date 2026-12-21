@@ -37,6 +37,7 @@ SETTINGS_FILE = APPDATA_DIR / "settings.json"
 HISTORY_FILE = APPDATA_DIR / "history.json"
 DAILY_FILE = APPDATA_DIR / "daily-tasks.json"
 DAILY_FOLDERS_FILE = APPDATA_DIR / "daily-folders.json"
+NOTIFICATIONS_FILE = APPDATA_DIR / "notifications.json"
 
 
 def _migrate_legacy_if_needed() -> None:

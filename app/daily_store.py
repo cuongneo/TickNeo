@@ -11,14 +11,114 @@ import threading
 import time
 import uuid
 
-from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, load_settings, save_settings
+from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, NOTIFICATIONS_FILE, load_settings, save_settings
 
 DEFAULT_DAILY_FOLDERS = ["Công ty", "Cá nhân"]
 
 _DAILY_LOCK = threading.Lock()
+_NOTIF_LOCK = threading.Lock()
 _REMINDER_STARTED = False
 _RECENT_ALERTS: list[dict] = []
 _OVERLAY_ALERTS: list[dict] = []
+
+
+def get_notifications_fingerprint() -> str:
+    try:
+        st = NOTIFICATIONS_FILE.stat()
+        return f"notif:{int(st.st_mtime_ns)}:{st.st_size}"
+    except Exception:
+        return "notif:0:0"
+
+
+def load_notifications() -> list[dict]:
+    with _NOTIF_LOCK:
+        try:
+            if NOTIFICATIONS_FILE.exists():
+                data = json.loads(NOTIFICATIONS_FILE.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return data
+        except Exception:
+            pass
+        return []
+
+
+def save_notifications(items: list[dict]) -> list[dict]:
+    trimmed = items[:80]
+    with _NOTIF_LOCK:
+        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
+        NOTIFICATIONS_FILE.write_text(json.dumps(trimmed, ensure_ascii=False, indent=2), encoding="utf-8")
+        return trimmed
+
+
+def record_notification(alert: dict) -> dict:
+    """Lưu thông báo vào Trung tâm Thông báo (notifications.json) và gắn notif_id."""
+    kind = str(alert.get("kind") or ("test" if alert.get("is_test") else "reminder"))
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    notif_id = f"nt_{uuid.uuid4().hex[:8]}"
+    entry = {
+        "notif_id": notif_id,
+        "task_id": str(alert.get("id") or ""),
+        "kind": kind,
+        "title": str(alert.get("title") or "Thông báo TickNeo"),
+        "note": str(alert.get("note") or ""),
+        "folder": str(alert.get("folder") or ""),
+        "due_date": str(alert.get("due_date") or ""),
+        "due_time": str(alert.get("due_time") or datetime.now().strftime("%H:%M")),
+        "priority": str(alert.get("priority") or "medium"),
+        "is_test": bool(alert.get("is_test")),
+        "read": False,
+        "created_at": now_iso,
+    }
+    if kind == "briefing":
+        entry["date"] = str(alert.get("date") or datetime.now().strftime("%d/%m/%Y"))
+        entry["overdue_count"] = int(alert.get("overdue_count", 0))
+        entry["today_count"] = int(alert.get("today_count", 0))
+        entry["ai_urgent_count"] = int(alert.get("ai_urgent_count", 0))
+        entry["highlights"] = list(alert.get("highlights") or [])
+    items = load_notifications()
+    items.insert(0, entry)
+    save_notifications(items)
+    return entry
+
+
+def mark_notification_read(notif_id: str, read: bool = True) -> dict:
+    items = load_notifications()
+    found = False
+    for it in items:
+        if it.get("notif_id") == notif_id:
+            it["read"] = bool(read)
+            found = True
+            break
+    if found:
+        save_notifications(items)
+    unread = sum(1 for x in items if not x.get("read"))
+    return {"ok": True, "items": items, "unread": unread}
+
+
+def mark_all_notifications_read() -> dict:
+    items = load_notifications()
+    for it in items:
+        it["read"] = True
+    save_notifications(items)
+    return {"ok": True, "items": items, "unread": 0}
+
+
+def delete_notification(notif_id: str) -> dict:
+    items = [it for it in load_notifications() if it.get("notif_id") != notif_id]
+    save_notifications(items)
+    unread = sum(1 for x in items if not x.get("read"))
+    return {"ok": True, "items": items, "unread": unread}
+
+
+def clear_notifications(only_read: bool = False) -> dict:
+    items = load_notifications()
+    if only_read:
+        items = [it for it in items if not it.get("read")]
+    else:
+        items = []
+    save_notifications(items)
+    unread = sum(1 for x in items if not x.get("read"))
+    return {"ok": True, "items": items, "unread": unread}
 
 
 def get_daily_fingerprint() -> str:
@@ -341,6 +441,7 @@ def push_test_alert() -> dict:
     now_t = datetime.now().strftime("%H:%M")
     sample = {
         "id": "__test__",
+        "kind": "test",
         "title": "Thử thông báo nhắc lịch TickNeo",
         "note": "Khi đến đúng ngày giờ nhắc, thẻ nổi này sẽ bật đè lên mọi ứng dụng kèm tiếng chuông để anh không bao giờ bỏ lỡ việc!",
         "due_date": datetime.now().strftime("%Y-%m-%d"),
@@ -349,8 +450,10 @@ def push_test_alert() -> dict:
         "priority": "high",
         "is_test": True,
     }
-    _OVERLAY_ALERTS.append(sample)
-    _RECENT_ALERTS.append({"id": sample["id"], "title": sample["title"], "time": now_t})
+    rec = record_notification(sample)
+    sample["notif_id"] = rec["notif_id"]
+    _OVERLAY_ALERTS.append(dict(sample))
+    _RECENT_ALERTS.append(dict(sample))
     _send_os_notification("⏰ TickNeo — Thử thông báo nhắc lịch", sample["title"])
     return sample
 
@@ -411,7 +514,10 @@ def build_morning_briefing_payload(is_test: bool = False) -> dict:
 
 def push_morning_briefing(is_test: bool = False) -> dict:
     payload = build_morning_briefing_payload(is_test=is_test)
-    _OVERLAY_ALERTS.append(payload)
+    rec = record_notification(payload)
+    payload["notif_id"] = rec["notif_id"]
+    _OVERLAY_ALERTS.append(dict(payload))
+    _RECENT_ALERTS.append(dict(payload))
     summary = (
         f"Quá hạn: {payload['overdue_count']} · Hôm nay: {payload['today_count']} · "
         f"TickAI làm ngay: {payload['ai_urgent_count']}"
@@ -451,6 +557,7 @@ def start_reminder_loop() -> None:
                             changed = True
                             alert_payload = {
                                 "id": item["id"],
+                                "kind": "reminder",
                                 "title": item["title"],
                                 "note": item.get("note", ""),
                                 "due_date": d_str,
@@ -459,8 +566,10 @@ def start_reminder_loop() -> None:
                                 "priority": item.get("priority", "medium"),
                                 "is_test": False,
                             }
-                            _RECENT_ALERTS.append({"id": item["id"], "title": item["title"], "time": t_str})
-                            _OVERLAY_ALERTS.append(alert_payload)
+                            rec = record_notification(alert_payload)
+                            alert_payload["notif_id"] = rec["notif_id"]
+                            _RECENT_ALERTS.append(dict(alert_payload))
+                            _OVERLAY_ALERTS.append(dict(alert_payload))
                             _send_os_notification("⏰ TickNeo — Đến giờ làm việc", item["title"])
                     if changed:
                         save_daily_tasks(items)
