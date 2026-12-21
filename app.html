@@ -334,25 +334,11 @@
     </div>
 
     <div class="auth-tabs">
-      <button class="auth-tab active" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
-      <button class="auth-tab" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
+      <button class="auth-tab active" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
+      <button class="auth-tab" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
     </div>
 
-    <div id="authPaneToken">
-      <p style="font-size:13px;color:var(--muted);margin-top:0;">Kết nối trực tiếp bằng <b>GitHub Secret Gist</b> cá nhân của bạn (hoặc quét <b>mã QR</b> trong ứng dụng TickNeo trên Windows / macOS).</p>
-      <div class="form-row">
-        <label>Gist ID cá nhân</label>
-        <input id="inGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6...">
-      </div>
-      <div class="form-row">
-        <label>GitHub Token (chỉ cần quyền gist)</label>
-        <input id="inToken" type="password" placeholder="ghp_... hoặc github_pat_...">
-      </div>
-      <button class="primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveManualAuth()">🔗 Kết nối kho Gist cá nhân</button>
-      <div class="auth-note">🛡️ Token chỉ lưu cục bộ trong trình duyệt máy này và gọi thẳng GitHub API — không đi qua bất kỳ máy chủ trung gian nào.</div>
-    </div>
-
-    <div id="authPaneOwner" style="display:none;">
+    <div id="authPaneOwner">
       <p style="font-size:13px;color:var(--muted);margin-top:0;">Dành cho tài khoản Cloud đã được cấp riêng. Bắt buộc nhập đủ <b>ID và Mật khẩu</b>.</p>
       <div class="form-row">
         <label>ID tài khoản</label>
@@ -365,6 +351,20 @@
       <div class="auth-err" id="authErrBox"></div>
       <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:10px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
       <div class="auth-note">🛡️ Xác thực trực tiếp trên Cloudflare Worker (không lưu mật khẩu/token trong mã nguồn web). Tự động khóa IP 15 phút nếu nhập sai quá 5 lần.</div>
+    </div>
+
+    <div id="authPaneToken" style="display:none;">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Kết nối trực tiếp bằng <b>GitHub Secret Gist</b> cá nhân của bạn (hoặc quét <b>mã QR</b> trong ứng dụng TickNeo trên Windows / macOS).</p>
+      <div class="form-row">
+        <label>Gist ID cá nhân</label>
+        <input id="inGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6...">
+      </div>
+      <div class="form-row">
+        <label>GitHub Token (chỉ cần quyền gist)</label>
+        <input id="inToken" type="password" placeholder="ghp_... hoặc github_pat_...">
+      </div>
+      <button class="primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveManualAuth()">🔗 Kết nối kho Gist cá nhân</button>
+      <div class="auth-note">🛡️ Token chỉ lưu cục bộ trong trình duyệt máy này và gọi thẳng GitHub API — không đi qua bất kỳ máy chủ trung gian nào.</div>
     </div>
 
     <a href="./" style="display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
