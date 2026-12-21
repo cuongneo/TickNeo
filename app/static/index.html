@@ -1820,7 +1820,7 @@
                   <div class="d-title"><span class="badge prio-red">${escapeHtml(t.id)}</span> ${escapeHtml(t.title)}</div>
                   <div class="d-meta">
                     <span class="badge type-duyet">${escapeHtml(shortProjLabel(t.projectName || ""))}</span>
-                    <span class="badge ${typeClass(t.type || "")}">${escapeHtml(t.type || "")}</span>
+                    <span class="badge ${typeBadgeClass(t.type || "")}">${escapeHtml(t.type || "")}</span>
                   </div>
                   ${t.guide ? `<div class="d-note">${escapeHtml(t.guide.slice(0, 180))}${t.guide.length > 180 ? "..." : ""}</div>` : ""}
                 </div>
