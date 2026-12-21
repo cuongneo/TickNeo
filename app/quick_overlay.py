@@ -8,6 +8,7 @@ và hoạt động an toàn trên macOS (Bong bóng nổi + Clipboard + Quick Ca
 """
 from __future__ import annotations
 
+import calendar
 import ctypes
 import datetime
 import json
@@ -119,6 +120,55 @@ def _is_foreground_fullscreen() -> bool:
         )
     except Exception:
         return False
+
+
+def _iso_to_dmy(iso_str: str) -> str:
+    s = (iso_str or "").strip()
+    if not s:
+        return ""
+    try:
+        dt = datetime.datetime.strptime(s, "%Y-%m-%d").date()
+        return dt.strftime("%d/%m/%Y")
+    except Exception:
+        return s
+
+
+def _dmy_to_iso(dmy_str: str) -> str:
+    s = (dmy_str or "").strip()
+    if not s:
+        return ""
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d/%m/%y"):
+        try:
+            dt = datetime.datetime.strptime(s, fmt).date()
+            return dt.strftime("%Y-%m-%d")
+        except Exception:
+            pass
+    return s
+
+
+def _parse_dmy_date(dmy_str: str) -> datetime.date:
+    iso = _dmy_to_iso(dmy_str)
+    try:
+        return datetime.datetime.strptime(iso, "%Y-%m-%d").date()
+    except Exception:
+        return datetime.date.today()
+
+
+def _parse_hm(hm_str: str) -> tuple[int, int]:
+    s = (hm_str or "").strip()
+    m = re.match(r"^(\d{1,2}):(\d{1,2})$", s)
+    if m:
+        hh, mm = int(m.group(1)), int(m.group(2))
+        if 0 <= hh <= 23 and 0 <= mm <= 59:
+            return hh, mm
+    now = datetime.datetime.now()
+    # Làm tròn lên mốc 5 phút gần nhất để gợi ý tiện tay
+    mm = ((now.minute // 5) + 1) * 5
+    hh = now.hour
+    if mm >= 60:
+        mm = 0
+        hh = (hh + 1) % 24
+    return hh, mm
 
 
 def smart_parse_text(raw: str) -> dict[str, str]:
@@ -826,13 +876,257 @@ class TickNeoOverlayApp:
         d_row2 = tk.Frame(opts_daily, bg="#0b1120")
         d_row2.pack(fill="x")
         tk.Label(d_row2, text="Ngày nhắc:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
-        date_var = tk.StringVar(value=parsed["due_date"] or datetime.date.today().isoformat())
-        tk.Entry(d_row2, textvariable=date_var, width=13, font=("Segoe UI", 10), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 14), ipady=3)
+        init_dmy = _iso_to_dmy(parsed["due_date"] or datetime.date.today().isoformat())
+        date_var = tk.StringVar(value=init_dmy)
+        date_wrap = tk.Frame(d_row2, bg="#162036", highlightbackground="#334155", highlightthickness=1)
+        date_wrap.pack(side="left", padx=(6, 14))
+        ent_date = tk.Entry(
+            date_wrap, textvariable=date_var, width=11, font=("Segoe UI", 10),
+            bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat", cursor="hand2",
+        )
+        ent_date.pack(side="left", padx=(6, 2), ipady=3)
+        btn_cal = tk.Button(
+            date_wrap, text="📅", font=("Segoe UI", 9), bg="#1e293b", fg="#f5c96b",
+            activebackground="#334155", activeforeground="#f5c96b", relief="flat", padx=6, pady=2, cursor="hand2",
+        )
+        btn_cal.pack(side="left")
 
         tk.Label(d_row2, text="Giờ nhắc:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
         time_var = tk.StringVar(value=parsed["due_time"])
-        tk.Entry(d_row2, textvariable=time_var, width=8, font=("Segoe UI", 10), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 0), ipady=3)
-        tk.Label(d_row2, text="(VD: 14:30)", font=("Segoe UI", 8), fg="#64748b", bg="#0b1120").pack(side="left", padx=(6, 0))
+        time_wrap = tk.Frame(d_row2, bg="#162036", highlightbackground="#334155", highlightthickness=1)
+        time_wrap.pack(side="left", padx=(6, 0))
+        ent_time = tk.Entry(
+            time_wrap, textvariable=time_var, width=7, font=("Segoe UI", 10),
+            bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat", cursor="hand2",
+        )
+        ent_time.pack(side="left", padx=(6, 2), ipady=3)
+        btn_clk = tk.Button(
+            time_wrap, text="⏰", font=("Segoe UI", 9), bg="#1e293b", fg="#f5c96b",
+            activebackground="#334155", activeforeground="#f5c96b", relief="flat", padx=6, pady=2, cursor="hand2",
+        )
+        btn_clk.pack(side="left")
+        tk.Label(d_row2, text="(bấm chọn / lăn chuột)", font=("Segoe UI", 8), fg="#64748b", bg="#0b1120").pack(side="left", padx=(6, 0))
+
+        picker_ref: dict[str, tk.Toplevel | None] = {"win": None}
+
+        def close_picker() -> None:
+            pw = picker_ref.get("win")
+            if pw is not None and pw.winfo_exists():
+                try:
+                    pw.destroy()
+                except Exception:
+                    pass
+            picker_ref["win"] = None
+
+        def open_calendar_picker(_ev=None) -> None:
+            close_picker()
+            sel_date = _parse_dmy_date(date_var.get())
+            cur_y, cur_m = [sel_date.year], [sel_date.month]
+            today_d = datetime.date.today()
+
+            pw = tk.Toplevel(win)
+            pw.overrideredirect(True)
+            pw.attributes("-topmost", True)
+            pw.configure(bg="#f5c96b")
+            picker_ref["win"] = pw
+
+            px = date_wrap.winfo_rootx()
+            py = date_wrap.winfo_rooty() + date_wrap.winfo_height() + 4
+            sw_s, sh_s = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+            pw.geometry(f"+{min(px, sw_s - 285)}+{min(py, sh_s - 310)}")
+
+            box = tk.Frame(pw, bg="#0f172a", padx=10, pady=10)
+            box.pack(padx=1, pady=1)
+
+            nav = tk.Frame(box, bg="#0f172a")
+            nav.pack(fill="x", pady=(0, 6))
+            lbl_ym = tk.Label(nav, text="", font=("Segoe UI", 10, "bold"), fg="#f5c96b", bg="#0f172a")
+
+            grid_frame = tk.Frame(box, bg="#0f172a")
+            grid_frame.pack()
+
+            def pick_date(d: datetime.date | None) -> None:
+                date_var.set(d.strftime("%d/%m/%Y") if d else "")
+                close_picker()
+
+            def render_month() -> None:
+                lbl_ym.configure(text=f"Tháng {cur_m[0]:02d} / {cur_y[0]}")
+                for ch in grid_frame.winfo_children():
+                    ch.destroy()
+                for ci, wd in enumerate(("T2", "T3", "T4", "T5", "T6", "T7", "CN")):
+                    tk.Label(
+                        grid_frame, text=wd, width=3, font=("Segoe UI", 8, "bold"),
+                        fg="#f59e0b" if ci == 6 else "#94a3b8", bg="#0f172a",
+                    ).grid(row=0, column=ci, padx=2, pady=(0, 4))
+                weeks = calendar.Calendar(firstweekday=0).monthdayscalendar(cur_y[0], cur_m[0])
+                for ri, wk in enumerate(weeks, start=1):
+                    for ci, day_num in enumerate(wk):
+                        if day_num == 0:
+                            tk.Label(grid_frame, text="", width=3, bg="#0f172a").grid(row=ri, column=ci, padx=2, pady=2)
+                            continue
+                        d_obj = datetime.date(cur_y[0], cur_m[0], day_num)
+                        is_sel = (d_obj == sel_date)
+                        is_td = (d_obj == today_d)
+                        bg_c = "#f5c96b" if is_sel else ("#1e3a5f" if is_td else "#162036")
+                        fg_c = "#0b1120" if is_sel else ("#38bdf8" if is_td else "#f8fafc")
+                        tk.Button(
+                            grid_frame, text=str(day_num), width=3,
+                            font=("Segoe UI", 9, "bold" if (is_sel or is_td) else "normal"),
+                            bg=bg_c, fg=fg_c, activebackground="#f5c96b", activeforeground="#0b1120",
+                            relief="flat", pady=2, cursor="hand2",
+                            command=lambda dd=d_obj: pick_date(dd),
+                        ).grid(row=ri, column=ci, padx=2, pady=2)
+
+            def shift_month(delta: int) -> None:
+                m = cur_m[0] + delta
+                y = cur_y[0]
+                if m < 1:
+                    m, y = 12, y - 1
+                elif m > 12:
+                    m, y = 1, y + 1
+                cur_m[0], cur_y[0] = m, y
+                render_month()
+
+            tk.Button(nav, text="◀", command=lambda: shift_month(-1), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f8fafc", relief="flat", padx=7, cursor="hand2").pack(side="left")
+            lbl_ym.pack(side="left", expand=True)
+            tk.Button(nav, text="▶", command=lambda: shift_month(1), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f8fafc", relief="flat", padx=7, cursor="hand2").pack(side="right")
+
+            quick_r = tk.Frame(box, bg="#0f172a")
+            quick_r.pack(fill="x", pady=(8, 0))
+            for txt, d_val in (
+                ("Hôm nay", today_d),
+                ("Ngày mai", today_d + datetime.timedelta(days=1)),
+                ("+7 ngày", today_d + datetime.timedelta(days=7)),
+                ("Xóa", None),
+            ):
+                tk.Button(
+                    quick_r, text=txt, command=lambda dd=d_val: pick_date(dd),
+                    font=("Segoe UI", 8, "bold"), bg="#1e293b", fg="#f5c96b" if d_val else "#94a3b8",
+                    relief="flat", padx=6, pady=3, cursor="hand2",
+                ).pack(side="left", padx=(0, 4))
+            tk.Button(
+                quick_r, text="✕", command=close_picker,
+                font=("Segoe UI", 8, "bold"), bg="#334155", fg="#e2e8f0",
+                relief="flat", padx=6, pady=3, cursor="hand2",
+            ).pack(side="right")
+
+            render_month()
+            pw.bind("<Escape>", lambda _e: close_picker())
+
+        def open_time_picker(_ev=None) -> None:
+            close_picker()
+            hh0, mm0 = _parse_hm(time_var.get())
+            st = {"h": hh0, "m": mm0}
+
+            pw = tk.Toplevel(win)
+            pw.overrideredirect(True)
+            pw.attributes("-topmost", True)
+            pw.configure(bg="#f5c96b")
+            picker_ref["win"] = pw
+
+            px = time_wrap.winfo_rootx() - 40
+            py = time_wrap.winfo_rooty() + time_wrap.winfo_height() + 4
+            sw_s, sh_s = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+            pw.geometry(f"+{max(12, min(px, sw_s - 270))}+{min(py, sh_s - 290)}")
+
+            box = tk.Frame(pw, bg="#0f172a", padx=12, pady=10)
+            box.pack(padx=1, pady=1)
+
+            tk.Label(box, text="⏰ Chọn giờ (lăn chuột lên/xuống)", font=("Segoe UI", 9, "bold"), fg="#f5c96b", bg="#0f172a").pack(pady=(0, 8))
+
+            cols = tk.Frame(box, bg="#0f172a")
+            cols.pack()
+
+            lbl_h = tk.Label(cols, text=f"{st['h']:02d}", width=3, font=("Segoe UI", 20, "bold"), fg="#ffffff", bg="#162036", pady=4)
+            lbl_m = tk.Label(cols, text=f"{st['m']:02d}", width=3, font=("Segoe UI", 20, "bold"), fg="#ffffff", bg="#162036", pady=4)
+
+            def sync_hm(write_back: bool = True) -> None:
+                lbl_h.configure(text=f"{st['h']:02d}")
+                lbl_m.configure(text=f"{st['m']:02d}")
+                if write_back:
+                    time_var.set(f"{st['h']:02d}:{st['m']:02d}")
+
+            def step_h(delta: int) -> None:
+                st["h"] = (st["h"] + delta) % 24
+                sync_hm()
+
+            def step_m(delta: int) -> None:
+                total = (st["h"] * 60 + st["m"] + delta) % (24 * 60)
+                st["h"], st["m"] = total // 60, total % 60
+                sync_hm()
+
+            def wheel_h(ev) -> None:
+                step_h(1 if ev.delta > 0 else -1)
+
+            def wheel_m(ev) -> None:
+                step_m(5 if ev.delta > 0 else -5)
+
+            # Cột Giờ
+            ch = tk.Frame(cols, bg="#0f172a")
+            ch.pack(side="left", padx=6)
+            tk.Label(ch, text="Giờ", font=("Segoe UI", 8), fg="#94a3b8", bg="#0f172a").pack()
+            tk.Button(ch, text="▲", command=lambda: step_h(1), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f5c96b", relief="flat", width=5, cursor="hand2").pack(pady=(2, 3))
+            lbl_h.pack(in_=ch)
+            tk.Button(ch, text="▼", command=lambda: step_h(-1), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f5c96b", relief="flat", width=5, cursor="hand2").pack(pady=(3, 0))
+            for w_item in (ch, lbl_h):
+                w_item.bind("<MouseWheel>", wheel_h)
+
+            tk.Label(cols, text=":", font=("Segoe UI", 20, "bold"), fg="#f5c96b", bg="#0f172a").pack(side="left", padx=2)
+
+            # Cột Phút
+            cm = tk.Frame(cols, bg="#0f172a")
+            cm.pack(side="left", padx=6)
+            tk.Label(cm, text="Phút", font=("Segoe UI", 8), fg="#94a3b8", bg="#0f172a").pack()
+            tk.Button(cm, text="▲", command=lambda: step_m(5), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f5c96b", relief="flat", width=5, cursor="hand2").pack(pady=(2, 3))
+            lbl_m.pack(in_=cm)
+            tk.Button(cm, text="▼", command=lambda: step_m(-5), font=("Segoe UI", 9, "bold"), bg="#1e293b", fg="#f5c96b", relief="flat", width=5, cursor="hand2").pack(pady=(3, 0))
+            for w_item in (cm, lbl_m):
+                w_item.bind("<MouseWheel>", wheel_m)
+
+            # Hàng nút chọn nhanh
+            qr1 = tk.Frame(box, bg="#0f172a")
+            qr1.pack(fill="x", pady=(10, 4))
+
+            def add_from_now(mins: int) -> None:
+                dt = datetime.datetime.now() + datetime.timedelta(minutes=mins)
+                st["h"], st["m"] = dt.hour, dt.minute
+                date_var.set(dt.strftime("%d/%m/%Y"))
+                sync_hm()
+                close_picker()
+
+            for txt, mins in (("+15p", 15), ("+30p", 30), ("+1 giờ", 60)):
+                tk.Button(qr1, text=txt, command=lambda m=mins: add_from_now(m), font=("Segoe UI", 8, "bold"), bg="#1e293b", fg="#38bdf8", relief="flat", padx=8, pady=3, cursor="hand2").pack(side="left", padx=(0, 4))
+
+            qr2 = tk.Frame(box, bg="#0f172a")
+            qr2.pack(fill="x", pady=(0, 8))
+
+            def set_fixed(hh: int, mm: int) -> None:
+                st["h"], st["m"] = hh, mm
+                sync_hm()
+                close_picker()
+
+            for txt, hh, mm in (("09:00", 9, 0), ("14:00", 14, 0), ("20:00", 20, 0)):
+                tk.Button(qr2, text=txt, command=lambda h=hh, m=mm: set_fixed(h, m), font=("Segoe UI", 8), bg="#1e293b", fg="#cbd5e1", relief="flat", padx=8, pady=3, cursor="hand2").pack(side="left", padx=(0, 4))
+
+            act_r = tk.Frame(box, bg="#0f172a")
+            act_r.pack(fill="x")
+            tk.Button(act_r, text="Xóa giờ", command=lambda: (time_var.set(""), close_picker()), font=("Segoe UI", 8), bg="#1e293b", fg="#94a3b8", relief="flat", padx=8, pady=4, cursor="hand2").pack(side="left")
+            tk.Button(act_r, text="✅ Chọn", command=lambda: (sync_hm(), close_picker()), font=("Segoe UI", 9, "bold"), bg="#f5c96b", fg="#0b1120", relief="flat", padx=12, pady=4, cursor="hand2").pack(side="right")
+
+            pw.bind("<Escape>", lambda _e: close_picker())
+
+        def wheel_on_time_entry(ev) -> None:
+            hh, mm = _parse_hm(time_var.get())
+            delta = 5 if ev.delta > 0 else -5
+            total = (hh * 60 + mm + delta) % (24 * 60)
+            time_var.set(f"{total // 60:02d}:{total % 60:02d}")
+
+        btn_cal.configure(command=open_calendar_picker)
+        ent_date.bind("<Button-1>", open_calendar_picker)
+        btn_clk.configure(command=open_time_picker)
+        ent_time.bind("<Button-1>", open_time_picker)
+        ent_time.bind("<MouseWheel>", wheel_on_time_entry)
+        win.bind("<Destroy>", lambda _e: close_picker())
 
         # --- Options TickAI ---
         a_row1 = tk.Frame(opts_ai, bg="#0b1120")
@@ -900,7 +1194,7 @@ class TickNeoOverlayApp:
                         _api_call(self.base_url, "/api/daily/add", {
                             "title": title,
                             "note": note,
-                            "due_date": date_var.get().strip(),
+                            "due_date": _dmy_to_iso(date_var.get().strip()),
                             "due_time": time_var.get().strip(),
                             "priority": prio_map.get(d_prio_var.get(), "medium"),
                             "folder": fld,
