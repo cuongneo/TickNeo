@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -12,7 +13,7 @@ import uvicorn
 import webview
 
 from app.config import APP_TITLE
-from app.server import api
+from app.server import api, register_show_window_callback
 
 
 def _ensure_stdio() -> None:
@@ -123,8 +124,31 @@ class WindowBridge:
         return {"ok": bool(paths), "paths": paths}
 
 
+def _spawn_overlay(port: int) -> subprocess.Popen | None:
+    base_url = f"http://127.0.0.1:{port}"
+    try:
+        if getattr(sys, "frozen", False):
+            cmd = [sys.executable, "--overlay", base_url]
+        else:
+            cmd = [sys.executable, "-m", "app.main", "--overlay", base_url]
+        kwargs: dict = {}
+        if sys.platform == "win32":
+            kwargs["creationflags"] = 0x08000000
+        return subprocess.Popen(cmd, **kwargs)
+    except Exception:
+        return None
+
+
 def main() -> None:
     _ensure_stdio()
+    # Tiến trình con chạy Bong bóng nổi + Phím tắt toàn cục + Thêm nhanh
+    if "--overlay" in sys.argv:
+        idx = sys.argv.index("--overlay")
+        base_url = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else "http://127.0.0.1:8765"
+        from app.quick_overlay import run_quick_overlay
+        run_quick_overlay(base_url)
+        return
+
     port = _find_free_port()
     t = threading.Thread(target=_start_server, args=(port,), daemon=True)
     t.start()
@@ -140,8 +164,26 @@ def main() -> None:
         js_api=bridge,
     )
     bridge.set_window(win)
-    webview.start()
-    os._exit(0)
+
+    def _bring_to_front() -> None:
+        try:
+            win.restore()
+            win.show()
+        except Exception:
+            pass
+
+    register_show_window_callback(_bring_to_front)
+    overlay_proc = _spawn_overlay(port)
+
+    try:
+        webview.start()
+    finally:
+        if overlay_proc is not None:
+            try:
+                overlay_proc.terminate()
+            except Exception:
+                pass
+        os._exit(0)
 
 
 if __name__ == "__main__":

@@ -770,12 +770,14 @@
           <button id="btnAdd">➕ Thêm việc</button>
           <button id="btnWizard">🧙 Thiết lập AI</button>
           <button id="btnHistory">📜 Lịch sử</button>
+          <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay trên mọi thiết bị (Windows / macOS / iPhone)">☁️ Đồng bộ ngay</button>
           <button id="btnCloudSync">📱 iPhone / Cloud</button>
           <button id="btnSettings">⚙️ Cài đặt</button>
-          <button id="btnReload">🔄</button>
+          <button id="btnReload" title="Tải lại từ file cục bộ">🔄</button>
         </div>
 
         <div class="actions" id="dailyActions" style="display:none;">
+          <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay trên mọi thiết bị (Windows / macOS / iPhone)">☁️ Đồng bộ ngay</button>
           <button id="btnCloudSync2">📱 iPhone / Cloud</button>
           <button id="btnSettings2">⚙️ Cài đặt</button>
           <button id="btnReload2">🔄 Tải lại</button>
@@ -1053,7 +1055,7 @@
       <div class="form-row">
         <label>Phiên bản phần mềm</label>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span id="appVersionInfo" style="font-weight:600;">v2.1.0</span>
+          <span id="appVersionInfo" style="font-weight:600;">v2.2.0</span>
           <button id="btnCheckUpdate">🔍 Kiểm tra cập nhật</button>
         </div>
         <div id="updateStatus" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
@@ -1082,6 +1084,34 @@
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-size:13px;font-weight:600;">Tự đồng bộ file viec-data.js</span>
         <input type="checkbox" id="cfgSyncJs" class="chk" />
+      </div>
+      <div class="form-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;">
+        <label style="color:var(--gold);font-weight:700;">⚡ Thêm nhanh &amp; Bong bóng nổi (Zalo / Mọi app)</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+          <span style="font-size:13px;">Hiện Bong bóng nổi trên màn hình</span>
+          <input type="checkbox" id="cfgBubble" class="chk" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+          <span style="font-size:13px;">Tự ẩn bong bóng khi xem toàn màn hình</span>
+          <input type="checkbox" id="cfgAutoHideFs" class="chk" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+          <span style="font-size:13px;">Phím tắt thêm nhanh toàn cục</span>
+          <select id="cfgHotkey" style="width:auto;min-width:170px;">
+            <option value="Ctrl+Alt+T">Ctrl + Alt + T</option>
+            <option value="Ctrl+Shift+Space">Ctrl + Shift + Space</option>
+            <option value="Alt+Shift+T">Alt + Shift + T</option>
+            <option value="off">Tắt phím tắt</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+          <span style="font-size:13px;">Nút nổi khi Copy (Zalo / Web)</span>
+          <select id="cfgClipMode" style="width:auto;min-width:170px;">
+            <option value="double">Copy 2 lần nhanh (Ctrl+C ×2)</option>
+            <option value="always">Mỗi khi Copy chữ</option>
+            <option value="off">Tắt</option>
+          </select>
+        </div>
       </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-size:13px;font-weight:600;">Giao diện Sáng / Tối</span>
@@ -2580,6 +2610,10 @@
         document.getElementById("cfgStartup").checked = !!appInfo.startup_enabled;
         document.getElementById("cfgNotif").checked = appInfo.settings.notifications_enabled !== false;
         document.getElementById("cfgSyncJs").checked = appInfo.settings.auto_sync_js !== false;
+        document.getElementById("cfgBubble").checked = appInfo.settings.floating_bubble_enabled !== false;
+        document.getElementById("cfgAutoHideFs").checked = appInfo.settings.bubble_auto_hide_fullscreen !== false;
+        document.getElementById("cfgHotkey").value = appInfo.settings.quick_hotkey || "Ctrl+Alt+T";
+        document.getElementById("cfgClipMode").value = appInfo.settings.clipboard_mode || "double";
         document.getElementById("updateStatus").textContent = "";
 
         const wsList = appInfo.settings.workspaces || [];
@@ -2624,11 +2658,23 @@
       const md_path = document.getElementById("cfgMdPath").value.trim();
       const auto_sync_js = document.getElementById("cfgSyncJs").checked;
       const notifications_enabled = document.getElementById("cfgNotif").checked;
+      const floating_bubble_enabled = document.getElementById("cfgBubble").checked;
+      const bubble_auto_hide_fullscreen = document.getElementById("cfgAutoHideFs").checked;
+      const quick_hotkey = document.getElementById("cfgHotkey").value;
+      const clipboard_mode = document.getElementById("cfgClipMode").value;
       const enableStartup = document.getElementById("cfgStartup").checked;
       await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ md_path, auto_sync_js, notifications_enabled }),
+        body: JSON.stringify({
+          md_path,
+          auto_sync_js,
+          notifications_enabled,
+          floating_bubble_enabled,
+          bubble_auto_hide_fullscreen,
+          quick_hotkey,
+          clipboard_mode,
+        }),
       });
       await fetch("/api/startup", {
         method: "POST",
@@ -2679,19 +2725,37 @@
       if (!url) return;
       await fetch("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     };
-    document.getElementById("btnSyncNow").onclick = async () => {
-      const btn = document.getElementById("btnSyncNow");
-      btn.disabled = true; btn.textContent = "⏳ Đang đồng bộ...";
+    async function triggerCloudSyncAll(triggerBtn) {
+      const syncBtns = [
+        document.getElementById("btnQuickSync"),
+        document.getElementById("btnQuickSync2"),
+        document.getElementById("btnSyncNow"),
+      ].filter(Boolean);
+      const oldTexts = syncBtns.map((b) => b.textContent);
+      syncBtns.forEach((b) => { b.disabled = true; b.textContent = "⏳ Đang đồng bộ..."; });
       try {
         const r = await fetch("/api/cloud/sync", { method: "POST" });
         const d = await r.json();
-        await loadCloudModal();
+        if (document.getElementById("cloudModal").classList.contains("open")) {
+          await loadCloudModal();
+        }
         await loadAll();
-        showToast(d.ok ? "☁️ Đã đồng bộ xong cả 2 tab!" : ("⚠️ " + (d.error || "Lỗi đồng bộ")));
+        if (d.ok) {
+          showToast("☁️ Đã đồng bộ xong trên mọi nền tảng (Win / macOS / iPhone)!");
+        } else {
+          const msg = d.error || "Chưa kết nối Cloud Sync";
+          showToast("⚠️ " + msg);
+          if (/chưa bật|token|gist/i.test(msg)) openCloudModal();
+        }
+      } catch (e) {
+        showToast("❌ Lỗi đồng bộ Cloud: " + e.message);
       } finally {
-        btn.disabled = false; btn.textContent = "🔄 Đồng bộ ngay";
+        syncBtns.forEach((b, i) => { b.disabled = false; b.textContent = oldTexts[i]; });
       }
-    };
+    }
+    document.getElementById("btnQuickSync").onclick = () => triggerCloudSyncAll(document.getElementById("btnQuickSync"));
+    document.getElementById("btnQuickSync2").onclick = () => triggerCloudSyncAll(document.getElementById("btnQuickSync2"));
+    document.getElementById("btnSyncNow").onclick = () => triggerCloudSyncAll(document.getElementById("btnSyncNow"));
 
     // Phím tắt nhanh
     document.addEventListener("keydown", (e) => {

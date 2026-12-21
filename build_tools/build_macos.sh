@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="TickNeo"
-APP_VERSION="2.1.0"
+APP_VERSION="2.2.0"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJ_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -65,6 +65,11 @@ pyinstaller --noconfirm --clean --onedir --windowed \
   --hidden-import "uvicorn.protocols.websockets.auto" \
   --hidden-import "uvicorn.lifespan" \
   --hidden-import "uvicorn.lifespan.on" \
+  --hidden-import "PIL" \
+  --hidden-import "PIL.Image" \
+  --hidden-import "PIL.ImageDraw" \
+  --hidden-import "PIL.ImageFont" \
+  --hidden-import "PIL.ImageTk" \
   "app/main.py"
 
 # 4. Package drag-and-drop .dmg installer

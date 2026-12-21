@@ -64,6 +64,13 @@ api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 start_reminder_loop()
 
+_show_window_cb = None
+
+
+def register_show_window_callback(cb) -> None:
+    global _show_window_cb
+    _show_window_cb = cb
+
 
 class CompleteRequest(BaseModel):
     ids: list[str]
@@ -109,6 +116,16 @@ class SettingsRequest(BaseModel):
     workspaces: list[dict] | None = None
     active_workspace_id: str | None = None
     notifications_enabled: bool | None = None
+    floating_bubble_enabled: bool | None = None
+    quick_hotkey: str | None = None
+    clipboard_mode: str | None = None
+    bubble_auto_hide_fullscreen: bool | None = None
+    bubble_opacity: float | None = None
+    bubble_x: int | None = None
+    bubble_y: int | None = None
+    quick_last_tab: str | None = None
+    quick_last_folder: str | None = None
+    quick_last_project: str | None = None
 
 
 class StartupRequest(BaseModel):
@@ -485,6 +502,16 @@ def api_open_url(req: OpenUrlRequest):
     if not url.startswith(("http://", "https://")):
         raise HTTPException(status_code=400, detail="URL không hợp lệ.")
     webbrowser.open(url)
+    return {"ok": True}
+
+
+@api.post("/api/window/show")
+def api_show_window():
+    if callable(_show_window_cb):
+        try:
+            _show_window_cb()
+        except Exception:
+            pass
     return {"ok": True}
 
 
