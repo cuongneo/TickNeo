@@ -781,6 +781,46 @@
       align-items: center;
       gap: 8px;
     }
+    .today-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .today-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .today-pill:hover {
+      color: var(--text);
+      border-color: rgba(245, 201, 107, 0.5);
+      background: rgba(245, 201, 107, 0.1);
+    }
+    .today-pill.active {
+      color: #17130d;
+      background: var(--gold);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .today-pill.active b { color: #17130d; }
+    .today-pill-clear {
+      font-size: 11.5px;
+      color: var(--gold);
+      background: transparent;
+      border: 1px dashed rgba(245, 201, 107, 0.45);
+    }
 
     /* Trung tâm Thông báo (Quả chuông) */
     .header-right {
@@ -1682,6 +1722,8 @@
       document.getElementById("badgeDaily").textContent = dailyOpen;
     }
 
+    let todayFocusFilter = "all";
+
     function renderTodayFocus() {
       updateTabBadges();
       const { overdue, dueToday, aiUrgent } = getTodayFocusData();
@@ -1692,26 +1734,56 @@
       banner.innerHTML = `
         <div>
           <div style="font-size:15px;font-weight:700;color:var(--text);">🎯 Tập trung Hôm nay — ${dStr}</div>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">
-            🔴 <b>${overdue.length}</b> quá hạn · 📅 <b>${dueToday.length}</b> đến hạn hôm nay · 🤖 <b>${aiUrgent.length}</b> TickAI cần làm ngay
+          <div class="today-filter-bar">
+            <button type="button" class="today-pill${todayFocusFilter === "overdue" ? " active" : ""}" data-tf-filter="overdue">🔴 <b>${overdue.length}</b> quá hạn</button>
+            <button type="button" class="today-pill${todayFocusFilter === "dueToday" ? " active" : ""}" data-tf-filter="dueToday">📅 <b>${dueToday.length}</b> đến hạn hôm nay</button>
+            <button type="button" class="today-pill${todayFocusFilter === "aiUrgent" ? " active" : ""}" data-tf-filter="aiUrgent">🤖 <b>${aiUrgent.length}</b> TickAI cần làm ngay</button>
+            ${todayFocusFilter !== "all" ? `<button type="button" class="today-pill today-pill-clear" data-tf-filter="all">✕ Xem tất cả</button>` : ""}
           </div>
         </div>
         <div style="display:flex;gap:6px;">
           <button class="copy-btn" id="btnTodayToDaily">➕ Thêm việc hôm nay</button>
         </div>
       `;
+      banner.querySelectorAll("[data-tf-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.dataset.tfFilter;
+          todayFocusFilter = (val === "all" || todayFocusFilter === val) ? "all" : val;
+          renderTodayFocus();
+        };
+      });
       const btnToD = document.getElementById("btnTodayToDaily");
       if (btnToD) btnToD.onclick = () => { switchMainTab("daily"); document.getElementById("dQuickTitle").focus(); };
 
-      const combinedDaily = [...overdue, ...dueToday];
-      if (!combinedDaily.length && !aiUrgent.length) {
-        box.innerHTML = `<div class="empty">🎉 Tuyệt vời! Hôm nay không còn việc quá hạn hay khẩn cấp nào.</div>`;
+      const combinedDaily = todayFocusFilter === "overdue"
+        ? overdue
+        : todayFocusFilter === "dueToday"
+          ? dueToday
+          : todayFocusFilter === "aiUrgent"
+            ? []
+            : [...overdue, ...dueToday];
+      const shownAiUrgent = (todayFocusFilter === "all" || todayFocusFilter === "aiUrgent") ? aiUrgent : [];
+
+      if (!combinedDaily.length && !shownAiUrgent.length) {
+        const emptyMsg = todayFocusFilter === "overdue"
+          ? "✅ Không có việc nào bị quá hạn."
+          : todayFocusFilter === "dueToday"
+            ? "✅ Không có việc hằng ngày nào đến hạn hôm nay."
+            : todayFocusFilter === "aiUrgent"
+              ? "✅ Không có việc TickAI nào đang ở mức Cần làm ngay."
+              : "🎉 Tuyệt vời! Hôm nay không còn việc quá hạn hay khẩn cấp nào.";
+        box.innerHTML = `<div class="empty">${emptyMsg}</div>`;
         return;
       }
 
       let html = "";
       if (combinedDaily.length) {
-        html += `<div class="today-sec-title">📅 Việc Hằng Ngày cần xử lý (${combinedDaily.length})</div>`;
+        const dailySecTitle = todayFocusFilter === "overdue"
+          ? `🔴 Việc Hằng Ngày quá hạn (${combinedDaily.length})`
+          : todayFocusFilter === "dueToday"
+            ? `📅 Việc Hằng Ngày đến hạn hôm nay (${combinedDaily.length})`
+            : `📅 Việc Hằng Ngày cần xử lý (${combinedDaily.length})`;
+        html += `<div class="today-sec-title">${dailySecTitle}</div>`;
         html += combinedDaily.map((t) => {
           const isOver = t.due_date && t.due_date < todayISO();
           const dueBadge = isOver
@@ -1738,9 +1810,9 @@
         }).join("");
       }
 
-      if (aiUrgent.length) {
-        html += `<div class="today-sec-title">🤖 TickAI — Ưu tiên Làm ngay (${aiUrgent.length})</div>`;
-        html += aiUrgent.map((t) => `
+      if (shownAiUrgent.length) {
+        html += `<div class="today-sec-title">🤖 TickAI — Ưu tiên Làm ngay (${shownAiUrgent.length})</div>`;
+        html += shownAiUrgent.map((t) => `
           <div class="daily-card">
             <div class="daily-card-top">
               <div class="daily-left">
