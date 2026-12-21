@@ -11,7 +11,7 @@ import threading
 import time
 import uuid
 
-from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, load_settings
+from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, load_settings, save_settings
 
 DEFAULT_DAILY_FOLDERS = ["Công ty", "Cá nhân"]
 
@@ -245,11 +245,29 @@ def toggle_daily_task(task_id: str, done: bool) -> dict:
 
 def delete_daily_task(task_id: str) -> dict:
     items = load_daily_tasks()
+    removed = next((it for it in items if it.get("id") == task_id), None)
     new_items = [it for it in items if it.get("id") != task_id]
-    if len(new_items) == len(items):
+    if removed is None:
         return {"ok": False, "error": "Không tìm thấy việc để xóa."}
     save_daily_tasks(new_items)
-    return {"ok": True, "items": new_items}
+    return {"ok": True, "deleted": removed, "items": new_items}
+
+
+def restore_daily_task(task: dict) -> dict:
+    """Khôi phục 1 việc hằng ngày vừa xóa hoặc hoàn tác trạng thái cũ."""
+    if not isinstance(task, dict) or not task.get("title"):
+        return {"ok": False, "error": "Dữ liệu khôi phục không hợp lệ."}
+    items = load_daily_tasks()
+    tid = task.get("id") or f"dl_{uuid.uuid4().hex[:8]}"
+    restored = {
+        **task,
+        "id": tid,
+        "updated_at": datetime.now().isoformat(timespec="seconds"),
+    }
+    items = [it for it in items if it.get("id") != tid]
+    items.insert(0, restored)
+    save_daily_tasks(items)
+    return {"ok": True, "task": restored, "items": items}
 
 
 def snooze_daily_task(task_id: str, minutes: int = 10) -> dict:
@@ -337,6 +355,71 @@ def push_test_alert() -> dict:
     return sample
 
 
+def build_morning_briefing_payload(is_test: bool = False) -> dict:
+    """Tổng hợp số liệu Điểm tin sáng (Quá hạn, Hôm nay, TickAI Làm ngay)."""
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    now_t = datetime.now().strftime("%H:%M")
+    items = load_daily_tasks()
+    overdue_items = []
+    today_items = []
+    for it in items:
+        if it.get("done"):
+            continue
+        dd = (it.get("due_date") or "").strip()
+        if dd and dd < today_iso:
+            overdue_items.append(it)
+        elif dd == today_iso:
+            today_items.append(it)
+
+    ai_urgent_items = []
+    ai_total = 0
+    try:
+        from app.md_store import load_tasks as load_ai_tasks
+        ai_data = load_ai_tasks("all")
+        for proj in ai_data.get("projects") or []:
+            for t in proj.get("tasks") or []:
+                ai_total += 1
+                if "đỏ" in str(t.get("priority", "")).lower():
+                    ai_urgent_items.append(t)
+    except Exception:
+        pass
+
+    highlights: list[str] = []
+    for it in overdue_items[:2]:
+        highlights.append(f"🔴 [Quá hạn] {it.get('title', '')}")
+    for it in today_items[:2]:
+        t_lbl = f" ({it.get('due_time')})" if it.get("due_time") else ""
+        highlights.append(f"📅 [Hôm nay{t_lbl}] {it.get('title', '')}")
+    for t in ai_urgent_items[:2]:
+        if len(highlights) < 4:
+            highlights.append(f"🤖 [TickAI] {t.get('id', '')} {t.get('title', '')}".strip())
+
+    return {
+        "id": "__briefing_test__" if is_test else f"__briefing_{today_iso}__",
+        "kind": "briefing",
+        "title": "Điểm tin sáng TickNeo",
+        "date": datetime.now().strftime("%d/%m/%Y"),
+        "due_time": now_t,
+        "overdue_count": len(overdue_items),
+        "today_count": len(today_items),
+        "ai_urgent_count": len(ai_urgent_items),
+        "ai_total": ai_total,
+        "highlights": highlights[:4],
+        "is_test": is_test,
+    }
+
+
+def push_morning_briefing(is_test: bool = False) -> dict:
+    payload = build_morning_briefing_payload(is_test=is_test)
+    _OVERLAY_ALERTS.append(payload)
+    summary = (
+        f"Quá hạn: {payload['overdue_count']} · Hôm nay: {payload['today_count']} · "
+        f"TickAI làm ngay: {payload['ai_urgent_count']}"
+    )
+    _send_os_notification("☀️ TickNeo — Điểm tin sáng", summary)
+    return payload
+
+
 def start_reminder_loop() -> None:
     global _REMINDER_STARTED
     if _REMINDER_STARTED:
@@ -347,7 +430,8 @@ def start_reminder_loop() -> None:
         time.sleep(3.0)
         while True:
             try:
-                if load_settings().get("notifications_enabled", True):
+                settings = load_settings()
+                if settings.get("notifications_enabled", True):
                     now = datetime.now()
                     items = load_daily_tasks()
                     changed = False
@@ -380,6 +464,21 @@ def start_reminder_loop() -> None:
                             _send_os_notification("⏰ TickNeo — Đến giờ làm việc", item["title"])
                     if changed:
                         save_daily_tasks(items)
+
+                # Điểm tin sáng tự động (1 lần/ngày trong khung giờ buổi sáng)
+                if settings.get("morning_briefing_enabled", True):
+                    now = datetime.now()
+                    today_iso = now.strftime("%Y-%m-%d")
+                    last_brief = str(settings.get("morning_briefing_last_date") or "")
+                    brief_time = str(settings.get("morning_briefing_time") or "08:30").strip()
+                    if last_brief != today_iso and brief_time:
+                        try:
+                            b_dt = datetime.strptime(f"{today_iso} {brief_time}", "%Y-%m-%d %H:%M")
+                            if b_dt <= now <= b_dt + timedelta(hours=4):
+                                save_settings({"morning_briefing_last_date": today_iso})
+                                push_morning_briefing(is_test=False)
+                        except Exception:
+                            pass
             except Exception:
                 pass
             time.sleep(20.0)

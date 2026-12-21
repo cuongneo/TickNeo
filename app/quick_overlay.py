@@ -180,7 +180,7 @@ def smart_parse_text(raw: str) -> dict[str, str]:
     """
     text = (raw or "").strip()
     if not text:
-        return {"title": "", "note": "", "due_date": "", "due_time": ""}
+        return {"title": "", "note": "", "due_date": "", "due_time": "", "repeat": "none"}
 
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     first = lines[0] if lines else ""
@@ -237,7 +237,16 @@ def smart_parse_text(raw: str) -> dict[str, str]:
     if due_time and not due_date:
         due_date = today.isoformat()
 
-    return {"title": title, "note": note, "due_date": due_date, "due_time": due_time}
+    # 3. Nhận diện chu kỳ lặp lại (hàng ngày / hàng tuần / hàng tháng)
+    repeat = "none"
+    if any(k in lower for k in ("hàng ngày", "hằng ngày", "mỗi ngày", "ngày nào cũng", "every day", "daily")):
+        repeat = "daily"
+    elif any(k in lower for k in ("hàng tuần", "hằng tuần", "mỗi tuần", "tuần nào cũng", "every week", "weekly")):
+        repeat = "weekly"
+    elif any(k in lower for k in ("hàng tháng", "hằng tháng", "mỗi tháng", "tháng nào cũng", "every month", "monthly")):
+        repeat = "monthly"
+
+    return {"title": title, "note": note, "due_date": due_date, "due_time": due_time, "repeat": repeat}
 
 
 def _make_bubble_image(badge_count: int = 0) -> Any:
@@ -865,13 +874,19 @@ class TickNeoOverlayApp:
         if last_folder not in folder_choices:
             last_folder = folder_choices[1] if len(folder_choices) > 1 else "(Chưa phân loại)"
         folder_var = tk.StringVar(value=last_folder)
-        cb_folder = ttk.Combobox(d_row1, textvariable=folder_var, values=folder_choices, state="readonly", width=16, style="Dark.TCombobox")
-        cb_folder.pack(side="left", padx=(6, 14))
+        cb_folder = ttk.Combobox(d_row1, textvariable=folder_var, values=folder_choices, state="readonly", width=13, style="Dark.TCombobox")
+        cb_folder.pack(side="left", padx=(4, 10))
 
         tk.Label(d_row1, text="Ưu tiên:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
         d_prio_var = tk.StringVar(value="Thường")
-        cb_dprio = ttk.Combobox(d_row1, textvariable=d_prio_var, values=["Thường", "Cao", "Khẩn cấp"], state="readonly", width=11, style="Dark.TCombobox")
-        cb_dprio.pack(side="left", padx=(6, 0))
+        cb_dprio = ttk.Combobox(d_row1, textvariable=d_prio_var, values=["Thường", "Cao", "Khẩn cấp"], state="readonly", width=9, style="Dark.TCombobox")
+        cb_dprio.pack(side="left", padx=(4, 10))
+
+        tk.Label(d_row1, text="Lặp:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
+        rep_code_to_lbl = {"none": "Không lặp", "daily": "Hằng ngày", "weekly": "Hằng tuần", "monthly": "Hằng tháng"}
+        d_rep_var = tk.StringVar(value=rep_code_to_lbl.get(parsed.get("repeat", "none"), "Không lặp"))
+        cb_drep = ttk.Combobox(d_row1, textvariable=d_rep_var, values=["Không lặp", "Hằng ngày", "Hằng tuần", "Hằng tháng"], state="readonly", width=10, style="Dark.TCombobox")
+        cb_drep.pack(side="left", padx=(4, 0))
 
         d_row2 = tk.Frame(opts_daily, bg="#0b1120")
         d_row2.pack(fill="x")
@@ -1191,11 +1206,13 @@ class TickNeoOverlayApp:
                         if fld == "(Chưa phân loại)":
                             fld = ""
                         prio_map = {"Thường": "medium", "Cao": "high", "Khẩn cấp": "urgent"}
+                        rep_lbl_to_code = {"Không lặp": "none", "Hằng ngày": "daily", "Hằng tuần": "weekly", "Hằng tháng": "monthly"}
                         _api_call(self.base_url, "/api/daily/add", {
                             "title": title,
                             "note": note,
                             "due_date": _dmy_to_iso(date_var.get().strip()),
                             "due_time": time_var.get().strip(),
+                            "repeat": rep_lbl_to_code.get(d_rep_var.get(), "none"),
                             "priority": prio_map.get(d_prio_var.get(), "medium"),
                             "folder": fld,
                         })
@@ -1281,6 +1298,9 @@ class TickNeoOverlayApp:
 
     def show_alarm_popup(self, alert: dict[str, Any]) -> None:
         """Hiển thị Thẻ Báo Thức nổi bật trên cùng mọi ứng dụng + phát tiếng chuông."""
+        if alert.get("kind") == "briefing":
+            self.show_briefing_popup(alert)
+            return
         self._play_alarm_sound()
 
         aw = tk.Toplevel(self.root)
@@ -1419,6 +1439,107 @@ class TickNeoOverlayApp:
         pulse(0)
         aw.lift()
         aw.focus_force()
+
+    def show_briefing_popup(self, briefing: dict[str, Any]) -> None:
+        """Thẻ nổi Điểm tin sáng TickNeo (tổng hợp Quá hạn, Hôm nay, TickAI Làm ngay)."""
+        bw = tk.Toplevel(self.root)
+        bw.title("☀️ TickNeo — Điểm tin sáng")
+        if self._app_icon is not None:
+            try:
+                bw.iconphoto(False, self._app_icon)
+            except Exception:
+                pass
+        bw.attributes("-topmost", True)
+        bw.configure(bg="#38bdf8")
+        bw.resizable(False, False)
+
+        ww, wh = 480, 340
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        bw.geometry(f"{ww}x{wh}+{(sw - ww) // 2}+{max(48, (sh - wh) // 3)}")
+
+        outer = tk.Frame(bw, bg="#0b1120")
+        outer.pack(fill="both", expand=True, padx=2, pady=2)
+
+        hdr = tk.Frame(outer, bg="#111d36", height=52)
+        hdr.pack(fill="x")
+        hdr.pack_propagate(False)
+        if self._hdr_icon is not None:
+            tk.Label(hdr, image=self._hdr_icon, bg="#111d36").pack(side="left", padx=(14, 0), pady=12)
+        d_lbl = briefing.get("date") or datetime.date.today().strftime("%d/%m/%Y")
+        tk.Label(
+            hdr,
+            text=f"☀️ Chào buổi sáng — {d_lbl}",
+            font=("Segoe UI", 12, "bold"),
+            fg="#f5c96b",
+            bg="#111d36",
+        ).pack(side="left", padx=(10, 12), pady=12)
+
+        body = tk.Frame(outer, bg="#0b1120")
+        body.pack(fill="both", expand=True, padx=16, pady=12)
+
+        # 3 thẻ số liệu nhanh
+        stats_row = tk.Frame(body, bg="#0b1120")
+        stats_row.pack(fill="x", pady=(0, 12))
+        cards = [
+            ("Quá hạn", int(briefing.get("overdue_count", 0)), "#ef4444"),
+            ("Hôm nay", int(briefing.get("today_count", 0)), "#38bdf8"),
+            ("TickAI gấp", int(briefing.get("ai_urgent_count", 0)), "#f5c96b"),
+        ]
+        for idx, (lbl, val, col) in enumerate(cards):
+            c = tk.Frame(stats_row, bg="#162036", highlightbackground="#253452", highlightthickness=1, padx=10, pady=8)
+            c.pack(side="left", fill="x", expand=True, padx=(0 if idx == 0 else 6, 0))
+            tk.Label(c, text=str(val), font=("Segoe UI", 18, "bold"), fg=col, bg="#162036").pack()
+            tk.Label(c, text=lbl, font=("Segoe UI", 9), fg="#94a3b8", bg="#162036").pack()
+
+        highlights = briefing.get("highlights") or []
+        if highlights:
+            tk.Label(body, text="Việc ưu tiên cần chú ý:", font=("Segoe UI", 9, "bold"), fg="#cbd5e1", bg="#0b1120").pack(anchor="w", pady=(0, 4))
+            for h in highlights[:4]:
+                tk.Label(
+                    body,
+                    text=str(h)[:72] + ("..." if len(str(h)) > 72 else ""),
+                    font=("Segoe UI", 9),
+                    fg="#e2e8f0",
+                    bg="#131c31",
+                    anchor="w",
+                    padx=8,
+                    pady=4,
+                ).pack(fill="x", pady=2)
+        else:
+            tk.Label(
+                body,
+                text="🎉 Sáng nay chưa có việc quá hạn hay khẩn cấp nào. Chúc anh một ngày làm việc hiệu quả!",
+                font=("Segoe UI", 10),
+                fg="#10b981",
+                bg="#131c31",
+                wraplength=420,
+                justify="left",
+                padx=10,
+                pady=12,
+            ).pack(fill="x", pady=8)
+
+        ftr = tk.Frame(body, bg="#0b1120")
+        ftr.pack(fill="x", side="bottom", pady=(8, 0))
+
+        def open_app_and_close() -> None:
+            self._show_main_window()
+            bw.destroy()
+
+        tk.Button(
+            ftr, text="🪟 Mở TickNeo ngay", command=open_app_and_close,
+            font=("Segoe UI", 10, "bold"), bg="#f5c96b", fg="#0b1120",
+            relief="flat", padx=14, pady=7, cursor="hand2",
+        ).pack(side="left")
+        tk.Button(
+            ftr, text="Đóng", command=bw.destroy,
+            font=("Segoe UI", 10), bg="#334155", fg="#e2e8f0",
+            relief="flat", padx=14, pady=7, cursor="hand2",
+        ).pack(side="right")
+
+        bw.bind("<Escape>", lambda _e: bw.destroy())
+        bw.lift()
+        bw.focus_force()
 
     def run(self) -> None:
         self.root.mainloop()

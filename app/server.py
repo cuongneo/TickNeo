@@ -38,8 +38,10 @@ from app.daily_store import (
     load_daily_tasks,
     pop_overlay_alerts,
     pop_recent_alerts,
+    push_morning_briefing,
     push_test_alert,
     rename_daily_folder,
+    restore_daily_task,
     snooze_daily_task,
     start_reminder_loop,
     toggle_daily_task,
@@ -126,6 +128,8 @@ class SettingsRequest(BaseModel):
     workspaces: list[dict] | None = None
     active_workspace_id: str | None = None
     notifications_enabled: bool | None = None
+    morning_briefing_enabled: bool | None = None
+    morning_briefing_time: str | None = None
     minimize_to_tray: bool | None = None
     start_minimized: bool | None = None
     floating_bubble_enabled: bool | None = None
@@ -205,6 +209,10 @@ class DailyToggleRequest(BaseModel):
 
 class DailyDeleteRequest(BaseModel):
     id: str
+
+
+class DailyRestoreRequest(BaseModel):
+    task: dict
 
 
 MAC_PLIST = Path.home() / "Library" / "LaunchAgents" / "com.neoc.tickneo.plist"
@@ -366,6 +374,11 @@ def api_test_alert():
     return {"ok": True, "alert": push_test_alert()}
 
 
+@api.post("/api/alerts/briefing-test")
+def api_test_briefing():
+    return {"ok": True, "alert": push_morning_briefing(is_test=True)}
+
+
 @api.get("/api/tasks/mtime")
 def api_tasks_mtime():
     fp = get_watched_fingerprint()
@@ -507,6 +520,14 @@ def api_delete_daily(req: DailyDeleteRequest):
     res = delete_daily_task(req.id)
     if not res.get("ok"):
         raise HTTPException(status_code=404, detail=res.get("error"))
+    return res
+
+
+@api.post("/api/daily/restore")
+def api_restore_daily(req: DailyRestoreRequest):
+    res = restore_daily_task(req.task)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error"))
     return res
 
 

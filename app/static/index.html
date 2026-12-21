@@ -734,9 +734,45 @@
       transition: 0.2s ease;
       pointer-events: none;
       z-index: 150;
-      max-width: 380px;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.has-undo { pointer-events: auto; }
+    .toast-undo-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .today-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(245, 201, 107, 0.28);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .today-sec-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     @media (max-width: 780px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
@@ -754,6 +790,9 @@
             <div class="meta" id="metaInfo">Đang tải dữ liệu...</div>
           </div>
           <div class="main-tabs" role="tablist">
+            <button class="main-tab" id="tabBtnToday" data-tab="today">
+              🎯 Hôm nay <span class="tab-badge" id="badgeToday">0</span>
+            </button>
             <button class="main-tab active" id="tabBtnAI" data-tab="ai">
               🤖 TickAI <span class="tab-badge" id="badgeAI">0</span>
             </button>
@@ -764,23 +803,20 @@
         </div>
 
         <div class="actions" id="aiActions">
-          <button class="primary" id="btnComplete">✅ Xong &amp; Lưu file</button>
-          <button id="btnDeleteSelected">🗑️ Xóa đã chọn</button>
+          <button class="primary" id="btnComplete" style="display:none;">✅ Xong &amp; Lưu file</button>
+          <button id="btnDeleteSelected" style="display:none;color:var(--red);">🗑️ Xóa đã chọn</button>
+          <button class="primary" id="btnAdd">➕ Thêm việc</button>
           <button id="btnToggleAll">☑️ Chọn tất cả</button>
-          <button id="btnAdd">➕ Thêm việc</button>
-          <button id="btnWizard">🧙 Thiết lập AI</button>
-          <button id="btnHistory">📜 Lịch sử</button>
-          <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay trên mọi thiết bị (Windows / macOS / iPhone)">☁️ Đồng bộ ngay</button>
-          <button id="btnCloudSync">📱 iPhone / Cloud</button>
-          <button id="btnSettings">⚙️ Cài đặt</button>
-          <button id="btnReload" title="Tải lại từ file cục bộ">🔄</button>
+          <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone) &amp; tải lại file">☁️ Đồng bộ</button>
+          <button id="btnCloudSync" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
+          <button id="btnHistory" title="Lịch sử việc đã xong">📜</button>
+          <button id="btnSettings" title="Cài đặt &amp; Thiết lập AI">⚙️</button>
         </div>
 
         <div class="actions" id="dailyActions" style="display:none;">
-          <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay trên mọi thiết bị (Windows / macOS / iPhone)">☁️ Đồng bộ ngay</button>
-          <button id="btnCloudSync2">📱 iPhone / Cloud</button>
-          <button id="btnSettings2">⚙️ Cài đặt</button>
-          <button id="btnReload2">🔄 Tải lại</button>
+          <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone)">☁️ Đồng bộ</button>
+          <button id="btnCloudSync2" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
+          <button id="btnSettings2" title="Cài đặt">⚙️</button>
         </div>
       </header>
 
@@ -788,6 +824,12 @@
         <div class="stats" id="statsBar"></div>
         <div class="report-panel" id="reportPanel" style="display:none;"></div>
       </div>
+    </div>
+
+    <!-- TAB 0: TẬP TRUNG HÔM NAY (TODAY FOCUS) -->
+    <div id="viewToday" style="display:none;">
+      <div class="today-banner" id="todayBanner"></div>
+      <div id="todayContent"></div>
     </div>
 
     <!-- TAB 1: TICK AI -->
@@ -1088,6 +1130,14 @@
           <input type="checkbox" id="cfgNotif" class="chk" />
         </div>
       </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;gap:8px;">
+        <span style="font-size:13px;font-weight:600;">☀️ Điểm tin sáng tự động (1 lần/ngày)</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="time" id="cfgBriefTime" style="width:92px;padding:3px 6px;font-size:12px;" value="08:30" />
+          <button type="button" id="btnTestBriefing" style="padding:4px 10px;font-size:12px;">☀️ Xem thử</button>
+          <input type="checkbox" id="cfgBriefEnabled" class="chk" />
+        </div>
+      </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-size:13px;font-weight:600;">Tự đồng bộ file viec-data.js</span>
         <input type="checkbox" id="cfgSyncJs" class="chk" />
@@ -1223,10 +1273,32 @@
 
     function showToast(msg) {
       const el = document.getElementById("toast");
+      el.classList.remove("has-undo");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function showUndoToast(msg, onUndo, durationMs = 5000) {
+      const el = document.getElementById("toast");
+      el.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-undo-btn";
+      btn.textContent = "↩ Hoàn tác";
+      btn.onclick = async () => {
+        clearTimeout(el._timer);
+        el.classList.remove("show", "has-undo");
+        if (typeof onUndo === "function") await onUndo();
+      };
+      el.appendChild(span);
+      el.appendChild(btn);
+      el.classList.add("show", "has-undo");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show", "has-undo"), durationMs);
     }
 
     function copyText(text, btn) {
@@ -1305,34 +1377,191 @@
     }
 
     function switchMainTab(tab) {
+      if (!["today", "ai", "daily"].includes(tab)) tab = "ai";
       activeMainTab = tab;
       localStorage.setItem("tickneo_tab", tab);
+      document.getElementById("tabBtnToday").classList.toggle("active", tab === "today");
       document.getElementById("tabBtnAI").classList.toggle("active", tab === "ai");
       document.getElementById("tabBtnDaily").classList.toggle("active", tab === "daily");
+      document.getElementById("viewToday").style.display = tab === "today" ? "block" : "none";
       document.getElementById("viewAI").style.display = tab === "ai" ? "block" : "none";
       document.getElementById("viewDaily").style.display = tab === "daily" ? "block" : "none";
       document.getElementById("aiActions").style.display = tab === "ai" ? "flex" : "none";
-      document.getElementById("dailyActions").style.display = tab === "daily" ? "flex" : "none";
+      document.getElementById("dailyActions").style.display = tab === "ai" ? "none" : "flex";
       document.getElementById("aiStickySub").style.display = tab === "ai" ? "block" : "none";
-      if (tab === "daily") renderDaily();
+      if (tab === "today") renderTodayFocus();
+      else if (tab === "daily") renderDaily();
       else render();
     }
 
+    document.getElementById("tabBtnToday").onclick = () => switchMainTab("today");
     document.getElementById("tabBtnAI").onclick = () => switchMainTab("ai");
     document.getElementById("tabBtnDaily").onclick = () => switchMainTab("daily");
+
+    function getTodayFocusData() {
+      const td = todayISO();
+      const overdue = [];
+      const dueToday = [];
+      for (const t of dailyTasks || []) {
+        if (t.done) continue;
+        const dd = (t.due_date || "").trim();
+        if (dd && dd < td) overdue.push(t);
+        else if (dd === td || (!dd && (t.priority === "high" || t.priority === "urgent"))) dueToday.push(t);
+      }
+      const aiUrgent = [];
+      for (const p of appData?.projects || []) {
+        for (const t of p.tasks || []) {
+          if (String(t.priority || "").includes("Đỏ")) {
+            aiUrgent.push({ ...t, projectName: p.name });
+          }
+        }
+      }
+      return { overdue, dueToday, aiUrgent };
+    }
 
     function updateTabBadges() {
       const aiCount = (appData?.projects || []).reduce((acc, p) => acc + p.tasks.length, 0);
       const dailyOpen = (dailyTasks || []).filter((t) => !t.done).length;
+      const tf = getTodayFocusData();
+      const todayCount = tf.overdue.length + tf.dueToday.length + tf.aiUrgent.length;
+      const bToday = document.getElementById("badgeToday");
+      if (bToday) bToday.textContent = todayCount;
       document.getElementById("badgeAI").textContent = aiCount;
       document.getElementById("badgeDaily").textContent = dailyOpen;
     }
 
+    function renderTodayFocus() {
+      updateTabBadges();
+      const { overdue, dueToday, aiUrgent } = getTodayFocusData();
+      const banner = document.getElementById("todayBanner");
+      const box = document.getElementById("todayContent");
+      const nowD = new Date();
+      const dStr = `${String(nowD.getDate()).padStart(2, "0")}/${String(nowD.getMonth() + 1).padStart(2, "0")}/${nowD.getFullYear()}`;
+      banner.innerHTML = `
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--text);">🎯 Tập trung Hôm nay — ${dStr}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">
+            🔴 <b>${overdue.length}</b> quá hạn · 📅 <b>${dueToday.length}</b> đến hạn hôm nay · 🤖 <b>${aiUrgent.length}</b> TickAI cần làm ngay
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="copy-btn" id="btnTodayToDaily">➕ Thêm việc hôm nay</button>
+        </div>
+      `;
+      const btnToD = document.getElementById("btnTodayToDaily");
+      if (btnToD) btnToD.onclick = () => { switchMainTab("daily"); document.getElementById("dQuickTitle").focus(); };
+
+      const combinedDaily = [...overdue, ...dueToday];
+      if (!combinedDaily.length && !aiUrgent.length) {
+        box.innerHTML = `<div class="empty">🎉 Tuyệt vời! Hôm nay không còn việc quá hạn hay khẩn cấp nào.</div>`;
+        return;
+      }
+
+      let html = "";
+      if (combinedDaily.length) {
+        html += `<div class="today-sec-title">📅 Việc Hằng Ngày cần xử lý (${combinedDaily.length})</div>`;
+        html += combinedDaily.map((t) => {
+          const isOver = t.due_date && t.due_date < todayISO();
+          const dueBadge = isOver
+            ? `<span class="badge prio-red">⚠️ Quá hạn ${escapeHtml(t.due_date)}${t.due_time ? " " + escapeHtml(t.due_time) : ""}</span>`
+            : `<span class="badge type-quay">⏰ ${t.due_time ? escapeHtml(t.due_time) : "Hôm nay"}</span>`;
+          const fldBadge = t.folder ? `<span class="badge type-duyet">📁 ${escapeHtml(t.folder)}</span>` : "";
+          return `
+            <div class="daily-card">
+              <div class="daily-card-top">
+                <div class="daily-left">
+                  <input type="checkbox" class="chk" data-tf-dtoggle="${escapeHtml(t.id)}" />
+                  <div style="min-width:0;flex:1;">
+                    <div class="d-title">${escapeHtml(t.title)}</div>
+                    <div class="d-meta">${dueBadge} ${fldBadge}</div>
+                    ${t.note ? `<div class="d-note">${escapeHtml(t.note)}</div>` : ""}
+                  </div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button class="copy-btn" data-tf-open-daily="1">↗ Chi tiết</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (aiUrgent.length) {
+        html += `<div class="today-sec-title">🤖 TickAI — Ưu tiên Làm ngay (${aiUrgent.length})</div>`;
+        html += aiUrgent.map((t) => `
+          <div class="daily-card">
+            <div class="daily-card-top">
+              <div class="daily-left">
+                <div style="min-width:0;flex:1;">
+                  <div class="d-title"><span class="badge prio-red">${escapeHtml(t.id)}</span> ${escapeHtml(t.title)}</div>
+                  <div class="d-meta">
+                    <span class="badge type-duyet">${escapeHtml(shortProjLabel(t.projectName || ""))}</span>
+                    <span class="badge ${typeClass(t.type || "")}">${escapeHtml(t.type || "")}</span>
+                  </div>
+                  ${t.guide ? `<div class="d-note">${escapeHtml(t.guide.slice(0, 180))}${t.guide.length > 180 ? "..." : ""}</div>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;white-space:nowrap;">
+                <button class="copy-btn" data-tf-open-ai="${escapeHtml(t.id)}">↗ Mở ở TickAI</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      box.innerHTML = html;
+
+      box.querySelectorAll("[data-tf-dtoggle]").forEach((chk) => {
+        chk.onchange = async () => {
+          const tid = chk.dataset.tfDtoggle;
+          const prevTask = dailyTasks.find((x) => x.id === tid);
+          const r = await fetch("/api/daily/toggle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: tid, done: chk.checked }),
+          });
+          if (r.ok) {
+            const out = await r.json();
+            dailyTasks = out.items || [];
+            renderTodayFocus();
+            if (chk.checked && prevTask) {
+              showUndoToast("✅ Đã xong việc!", async () => {
+                if (out.spawned?.id) {
+                  await fetch("/api/daily/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: out.spawned.id }) });
+                }
+                const rr = await fetch("/api/daily/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: prevTask }) });
+                if (rr.ok) { dailyTasks = (await rr.json()).items || []; renderTodayFocus(); showToast("↩ Đã hoàn tác!"); }
+              });
+            }
+          }
+        };
+      });
+
+      box.querySelectorAll("[data-tf-open-daily]").forEach((b) => {
+        b.onclick = () => switchMainTab("daily");
+      });
+
+      box.querySelectorAll("[data-tf-open-ai]").forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.tfOpenAi;
+          switchMainTab("ai");
+          const boxSearch = document.getElementById("searchBox");
+          if (boxSearch) { boxSearch.value = id; searchQuery = id; render(); }
+        };
+      });
+    }
+
     function updateCompleteButton() {
+      const hasSel = selectedIds.size > 0;
       const btn = document.getElementById("btnComplete");
-      btn.textContent = selectedIds.size
-        ? `✅ Xong & Lưu file (${selectedIds.size})`
-        : "✅ Xong & Lưu file";
+      const btnDel = document.getElementById("btnDeleteSelected");
+      if (btn) {
+        btn.style.display = hasSel ? "" : "none";
+        btn.textContent = hasSel ? `✅ Xong & Lưu file (${selectedIds.size})` : "✅ Xong & Lưu file";
+      }
+      if (btnDel) {
+        btnDel.style.display = hasSel ? "" : "none";
+      }
       const toggleBtn = document.getElementById("btnToggleAll");
       if (toggleBtn) {
         const allVisSelected = visibleTaskIds.length > 0 && visibleTaskIds.every((id) => selectedIds.has(id));
@@ -1991,16 +2220,38 @@
 
       listEl.querySelectorAll("[data-d-toggle]").forEach((chk) => {
         chk.onchange = async () => {
+          const tid = chk.dataset.dToggle;
+          const prevTask = dailyTasks.find((x) => x.id === tid);
           const r = await fetch("/api/daily/toggle", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: chk.dataset.dToggle, done: chk.checked }),
+            body: JSON.stringify({ id: tid, done: chk.checked }),
           });
           if (r.ok) {
             const out = await r.json();
             dailyTasks = out.items || [];
             renderDaily();
-            if (chk.checked) showToast("✅ Đã hoàn thành việc!");
+            if (chk.checked && prevTask) {
+              showUndoToast("✅ Đã hoàn thành việc!", async () => {
+                if (out.spawned?.id) {
+                  await fetch("/api/daily/delete", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: out.spawned.id }),
+                  });
+                }
+                const rr = await fetch("/api/daily/restore", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ task: prevTask }),
+                });
+                if (rr.ok) {
+                  dailyTasks = (await rr.json()).items || [];
+                  renderDaily();
+                  showToast("↩ Đã hoàn tác!");
+                }
+              });
+            }
           }
         };
       });
@@ -2034,17 +2285,33 @@
 
       listEl.querySelectorAll("[data-d-del]").forEach((btn) => {
         btn.onclick = async () => {
-          if (!confirm("Xóa việc hằng ngày này?")) return;
+          const tid = btn.dataset.dDel;
+          const backupTask = dailyTasks.find((x) => x.id === tid);
           const r = await fetch("/api/daily/delete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: btn.dataset.dDel }),
+            body: JSON.stringify({ id: tid }),
           });
           if (r.ok) {
             const out = await r.json();
             dailyTasks = out.items || [];
             renderDaily();
-            showToast("Đã xóa việc!");
+            if (backupTask) {
+              showUndoToast("🗑️ Đã xóa việc!", async () => {
+                const rr = await fetch("/api/daily/restore", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ task: backupTask }),
+                });
+                if (rr.ok) {
+                  dailyTasks = (await rr.json()).items || [];
+                  renderDaily();
+                  showToast("↩ Đã khôi phục việc!");
+                }
+              });
+            } else {
+              showToast("Đã xóa việc!");
+            }
           }
         };
       });
@@ -2301,7 +2568,8 @@
       document.getElementById("wizardModal").classList.add("open");
     }
 
-    document.getElementById("btnWizard").onclick = openWizardModal;
+    const btnWizardEl = document.getElementById("btnWizard");
+    if (btnWizardEl) btnWizardEl.onclick = openWizardModal;
     document.getElementById("btnOpenWizardFromSettings").onclick = () => {
       document.getElementById("settingsModal").classList.remove("open");
       openWizardModal();
@@ -2443,8 +2711,10 @@
 
     // ================= EXISTING ACTIONS & MODALS =================
     document.getElementById("searchBox").oninput = (e) => { searchQuery = e.target.value; render(); };
-    document.getElementById("btnReload").onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
-    document.getElementById("btnReload2").onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
+    const btnReloadEl = document.getElementById("btnReload");
+    if (btnReloadEl) btnReloadEl.onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
+    const btnReload2El = document.getElementById("btnReload2");
+    if (btnReload2El) btnReload2El.onclick = () => loadAll().then(() => showToast("Đã tải lại dữ liệu mới nhất!"));
 
     document.getElementById("btnToggleAll").onclick = () => {
       if (!visibleTaskIds.length) { showToast("Không có việc nào đang hiển thị!"); return; }
@@ -2619,6 +2889,8 @@
         document.getElementById("cfgStartup").checked = !!appInfo.startup_enabled;
         document.getElementById("cfgMinimizeTray").checked = appInfo.settings.minimize_to_tray !== false;
         document.getElementById("cfgNotif").checked = appInfo.settings.notifications_enabled !== false;
+        document.getElementById("cfgBriefEnabled").checked = appInfo.settings.morning_briefing_enabled !== false;
+        document.getElementById("cfgBriefTime").value = appInfo.settings.morning_briefing_time || "08:30";
         document.getElementById("cfgSyncJs").checked = appInfo.settings.auto_sync_js !== false;
         document.getElementById("cfgBubble").checked = appInfo.settings.floating_bubble_enabled !== false;
         document.getElementById("cfgAutoHideFs").checked = appInfo.settings.bubble_auto_hide_fullscreen !== false;
@@ -2668,6 +2940,8 @@
       const md_path = document.getElementById("cfgMdPath").value.trim();
       const auto_sync_js = document.getElementById("cfgSyncJs").checked;
       const notifications_enabled = document.getElementById("cfgNotif").checked;
+      const morning_briefing_enabled = document.getElementById("cfgBriefEnabled").checked;
+      const morning_briefing_time = document.getElementById("cfgBriefTime").value || "08:30";
       const minimize_to_tray = document.getElementById("cfgMinimizeTray").checked;
       const floating_bubble_enabled = document.getElementById("cfgBubble").checked;
       const bubble_auto_hide_fullscreen = document.getElementById("cfgAutoHideFs").checked;
@@ -2681,6 +2955,8 @@
           md_path,
           auto_sync_js,
           notifications_enabled,
+          morning_briefing_enabled,
+          morning_briefing_time,
           minimize_to_tray,
           floating_bubble_enabled,
           bubble_auto_hide_fullscreen,
@@ -2792,6 +3068,14 @@
         showToast("Không gửi được thông báo thử.", "error");
       }
     };
+    document.getElementById("btnTestBriefing").onclick = async () => {
+      try {
+        await fetch("/api/alerts/briefing-test", { method: "POST" });
+        showToast("☀️ Đã gửi thẻ Điểm tin sáng thử nghiệm!");
+      } catch {
+        showToast("Không gửi được điểm tin sáng.", "error");
+      }
+    };
 
     // File Watcher live mỗi 3 giây + Tự làm mới Việc Hằng Ngày từ iPhone/Thêm nhanh + Nhận nhắc giờ (0 tốn token)
     setInterval(async () => {
@@ -2814,6 +3098,7 @@
         if (d.daily_fingerprint && lastDailyFp && d.daily_fingerprint !== lastDailyFp) {
           lastDailyFp = d.daily_fingerprint;
           await loadDailyTasks();
+          if (activeMainTab === "today") renderTodayFocus();
         } else if (d.daily_fingerprint && !lastDailyFp) {
           lastDailyFp = d.daily_fingerprint;
         }
