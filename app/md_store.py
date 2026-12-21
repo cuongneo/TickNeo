@@ -38,6 +38,7 @@ def _file_sig(path: Path) -> str:
 def parse_markdown(md_text: str, source_file: str = "", ai_tool: str = "antigravity", workspace_id: str = "ws_default") -> dict:
     """Phân tích cấu trúc bảng việc, khối lời thu âm VÀ checklist `- [ ]` từ file Markdown."""
     projects: list[dict] = []
+    chat_map: dict[str, str] = {}
     current_project: dict | None = None
     current_voice_group: dict | None = None
     current_segment_title: str | None = None
@@ -72,9 +73,19 @@ def parse_markdown(md_text: str, source_file: str = "", ai_tool: str = "antigrav
                 code_lines.append(line)
             continue
 
+        cm = re.match(r"^<!--\s*chat:\s*(.+?)\s*-->$", line, re.IGNORECASE)
+        if cm:
+            for pair in cm.group(1).split("|"):
+                if "=" in pair:
+                    k, v = pair.split("=", 1)
+                    if k.strip() and v.strip():
+                        chat_map[k.strip()] = v.strip()
+            continue
+
         if line.startswith("## "):
             current_project = {
                 "name": line[3:].strip(),
+                "chatName": "",
                 "tasks": [],
                 "voiceovers": [],
                 "sourceFile": source_file,
@@ -85,6 +96,12 @@ def parse_markdown(md_text: str, source_file: str = "", ai_tool: str = "antigrav
             current_voice_group = None
             current_segment_title = None
             continue
+
+        if current_project is not None:
+            pc = re.match(r"^>\s*\*\*Phiên chat:\*\*\s*(.+)$", line, re.IGNORECASE)
+            if pc:
+                current_project["chatName"] = pc.group(1).strip()
+                continue
 
         if line.startswith("### ") and current_project is not None:
             current_voice_group = {
@@ -176,6 +193,7 @@ def parse_markdown(md_text: str, source_file: str = "", ai_tool: str = "antigrav
         "updatedAt": updated_at,
         "syncedAt": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "projects": cleaned_projects,
+        "chatMap": chat_map,
     }
 
 
@@ -287,6 +305,7 @@ def load_tasks(workspace_id: str = "all") -> dict:
         }
 
     all_projects: list[dict] = []
+    all_chat_map: dict[str, str] = {}
     latest_updated = datetime.now().strftime("%d/%m/%Y %H:%M")
     primary_md = str(sources[0][0])
 
@@ -301,6 +320,8 @@ def load_tasks(workspace_id: str = "all") -> dict:
             )
             if str(fpath) == primary_md and parsed.get("updatedAt"):
                 latest_updated = parsed["updatedAt"]
+            if parsed.get("chatMap"):
+                all_chat_map.update(parsed["chatMap"])
             for p in parsed["projects"]:
                 if len(sources) > 1 and str(fpath) != str(get_md_path()):
                     p["fileLabel"] = fpath.name
@@ -311,6 +332,7 @@ def load_tasks(workspace_id: str = "all") -> dict:
     return {
         "updatedAt": latest_updated,
         "syncedAt": datetime.now().strftime("%d/%m/%Y %H:%M"),
+        "chatMap": all_chat_map,
         "projects": all_projects,
         "mdPath": primary_md,
         "sourceCount": len(sources),

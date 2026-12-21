@@ -584,8 +584,16 @@ function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
-function inferChat(projName) {
-  return projName || "Phiên chat AI";
+function stripTicks(s) {
+  return String(s || "").replace(/`/g, "").trim();
+}
+
+function inferChat(projName, taskId) {
+  const map = (state.data && state.data.chatMap) || {};
+  if (taskId && map[taskId]) return stripTicks(map[taskId]);
+  const proj = (state.data && state.data.projects || []).find(p => p.name === projName);
+  if (proj && proj.chatName) return stripTicks(proj.chatName);
+  return stripTicks(projName) || "Phiên chat AI";
 }
 
 function showToast(msg) {
@@ -607,6 +615,7 @@ function fmtMdInline(s) {
 
 function parseMarkdown(mdText) {
   const projects = [];
+  const chatMap = {};
   let currentProject = null, currentVoice = null, segTitle = null, inCode = false, codeLines = [];
   let updatedAt = "";
   const m = mdText.match(/\*\*Cập nhật:\*\*\s*([^\n·]+)/);
@@ -621,11 +630,25 @@ function parseMarkdown(mdText) {
       } else { codeLines.push(line); }
       continue;
     }
+    const cm = line.match(/^<!--\s*chat:\s*(.+?)\s*-->$/i);
+    if (cm) {
+      for (const pair of cm[1].split("|")) {
+        const idx = pair.indexOf("=");
+        if (idx > 0) {
+          const k = pair.slice(0, idx).trim();
+          const v = pair.slice(idx + 1).trim();
+          if (k && v) chatMap[k] = v;
+        }
+      }
+      continue;
+    }
     if (line.startsWith("## ")) {
-      currentProject = { name: line.slice(3).trim(), tasks: [], voiceovers: [] };
+      currentProject = { name: line.slice(3).trim(), chatName: "", tasks: [], voiceovers: [] };
       projects.push(currentProject); currentVoice = null; segTitle = null; continue;
     }
     if (!currentProject) continue;
+    const pc = line.match(/^>\s*\*\*Phiên chat:\*\*\s*(.+)$/i);
+    if (pc) { currentProject.chatName = pc[1].trim(); continue; }
     if (line.startsWith("### ")) {
       currentVoice = { title: line.slice(4).trim(), segments: [] };
       currentProject.voiceovers.push(currentVoice); segTitle = null; continue;
@@ -641,7 +664,7 @@ function parseMarkdown(mdText) {
       }
     }
   }
-  return { updatedAt, projects };
+  return { updatedAt, projects, chatMap };
 }
 
 function nowStamp() {
@@ -1342,8 +1365,8 @@ function renderReportPanel() {
   document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc`;
   if (togBtn) togBtn.textContent = state.reportExpanded ? "▲ Thu gọn" : `▼ Xem lệnh (${all.length})`;
   document.getElementById("reportList").innerHTML = all.map(t => {
-    const chat = inferChat(t.project);
-    const cmd = `Đã xong việc [${t.id}] ${t.title.replace(/`/g, "")} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`;
+    const chat = inferChat(t.project, t.id);
+    const cmd = `Đã xong việc [${t.id}] ${stripTicks(t.title)} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`;
     return `<div class="report-item">
       <div style="flex:1;min-width:220px;">
         <div class="report-meta">Dán vào phiên: <b>${esc(chat)}</b></div>
@@ -1406,7 +1429,7 @@ function render() {
               <button class="icon-btn danger" onclick="deleteOne('${esc(t.id)}')">🗑️</button>
             </div>
           </div>
-          <b>${esc(t.id)}</b> ${fmtMdInline(t.title)}
+          <b>${esc(t.id)}</b> ${esc(stripTicks(t.title))}
         </td>
         <td class="guide">${fmtMdInline(t.guide)}</td>
         <td class="td-actions"><div class="row-actions">
@@ -1429,7 +1452,7 @@ function render() {
 
     blocks.push(`<div class="project-card ${isCol ? "collapsed" : ""}">
       <div class="project-head" data-project="${esc(p.name)}" onclick="toggleProject(this.dataset.project)">
-        <div class="project-title">${isCol ? "▶" : "▼"} ${fmtMdInline(p.name)} <span class="badge b-count">${tasks.length} việc</span></div>
+        <div class="project-title">${isCol ? "▶" : "▼"} ${esc(stripTicks(p.name))} <span class="badge b-count">${tasks.length} việc</span></div>
       </div>
       <div class="project-body">
         <table>
@@ -1461,7 +1484,7 @@ function copyText(txt) {
 function copyAllReports() {
   const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
   if (!all.length) return;
-  const lines = all.map(t => `[${inferChat(t.project)}] Đã xong việc [${t.id}] ${t.title.replace(/`/g, "")} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`);
+  const lines = all.map(t => `[${inferChat(t.project, t.id)}] Đã xong việc [${t.id}] ${stripTicks(t.title)} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`);
   copyText(lines.join("\n"));
 }
 
@@ -1519,9 +1542,9 @@ function populateProjectSelects() {
   const names = state.data.projects.map(p => p.name);
   const fp = document.getElementById("filterProject");
   const cur = fp.value;
-  fp.innerHTML = `<option value="ALL">Tất cả dự án</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  fp.innerHTML = `<option value="ALL">Tất cả dự án</option>` + names.map(n => `<option value="${esc(n)}">${esc(stripTicks(n))}</option>`).join("");
   if (names.includes(cur)) fp.value = cur;
-  document.getElementById("mProject").innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  document.getElementById("mProject").innerHTML = names.map(n => `<option value="${esc(n)}">${esc(stripTicks(n))}</option>`).join("");
 }
 
 function openAddModal() {

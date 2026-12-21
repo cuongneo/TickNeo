@@ -1615,13 +1615,25 @@
         .replace(/"/g, "&quot;");
     }
 
-    function shortProjLabel(name) {
-      if (name.startsWith("Các dự án Phần mềm")) return "Phần mềm";
-      return name.replace(/\s*\(`@[^`]+`\)/g, "").trim();
+    function stripTicks(str) {
+      return String(str || "").replace(/`/g, "").trim();
     }
 
-    function getTargetChat(taskId, aiTool) {
-      if (CHAT_MAP[taskId]) return CHAT_MAP[taskId];
+    function shortProjLabel(name) {
+      const clean = stripTicks(name);
+      if (clean.startsWith("Các dự án Phần mềm")) return "Phần mềm";
+      return clean.replace(/\s*\(@[^)]+\)/g, "").trim();
+    }
+
+    function getTargetChat(taskId, aiTool, projName) {
+      const dynamicMap = (appData && appData.chatMap) || {};
+      if (taskId && dynamicMap[taskId]) return stripTicks(dynamicMap[taskId]);
+      if (CHAT_MAP[taskId]) return stripTicks(CHAT_MAP[taskId]);
+      const proj = (appData && appData.projects || []).find(
+        (p) => (projName && p.name === projName) || (p.tasks || []).some((x) => x.id === taskId)
+      );
+      if (proj && proj.chatName) return stripTicks(proj.chatName);
+      if (proj && proj.name) return stripTicks(proj.name);
       if (aiTool && aiTool !== "antigravity") {
         const ai = (appInfo?.ai_catalog || []).find((x) => x.id === aiTool);
         return ai ? ai.name : "Phiên chat AI";
@@ -1894,13 +1906,13 @@
     function buildReportGroups(tasks) {
       const grouped = new Map();
       for (const t of tasks) {
-        const chat = getTargetChat(t.id, t.aiTool);
+        const chat = getTargetChat(t.id, t.aiTool, t.projectName);
         if (!grouped.has(chat)) grouped.set(chat, []);
         grouped.get(chat).push(t);
       }
       const groups = [];
       for (const [chat, items] of grouped.entries()) {
-        const listStr = items.map((t) => `${t.id} (${t.title})`).join("; ");
+        const listStr = items.map((t) => `${t.id} (${stripTicks(t.title)})`).join("; ");
         groups.push({
           chat,
           msg: `Anh đã xong ${listStr}. Đã cập nhật xong trên TickNeo, làm tiếp bước tiếp theo giúp anh.`,
@@ -2131,7 +2143,7 @@
             <tr class="${isSel ? "selected" : ""}">
               <td style="width:36px;"><input type="checkbox" class="chk" data-id="${escapeHtml(t.id)}" ${isSel ? "checked" : ""}></td>
               <td style="width:125px;"><span class="badge ${typeBadgeClass(t.type)}">${escapeHtml(t.type)}</span></td>
-              <td style="width:230px;"><span class="task-id">${escapeHtml(t.id)}</span><span class="task-title">${formatGuide(t.title, proj.name)}</span></td>
+              <td style="width:230px;"><span class="task-id">${escapeHtml(t.id)}</span><span class="task-title">${escapeHtml(stripTicks(t.title))}</span></td>
               <td class="guide">${formatGuide(t.guide, proj.name)}</td>
               <td style="width:110px;"><span class="badge ${prioBadgeClass(t.priority)}">${prioLabel(t.priority)}</span></td>
               <td style="width:128px;text-align:center;white-space:nowrap;">
@@ -2159,7 +2171,7 @@
             return `
               <div class="voice-box">
                 <div class="voice-head">
-                  <h3>🎙️ ${formatGuide(vg.title, proj.name)}</h3>
+                  <h3>🎙️ ${escapeHtml(stripTicks(vg.title))}</h3>
                   <button class="copy-btn" data-copy="${encodeURIComponent(allText)}">📋 Copy cả bài</button>
                 </div>
                 <div class="seg-grid">${segCards}</div>
@@ -2173,7 +2185,7 @@
         blocks.push(`
           <section class="project-card">
             <div class="project-head" style="cursor:pointer;" data-toggle-proj="${escapeHtml(proj.name)}">
-              <h2>${isCollapsed ? "▸" : "▾"} ${formatGuide(proj.name, proj.name)}</h2>
+              <h2>${isCollapsed ? "▸" : "▾"} ${escapeHtml(stripTicks(proj.name))}</h2>
               <div style="display:flex;align-items:center;gap:8px;">
                 ${aiTag}
                 <button class="quick-btn" data-open-path="." data-proj="${escapeHtml(proj.name)}">📂 Mở thư mục</button>
