@@ -173,6 +173,14 @@
       gap: 7px;
     }
 
+    .ai-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
     button {
       font: inherit;
       font-size: 13px;
@@ -1007,21 +1015,10 @@
         </div>
 
         <div class="header-right">
-          <div class="actions" id="aiActions">
-            <button class="primary" id="btnComplete" style="display:none;">✅ Xong &amp; Lưu file</button>
-            <button id="btnDeleteSelected" style="display:none;color:var(--red);">🗑️ Xóa đã chọn</button>
-            <button class="primary" id="btnAdd">➕ Thêm việc</button>
-            <button id="btnToggleAll">☑️ Chọn tất cả</button>
-            <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone) &amp; tải lại file">☁️ Đồng bộ</button>
-            <button id="btnCloudSync" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
-            <button id="btnHistory" title="Lịch sử việc đã xong">📜</button>
+          <div class="actions" id="globalActions">
+            <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay trên mọi thiết bị &amp; tải lại file">☁️ Đồng bộ</button>
+            <button id="btnCloudSync" title="Kết nối mọi thiết bị (Điện thoại, Tablet, macOS, Windows / Mã QR)">🌐 Kết nối</button>
             <button id="btnSettings" title="Cài đặt &amp; Thiết lập AI">⚙️</button>
-          </div>
-
-          <div class="actions" id="dailyActions" style="display:none;">
-            <button id="btnQuickSync2" title="Đồng bộ 2 chiều ngay (Win / macOS / iPhone)">☁️ Đồng bộ</button>
-            <button id="btnCloudSync2" title="Kết nối iPhone / macOS / Mã QR">📱 iPhone</button>
-            <button id="btnSettings2" title="Cài đặt">⚙️</button>
           </div>
 
           <div class="bell-wrap">
@@ -1035,6 +1032,13 @@
 
       <div id="aiStickySub">
         <div class="stats" id="statsBar"></div>
+        <div class="ai-toolbar" id="aiActions">
+          <button class="primary" id="btnComplete" style="display:none;">✅ Xong &amp; Lưu file</button>
+          <button id="btnDeleteSelected" style="display:none;color:var(--red);">🗑️ Xóa đã chọn</button>
+          <button class="primary" id="btnAdd">➕ Thêm việc</button>
+          <button id="btnToggleAll">☑️ Chọn tất cả</button>
+          <button id="btnHistory" title="Lịch sử việc đã xong">📜 Lịch sử</button>
+        </div>
         <div class="report-panel" id="reportPanel" style="display:none;"></div>
       </div>
     </div>
@@ -1394,14 +1398,14 @@
     </div>
   </div>
 
-  <!-- Modal Đồng bộ iPhone / Máy Win / macOS khác -->
+  <!-- Modal Kết nối mọi thiết bị (Điện thoại / Tablet / Win / macOS) -->
   <div class="modal-backdrop" id="cloudModal">
     <div class="modal">
-      <h3>📱 Dùng TickNeo trên iPhone, Win khác &amp; macOS</h3>
+      <h3>🌐 Kết nối mọi thiết bị (Điện thoại, Tablet, macOS, Windows)</h3>
       <div id="cloudStatusText" style="font-size:13px;color:var(--muted);margin-bottom:10px;">Đang kiểm tra kết nối Cloud...</div>
       <div style="text-align:center;margin:10px 0;" id="cloudQrWrap">
         <img id="cloudQrImg" alt="QR kết nối" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);display:none;margin:0 auto;" />
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Mở <b>Camera iPhone</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Mở <b>Camera điện thoại / máy tính bảng</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
       </div>
       <div class="form-row">
         <label>Link mở trên trình duyệt (đồng bộ cả Tab TickAI &amp; Việc Hằng Ngày)</label>
@@ -1636,8 +1640,6 @@
       document.getElementById("viewToday").style.display = tab === "today" ? "block" : "none";
       document.getElementById("viewAI").style.display = tab === "ai" ? "block" : "none";
       document.getElementById("viewDaily").style.display = tab === "daily" ? "block" : "none";
-      document.getElementById("aiActions").style.display = tab === "ai" ? "flex" : "none";
-      document.getElementById("dailyActions").style.display = tab === "ai" ? "none" : "flex";
       document.getElementById("aiStickySub").style.display = tab === "ai" ? "block" : "none";
       if (tab === "today") renderTodayFocus();
       else if (tab === "daily") renderDaily();
@@ -3168,7 +3170,6 @@
     }
 
     document.getElementById("btnSettings").onclick = openSettingsModal;
-    document.getElementById("btnSettings2").onclick = openSettingsModal;
     document.getElementById("btnCloseSettings").onclick = () => document.getElementById("settingsModal").classList.remove("open");
 
     document.getElementById("btnBrowseMd").onclick = async () => {
@@ -3263,7 +3264,6 @@
       await loadCloudModal();
     }
     document.getElementById("btnCloudSync").onclick = openCloudModal;
-    document.getElementById("btnCloudSync2").onclick = openCloudModal;
     document.getElementById("btnCloseCloud").onclick = () => document.getElementById("cloudModal").classList.remove("open");
     document.getElementById("btnCopyCloudLink").onclick = () => {
       const val = document.getElementById("cloudInviteUrl").value;
@@ -3277,7 +3277,6 @@
     async function triggerCloudSyncAll(triggerBtn) {
       const syncBtns = [
         document.getElementById("btnQuickSync"),
-        document.getElementById("btnQuickSync2"),
         document.getElementById("btnSyncNow"),
       ].filter(Boolean);
       const oldTexts = syncBtns.map((b) => b.textContent);
@@ -3290,7 +3289,7 @@
         }
         await loadAll();
         if (d.ok) {
-          showToast("☁️ Đã đồng bộ xong trên mọi nền tảng (Win / macOS / iPhone)!");
+          showToast("☁️ Đã đồng bộ xong trên mọi thiết bị!");
         } else {
           const msg = d.error || "Chưa kết nối Cloud Sync";
           showToast("⚠️ " + msg);
@@ -3303,7 +3302,6 @@
       }
     }
     document.getElementById("btnQuickSync").onclick = () => triggerCloudSyncAll(document.getElementById("btnQuickSync"));
-    document.getElementById("btnQuickSync2").onclick = () => triggerCloudSyncAll(document.getElementById("btnQuickSync2"));
     document.getElementById("btnSyncNow").onclick = () => triggerCloudSyncAll(document.getElementById("btnSyncNow"));
 
     // Phím tắt nhanh
