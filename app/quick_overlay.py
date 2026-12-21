@@ -245,6 +245,9 @@ class TickNeoOverlayApp:
         self.base_url = base_url.rstrip("/")
         self.root = tk.Tk()
         self.root.withdraw()
+        self._app_icon: Any = None
+        self._hdr_icon: Any = None
+        self._load_app_icons()
 
         self.settings: dict[str, Any] = {}
         self.folders: list[str] = ["Công ty", "Cá nhân"]
@@ -280,6 +283,23 @@ class TickNeoOverlayApp:
         self.root.after(450, self._poll_clipboard)
         self.root.after(1500, self._poll_fullscreen)
         self.root.after(10000, self._poll_remote_state)
+
+    def _load_app_icons(self) -> None:
+        """Nạp logo TickNeo thật (icon-192.png) cho mọi cửa sổ Tkinter (bỏ icon lông vũ mặc định)."""
+        icon_path = STATIC_DIR / "icon-192.png"
+        if not icon_path.exists():
+            return
+        try:
+            if Image is not None and ImageTk is not None:
+                im = Image.open(icon_path).convert("RGBA")
+                self._app_icon = ImageTk.PhotoImage(im.resize((32, 32), Image.Resampling.LANCZOS), master=self.root)
+                self._hdr_icon = ImageTk.PhotoImage(im.resize((24, 24), Image.Resampling.LANCZOS), master=self.root)
+            else:
+                self._app_icon = tk.PhotoImage(file=str(icon_path), master=self.root)
+            if self._app_icon is not None:
+                self.root.iconphoto(True, self._app_icon)
+        except Exception:
+            pass
 
     def _read_clipboard(self) -> str:
         try:
@@ -605,7 +625,7 @@ class TickNeoOverlayApp:
         py = min(max(12, cy - 42), sh - 52)
         pw.geometry(f"+{px}+{py}")
 
-        frame = tk.Frame(pw, bg="#0f172a", highlightbackground="#f5c96b", highlightthickness=1.5)
+        frame = tk.Frame(pw, bg="#0f172a", highlightbackground="#f5c96b", highlightthickness=2)
         frame.pack()
 
         btn = tk.Button(
@@ -674,11 +694,16 @@ class TickNeoOverlayApp:
 
         win = tk.Toplevel(self.root)
         win.title("TickNeo — Thêm nhanh")
+        if self._app_icon is not None:
+            try:
+                win.iconphoto(False, self._app_icon)
+            except Exception:
+                pass
         win.attributes("-topmost", True)
         win.configure(bg="#0b1120")
         win.resizable(False, False)
 
-        ww, wh = 500, 440
+        ww, wh = 510, 465
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         win.geometry(f"{ww}x{wh}+{(sw - ww) // 2}+{max(40, (sh - wh) // 3)}")
@@ -703,8 +728,12 @@ class TickNeoOverlayApp:
         hdr = tk.Frame(win, bg="#111a2e", height=52)
         hdr.pack(fill="x")
         hdr.pack_propagate(False)
-        tk.Label(hdr, text="⚡ TickNeo — Thêm nhanh", font=("Segoe UI", 12, "bold"), fg="#f5c96b", bg="#111a2e").pack(side="left", padx=16, pady=12)
-        tk.Label(hdr, text="Enter: Lưu · Esc: Đóng", font=("Segoe UI", 8.5), fg="#94a3b8", bg="#111a2e").pack(side="right", padx=16)
+        if self._hdr_icon is not None:
+            tk.Label(hdr, image=self._hdr_icon, bg="#111a2e").pack(side="left", padx=(14, 0), pady=12)
+            tk.Label(hdr, text="TickNeo — Thêm nhanh", font=("Segoe UI", 12, "bold"), fg="#f5c96b", bg="#111a2e").pack(side="left", padx=(8, 12), pady=12)
+        else:
+            tk.Label(hdr, text="⚡ TickNeo — Thêm nhanh", font=("Segoe UI", 12, "bold"), fg="#f5c96b", bg="#111a2e").pack(side="left", padx=16, pady=12)
+        tk.Label(hdr, text="Enter: Lưu · Esc: Đóng", font=("Segoe UI", 9), fg="#94a3b8", bg="#111a2e").pack(side="right", padx=16)
 
         body = tk.Frame(win, bg="#0b1120")
         body.pack(fill="both", expand=True, padx=16, pady=12)
@@ -714,8 +743,8 @@ class TickNeoOverlayApp:
         tab_row = tk.Frame(body, bg="#0b1120")
         tab_row.pack(fill="x", pady=(0, 10))
 
-        btn_daily = tk.Button(tab_row, text="📅 Việc Hằng Ngày", font=("Segoe UI", 9.5, "bold"), relief="flat", pady=6, cursor="hand2")
-        btn_ai = tk.Button(tab_row, text="🤖 TickAI (Gửi AI)", font=("Segoe UI", 9.5, "bold"), relief="flat", pady=6, cursor="hand2")
+        btn_daily = tk.Button(tab_row, text="📅 Việc Hằng Ngày", font=("Segoe UI", 10, "bold"), relief="flat", pady=6, cursor="hand2")
+        btn_ai = tk.Button(tab_row, text="🤖 TickAI (Gửi AI)", font=("Segoe UI", 10, "bold"), relief="flat", pady=6, cursor="hand2")
         btn_daily.pack(side="left", fill="x", expand=True, padx=(0, 6))
         btn_ai.pack(side="left", fill="x", expand=True)
 
@@ -723,7 +752,7 @@ class TickNeoOverlayApp:
         tk.Label(body, text="Nội dung / Tiêu đề:", font=("Segoe UI", 9, "bold"), fg="#cbd5e1", bg="#0b1120").pack(anchor="w")
         title_var = tk.StringVar(value=parsed["title"])
         ent_title = tk.Entry(
-            body, textvariable=title_var, font=("Segoe UI", 10.5), bg="#162036", fg="#f8fafc",
+            body, textvariable=title_var, font=("Segoe UI", 11), bg="#162036", fg="#f8fafc",
             insertbackground="#f5c96b", relief="flat", highlightbackground="#334155", highlightthickness=1,
         )
         ent_title.pack(fill="x", ipady=6, pady=(4, 10))
@@ -731,7 +760,7 @@ class TickNeoOverlayApp:
         # Ghi chú chi tiết
         tk.Label(body, text="Ghi chú / Hướng dẫn (tùy chọn):", font=("Segoe UI", 9, "bold"), fg="#cbd5e1", bg="#0b1120").pack(anchor="w")
         txt_note = tk.Text(
-            body, height=4, font=("Segoe UI", 9.5), bg="#162036", fg="#e2e8f0",
+            body, height=4, font=("Segoe UI", 10), bg="#162036", fg="#e2e8f0",
             insertbackground="#f5c96b", relief="flat", highlightbackground="#334155", highlightthickness=1, wrap="word",
         )
         txt_note.pack(fill="x", pady=(4, 10))
@@ -764,11 +793,11 @@ class TickNeoOverlayApp:
         d_row2.pack(fill="x")
         tk.Label(d_row2, text="Ngày nhắc:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
         date_var = tk.StringVar(value=parsed["due_date"] or datetime.date.today().isoformat())
-        tk.Entry(d_row2, textvariable=date_var, width=13, font=("Segoe UI", 9.5), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 14), ipady=3)
+        tk.Entry(d_row2, textvariable=date_var, width=13, font=("Segoe UI", 10), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 14), ipady=3)
 
         tk.Label(d_row2, text="Giờ nhắc:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0b1120").pack(side="left")
         time_var = tk.StringVar(value=parsed["due_time"])
-        tk.Entry(d_row2, textvariable=time_var, width=8, font=("Segoe UI", 9.5), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 0), ipady=3)
+        tk.Entry(d_row2, textvariable=time_var, width=8, font=("Segoe UI", 10), bg="#162036", fg="#f8fafc", insertbackground="#f5c96b", relief="flat").pack(side="left", padx=(6, 0), ipady=3)
         tk.Label(d_row2, text="(VD: 14:30)", font=("Segoe UI", 8), fg="#64748b", bg="#0b1120").pack(side="left", padx=(6, 0))
 
         # --- Options TickAI ---
@@ -810,7 +839,7 @@ class TickNeoOverlayApp:
         btn_ai.configure(command=lambda: switch_tab("tickai"))
         switch_tab(last_tab)
 
-        status_lbl = tk.Label(body, text="", font=("Segoe UI", 8.5), fg="#10b981", bg="#0b1120")
+        status_lbl = tk.Label(body, text="", font=("Segoe UI", 9), fg="#10b981", bg="#0b1120")
         status_lbl.pack(anchor="w")
 
         # Footer buttons
@@ -871,14 +900,14 @@ class TickNeoOverlayApp:
 
         btn_save = tk.Button(
             ftr, text="✅ Lưu vào TickNeo (Enter)", command=do_save,
-            font=("Segoe UI", 9.5, "bold"), bg="#f5c96b", fg="#0b1120",
+            font=("Segoe UI", 10, "bold"), bg="#f5c96b", fg="#0b1120",
             relief="flat", padx=16, pady=7, cursor="hand2",
         )
         btn_save.pack(side="right")
 
         tk.Button(
             ftr, text="Đóng (Esc)", command=win.destroy,
-            font=("Segoe UI", 9.5), bg="#1e293b", fg="#cbd5e1",
+            font=("Segoe UI", 10), bg="#1e293b", fg="#cbd5e1",
             relief="flat", padx=12, pady=7, cursor="hand2",
         ).pack(side="right", padx=(0, 8))
 
