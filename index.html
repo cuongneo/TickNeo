@@ -30,7 +30,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TickNeo v2.0.0 — AI Task Bridge &amp; Daily Task Manager" />
+  <meta name="twitter:title" content="TickNeo v2.1.0 — AI Task Bridge &amp; Daily Task Manager" />
   <meta name="twitter:description" content="Free 2-in-1 desktop &amp; PWA task manager for Windows, macOS &amp; iPhone: auto-scan AI Markdown tasks + daily reminders with secure Cloud Sync." />
   <meta name="twitter:image" content="https://tickneo.cuongthethoi.com/og-banner.png" />
 
@@ -47,7 +47,7 @@
       {
         "@type": "SoftwareApplication",
         "name": "TickNeo",
-        "softwareVersion": "2.0.0",
+        "softwareVersion": "2.1.0",
         "operatingSystem": "Windows 10, Windows 11, macOS (Apple Silicon & Intel), iOS PWA",
         "applicationCategory": "ProductivityApplication",
         "url": "https://tickneo.cuongthethoi.com/",
@@ -206,7 +206,30 @@
     }
 
     /* Hero */
-    .hero { padding: 66px 0 42px; text-align: center; scroll-margin-top: 76px; }
+    .hero { padding: 44px 0 42px; text-align: center; scroll-margin-top: 76px; }
+    .hero-brand {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      width: fit-content; margin: 0 auto 20px; position: relative;
+    }
+    .hero-brand::before {
+      content: ""; position: absolute; inset: -16px -28px; z-index: -1;
+      background: radial-gradient(ellipse at center, rgba(245, 201, 107, 0.3), rgba(16, 185, 129, 0.14) 55%, transparent 75%);
+      filter: blur(22px); pointer-events: none;
+    }
+    .hero-brand-logo {
+      width: 96px; height: 96px; border-radius: 22px; object-fit: contain; flex-shrink: 0;
+      filter: drop-shadow(0 0 24px rgba(245, 201, 107, 0.42)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+      transition: transform 0.25s ease;
+    }
+    .hero-brand:hover .hero-brand-logo { transform: scale(1.05); }
+    .hero-brand-name {
+      font-size: clamp(32px, 4.2vw, 46px); font-weight: 800; letter-spacing: -1px; line-height: 1.05;
+      color: #f8fafc;
+    }
+    .hero-brand-name span {
+      color: #f5c96b;
+      text-shadow: 0 0 24px rgba(245, 201, 107, 0.32);
+    }
     .hero-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px;
@@ -217,8 +240,12 @@
     .hero h1 {
       font-size: clamp(32px, 4.9vw, 54px); font-weight: 800; line-height: 1.14; letter-spacing: -0.025em;
       max-width: 880px; margin: 0 auto 16px;
-      background: linear-gradient(180deg, #ffffff 28%, #f5c96b 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      color: #f8fafc;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+    }
+    .hero h1 .hl {
+      color: #f5c96b;
+      text-shadow: 0 0 28px rgba(245, 201, 107, 0.26);
     }
     .hero p.lead {
       font-size: 16.5px; color: var(--muted); max-width: 740px; margin: 0 auto 26px;
@@ -444,6 +471,11 @@
       section { scroll-margin-top: 112px; }
       .float-bar { display: none !important; }
     }
+    @media (max-width: 520px) {
+      .hero { padding: 32px 0 28px; }
+      .hero-brand { gap: 10px; margin-bottom: 16px; }
+      .hero-brand-logo { width: 78px; height: 78px; border-radius: 18px; }
+    }
     @media (max-width: 370px) {
       .nav-actions .btn-sm { padding: 6px 6px; font-size: 11px; gap: 3px; }
     }
@@ -481,11 +513,19 @@
     <main id="top">
       <section class="hero">
         <div class="container">
+          <div class="hero-brand">
+            <img src="icon-512.png" alt="TickNeo Logo" class="hero-brand-logo" />
+            <div class="hero-brand-name">Tick<span>Neo</span></div>
+          </div>
           <div class="hero-badges">
             <span class="pill" data-vi="✨ TickNeo v2.1.0 · Hệ sinh thái NeoC · 0 quảng cáo" data-en="✨ TickNeo v2.1.0 · NeoC Ecosystem · Zero Ads">✨ TickNeo v2.1.0 · Hệ sinh thái NeoC · 0 quảng cáo</span>
             <span class="pill green" id="dlCounter" style="display:none;"></span>
           </div>
-          <h1 data-vi="Nhắc việc cho trợ lý AI &amp; Quản lý việc hằng ngày trong 1 ứng dụng." data-en="AI Assistant Task Bridge &amp; Daily Task Manager in One App.">Nhắc việc cho trợ lý AI &amp; Quản lý việc hằng ngày trong 1 ứng dụng.</h1>
+          <h1>
+            <span data-vi="Nhắc việc cho trợ lý AI" data-en="AI Assistant Task Bridge">Nhắc việc cho trợ lý AI</span>
+            <span class="hl" data-vi="&amp; Quản lý việc hằng ngày" data-en="&amp; Daily Task Manager">&amp; Quản lý việc hằng ngày</span>
+            <span data-vi="trong 1 ứng dụng." data-en="in One App.">trong 1 ứng dụng.</span>
+          </h1>
           <p class="lead" data-vi="Tab 1 (TickAI) tự quét file .md từ Antigravity, Claude, ChatGPT, Cursor &amp; 1 chạm báo xong lại cho AI. Tab 2 (Việc Hằng Ngày) nhắc giờ gốc, lặp lịch &amp; Subtasks — đồng bộ Cloud bảo mật trên Windows, macOS &amp; iPhone." data-en="Tab 1 (TickAI) auto-scans Markdown tasks from Antigravity, Claude, ChatGPT &amp; Cursor with 1-click completion reports. Tab 2 (Daily Tasks) brings native reminders, repeats &amp; subtasks — synced across Windows, macOS &amp; iPhone.">
             Tab 1 (TickAI) tự quét file .md từ Antigravity, Claude, ChatGPT, Cursor &amp; 1 chạm báo xong lại cho AI. Tab 2 (Việc Hằng Ngày) nhắc giờ gốc, lặp lịch &amp; Subtasks — đồng bộ Cloud bảo mật trên Windows, macOS &amp; iPhone.
           </p>
