@@ -2921,6 +2921,17 @@
         return;
       }
       render();
+      if (activeMainTab === "today") renderTodayFocus();
+    }
+
+    async function loadDailyTasks() {
+      const res = await fetch("/api/daily");
+      if (!res.ok) return;
+      const dd = await res.json();
+      dailyTasks = dd.items || [];
+      if (Array.isArray(dd.folders)) dailyFolders = dd.folders;
+      renderDaily();
+      if (activeMainTab === "today") renderTodayFocus();
     }
 
     async function loadAll() {
@@ -3664,7 +3675,6 @@
         if (d.daily_fingerprint && lastDailyFp && d.daily_fingerprint !== lastDailyFp) {
           lastDailyFp = d.daily_fingerprint;
           await loadDailyTasks();
-          if (activeMainTab === "today") renderTodayFocus();
         } else if (d.daily_fingerprint && !lastDailyFp) {
           lastDailyFp = d.daily_fingerprint;
         }
