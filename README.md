@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://tickneo.cuongthethoi.com"><img src="https://img.shields.io/badge/Trang%20chủ-tickneo.cuongthethoi.com-f5c96b?style=for-the-badge" alt="Trang chủ" /></a>
   <a href="https://tickneo.cuongthethoi.com/app.html"><img src="https://img.shields.io/badge/Web%20App%20PWA-Đăng%20nhập-10b981?style=for-the-badge" alt="Đăng nhập Web App" /></a>
-  <a href="https://github.com/cuongneo/TickNeo/releases/latest"><img src="https://img.shields.io/badge/Phiên%20bản-v2.1.0-38bdf8?style=for-the-badge" alt="Phiên bản v2.1.0" /></a>
+  <a href="https://github.com/cuongneo/TickNeo/releases/latest"><img src="https://img.shields.io/badge/Phiên%20bản-v2.2.0-38bdf8?style=for-the-badge" alt="Phiên bản v2.2.0" /></a>
   <img src="https://img.shields.io/badge/Bảo%20mật-Cloudflare%20Auth-a855f7?style=for-the-badge" alt="Cloudflare Auth" />
 </p>
 
@@ -22,13 +22,16 @@
 
 - 🌐 **Trang chủ chính thức:** [https://tickneo.cuongthethoi.com](https://tickneo.cuongthethoi.com)
 - 🔐 **Web App PWA (iPhone / macOS / Máy khác):** [https://tickneo.cuongthethoi.com/app.html](https://tickneo.cuongthethoi.com/app.html)
-- 🪟 **Tải Windows Setup (`v2.1.0`):** [TickNeo_Setup_v2.1.0.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_Setup_v2.1.0.exe)
-- 🍎 **Tải macOS Apple Silicon M1–M4 (`v2.1.0`):** [TickNeo_v2.1.0_macOS_AppleSilicon.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_v2.1.0_macOS_AppleSilicon.dmg)
-- 🍎 **Tải macOS Intel (`v2.1.0`):** [TickNeo_v2.1.0_macOS_Intel.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_v2.1.0_macOS_Intel.dmg)
+- 🪟 **Tải Windows Setup (`v2.2.0`):** [TickNeo_Setup_v2.2.0.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_Setup_v2.2.0.exe)
+- 🍎 **Tải macOS Apple Silicon M1–M4 (`v2.2.0`):** [TickNeo_v2.2.0_macOS_AppleSilicon.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_v2.2.0_macOS_AppleSilicon.dmg)
+- 🍎 **Tải macOS Intel (`v2.2.0`):** [TickNeo_v2.2.0_macOS_Intel.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_v2.2.0_macOS_Intel.dmg)
 
 ---
 
-## Điểm nổi bật (`v2.1.0`)
+## Điểm nổi bật (`v2.2.0`)
+
+- **🫧 Bong bóng nổi & Thêm nhanh từ Zalo / mọi phần mềm:** Bong bóng tròn trong suốt đếm việc trên màn hình (tự mờ, bám mép, tự ẩn khi toàn màn hình), phím tắt toàn cục `Ctrl+Alt+T` và bấm copy 2 lần (`Ctrl+C × 2`) để hiện nút thêm nhanh — tự bắt tiêu đề, ghi chú và giờ/ngày tiếng Việt (`14h30`, `ngày mai`, `25/12`).
+- **☁️ Nút Đồng bộ 1 chạm ngoài thanh chính:** Bấm 1 chạm `☁️ Đồng bộ ngay` đồng bộ tức thì cả 2 tab + thư mục giữa Windows, macOS và iPhone.
 
 - **🧙 Thiết lập 3 bước ngay lần mở đầu:** Chọn công cụ AI → Chọn thư mục Project → Chọn từng file `.md`/`.txt` hoặc bật **Tự động quét (Auto-Scan)** toàn bộ thư mục.
 - **📋 1 chạm Copy Rule dạy AI:** Có sẵn mẫu chuẩn dán vào `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, hoặc ChatGPT Custom Instructions để AI tự ghi việc ra file `.md` cho TickNeo đọc.
@@ -42,12 +45,12 @@
 ## Hướng dẫn cài đặt nhanh
 
 ### 1. Trên Windows 10 / 11 (64-bit)
-1. Tải file cài đặt **[TickNeo_Setup_v2.1.0.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_Setup_v2.1.0.exe)**.
+1. Tải file cài đặt **[TickNeo_Setup_v2.2.0.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_Setup_v2.2.0.exe)**.
 2. Nếu Windows SmartScreen hiện cảnh báo xanh do phần mềm cá nhân miễn phí chưa mua chứng chỉ EV, bấm **More info → Run anyway** (đối chiếu mã SHA-256 bên dưới).
 3. Bấm **Cài đặt** — bộ cài tự tạo biểu tượng Desktop/Start Menu, kế thừa cài đặt cũ từ `ViecCanLam` và đăng ký gỡ cài đặt chuẩn Windows.
 
 ### 2. Trên macOS (Apple Silicon M1–M4 & Intel)
-1. Tải đúng bản `.dmg` cho máy Mac của bạn ([Apple Silicon](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_v2.1.0_macOS_AppleSilicon.dmg) hoặc [Intel](https://github.com/cuongneo/TickNeo/releases/download/v2.1.0/TickNeo_v2.1.0_macOS_Intel.dmg)).
+1. Tải đúng bản `.dmg` cho máy Mac của bạn ([Apple Silicon](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_v2.2.0_macOS_AppleSilicon.dmg) hoặc [Intel](https://github.com/cuongneo/TickNeo/releases/download/v2.2.0/TickNeo_v2.2.0_macOS_Intel.dmg)).
 2. Mở file `.dmg` và kéo **TickNeo.app** vào thư mục **Applications**.
 3. Lần đầu mở (vượt cảnh báo macOS Gatekeeper cho app cá nhân miễn phí), mở **Terminal** và chạy đúng 1 dòng:
    ```bash
@@ -61,13 +64,13 @@
 
 ---
 
-## Mã kiểm tra SHA-256 (`v2.1.0`)
+## Mã kiểm tra SHA-256 (`v2.2.0`)
 
 | File phát hành | Dung lượng | SHA-256 |
 | :--- | :---: | :--- |
-| `TickNeo_Setup_v2.1.0.exe` | `47.14 MB` | `DCDEC6F3A68FE671963645E54F1B9491A1270EFCABC91F78C4230FF8085F4334` |
-| `TickNeo_v2.1.0_macOS_AppleSilicon.dmg` | `27.64 MB` | `9EBB21BAFFA27BA91AEA9A74CE5A8724397465A6BE83490F5BA66615ABE51E63` |
-| `TickNeo_v2.1.0_macOS_Intel.dmg` | `29.14 MB` | `EF6F33202CB7BFA7008BED2119BD00BA5158D4DE7F6ADE5B32D681DD66C42EB2` |
+| `TickNeo_Setup_v2.2.0.exe` | `47.25 MB` | `F2B11C9FEE94C4F82F28EB38E53654152D6CB111FBD0F15241E78EDC2E76D184` |
+| `TickNeo_v2.2.0_macOS_AppleSilicon.dmg` | `27.65 MB` | `B4DEA41CF30A8057935B49923E6CF461DE9FD5A6ECDFE37CFF225072C79CF839` |
+| `TickNeo_v2.2.0_macOS_Intel.dmg` | `29.30 MB` | `3881E0E3A019913AF72848202A6817A6743D3E08C04126765EE52D7EE17CAB30` |
 
 ---
 
