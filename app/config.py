@@ -82,6 +82,8 @@ def load_settings() -> dict:
         "workspaces": _default_workspaces(str(DEFAULT_MD_PATH)),
         "active_workspace_id": "all",
         "notifications_enabled": True,
+        "minimize_to_tray": True,
+        "start_minimized": True,
         "floating_bubble_enabled": True,
         "quick_hotkey": "Ctrl+Alt+T",
         "clipboard_mode": "double",

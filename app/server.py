@@ -69,11 +69,17 @@ api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 start_reminder_loop()
 
 _show_window_cb = None
+_quit_app_cb = None
 
 
 def register_show_window_callback(cb) -> None:
     global _show_window_cb
     _show_window_cb = cb
+
+
+def register_quit_app_callback(cb) -> None:
+    global _quit_app_cb
+    _quit_app_cb = cb
 
 
 class CompleteRequest(BaseModel):
@@ -120,6 +126,8 @@ class SettingsRequest(BaseModel):
     workspaces: list[dict] | None = None
     active_workspace_id: str | None = None
     notifications_enabled: bool | None = None
+    minimize_to_tray: bool | None = None
+    start_minimized: bool | None = None
     floating_bubble_enabled: bool | None = None
     quick_hotkey: str | None = None
     clipboard_mode: str | None = None
@@ -242,10 +250,11 @@ def _set_startup_enabled(enable: bool) -> bool:
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_SET_VALUE) as k:
             if enable:
+                min_flag = " --minimized" if load_settings().get("start_minimized", True) else ""
                 if getattr(sys, "frozen", False):
-                    cmd = f'"{sys.executable}"'
+                    cmd = f'"{sys.executable}"{min_flag}'
                 else:
-                    cmd = f'"{sys.executable}" -m app.main'
+                    cmd = f'"{sys.executable}" -m app.main{min_flag}'
                 winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, cmd)
             else:
                 try:
@@ -541,6 +550,16 @@ def api_show_window():
     if callable(_show_window_cb):
         try:
             _show_window_cb()
+        except Exception:
+            pass
+    return {"ok": True}
+
+
+@api.post("/api/app/quit")
+def api_quit_app():
+    if callable(_quit_app_cb):
+        try:
+            _quit_app_cb()
         except Exception:
             pass
     return {"ok": True}

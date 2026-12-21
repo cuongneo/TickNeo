@@ -1074,8 +1074,12 @@
         <button id="btnOpenWizardFromSettings" style="margin-top:6px;" class="copy-btn">🧙 Mở trình thiết lập AI &amp; Thư mục</button>
       </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
-        <span style="font-size:13px;font-weight:600;">Tự mở cùng Windows</span>
+        <span style="font-size:13px;font-weight:600;">Tự mở cùng Windows (chạy ngầm dưới khay hệ thống)</span>
         <input type="checkbox" id="cfgStartup" class="chk" />
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <span style="font-size:13px;font-weight:600;">Bấm nút X sẽ ẩn chạy ngầm (không tắt hẳn app)</span>
+        <input type="checkbox" id="cfgMinimizeTray" class="chk" />
       </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;gap:8px;">
         <span style="font-size:13px;font-weight:600;">Thông báo nhắc giờ nổi bật + Chuông</span>
@@ -2613,6 +2617,7 @@
         document.getElementById("appVersionInfo").textContent = `TickNeo v${appInfo.version} · ${appInfo.author}`;
         document.getElementById("cfgMdPath").value = appInfo.settings.md_path || "";
         document.getElementById("cfgStartup").checked = !!appInfo.startup_enabled;
+        document.getElementById("cfgMinimizeTray").checked = appInfo.settings.minimize_to_tray !== false;
         document.getElementById("cfgNotif").checked = appInfo.settings.notifications_enabled !== false;
         document.getElementById("cfgSyncJs").checked = appInfo.settings.auto_sync_js !== false;
         document.getElementById("cfgBubble").checked = appInfo.settings.floating_bubble_enabled !== false;
@@ -2663,6 +2668,7 @@
       const md_path = document.getElementById("cfgMdPath").value.trim();
       const auto_sync_js = document.getElementById("cfgSyncJs").checked;
       const notifications_enabled = document.getElementById("cfgNotif").checked;
+      const minimize_to_tray = document.getElementById("cfgMinimizeTray").checked;
       const floating_bubble_enabled = document.getElementById("cfgBubble").checked;
       const bubble_auto_hide_fullscreen = document.getElementById("cfgAutoHideFs").checked;
       const quick_hotkey = document.getElementById("cfgHotkey").value;
@@ -2675,6 +2681,7 @@
           md_path,
           auto_sync_js,
           notifications_enabled,
+          minimize_to_tray,
           floating_bubble_enabled,
           bubble_auto_hide_fullscreen,
           quick_hotkey,

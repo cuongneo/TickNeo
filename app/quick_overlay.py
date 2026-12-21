@@ -503,6 +503,7 @@ class TickNeoOverlayApp:
         menu.add_command(label="🔄 Đồng bộ Cloud ngay", command=self._trigger_cloud_sync)
         menu.add_separator()
         menu.add_command(label="🙈 Tạm ẩn bong bóng nổi", command=self._disable_bubble)
+        menu.add_command(label="❌ Thoát hẳn TickNeo", command=self._quit_main_app)
         try:
             menu.tk_popup(ev.x_root, ev.y_root)
         finally:
@@ -510,6 +511,15 @@ class TickNeoOverlayApp:
 
     def _show_main_window(self) -> None:
         threading.Thread(target=lambda: _api_call(self.base_url, "/api/window/show", {}), daemon=True).start()
+
+    def _quit_main_app(self) -> None:
+        def worker():
+            try:
+                _api_call(self.base_url, "/api/app/quit", {})
+            except Exception:
+                pass
+            os._exit(0)
+        threading.Thread(target=worker, daemon=True).start()
 
     def _trigger_cloud_sync(self) -> None:
         def worker():

@@ -8,12 +8,13 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 
 import uvicorn
 import webview
 
-from app.config import APP_TITLE
-from app.server import api, register_show_window_callback
+from app.config import APPDATA_DIR, APP_NAME, APP_TITLE, STATIC_DIR, load_settings
+from app.server import api, register_quit_app_callback, register_show_window_callback
 
 
 def _ensure_stdio() -> None:
@@ -139,6 +140,66 @@ def _spawn_overlay(port: int) -> subprocess.Popen | None:
         return None
 
 
+def _running_port_file():
+    return APPDATA_DIR / "running.port"
+
+
+def _notify_existing_instance(show_window: bool) -> bool:
+    """Nếu TickNeo đã đang chạy ngầm -> đánh thức cửa sổ cũ lên, tránh mở trùng 2 app."""
+    pf = _running_port_file()
+    if not pf.exists():
+        return False
+    try:
+        old_port = int(pf.read_text(encoding="utf-8").strip())
+        if old_port <= 0:
+            return False
+        if show_window:
+            req = urllib.request.Request(f"http://127.0.0.1:{old_port}/api/window/show", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+        else:
+            req = urllib.request.Request(f"http://127.0.0.1:{old_port}/api/info", method="GET")
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def _start_system_tray(port: int, on_show, on_quit):
+    """Tạo biểu tượng TickNeo ở khay hệ thống (System Tray) để mở lại hoặc thoát hẳn."""
+    try:
+        import pystray
+        from PIL import Image
+    except Exception:
+        return None
+
+    icon_path = STATIC_DIR / "icon-192.png"
+    try:
+        img = Image.open(icon_path).convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS) if icon_path.exists() else Image.new("RGBA", (64, 64), (245, 201, 107, 255))
+    except Exception:
+        return None
+
+    def _sync_cloud(_icon, _item):
+        def worker():
+            try:
+                req = urllib.request.Request(f"http://127.0.0.1:{port}/api/cloud/sync", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+                urllib.request.urlopen(req, timeout=10.0)
+            except Exception:
+                pass
+        threading.Thread(target=worker, daemon=True).start()
+
+    menu = pystray.Menu(
+        pystray.MenuItem("🪟 Mở cửa sổ TickNeo", lambda _i, _it: on_show(), default=True),
+        pystray.MenuItem("🔄 Đồng bộ Cloud ngay", _sync_cloud),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("❌ Thoát hẳn TickNeo", lambda _i, _it: on_quit()),
+    )
+    tray = pystray.Icon(APP_NAME, img, "TickNeo — Đang chạy ngầm", menu)
+    try:
+        tray.run_detached()
+        return tray
+    except Exception:
+        return None
+
+
 def main() -> None:
     _ensure_stdio()
     # Tiến trình con chạy Bong bóng nổi + Phím tắt toàn cục + Thêm nhanh
@@ -149,7 +210,17 @@ def main() -> None:
         run_quick_overlay(base_url)
         return
 
+    start_minimized = "--minimized" in sys.argv
+    if _notify_existing_instance(show_window=not start_minimized):
+        return
+
     port = _find_free_port()
+    try:
+        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
+        _running_port_file().write_text(str(port), encoding="utf-8")
+    except Exception:
+        pass
+
     t = threading.Thread(target=_start_server, args=(port,), daemon=True)
     t.start()
     _wait_for_port(port)
@@ -161,29 +232,66 @@ def main() -> None:
         width=1260,
         height=840,
         min_size=(820, 580),
+        hidden=start_minimized,
         js_api=bridge,
     )
     bridge.set_window(win)
 
+    force_quit = [False]
+    tray_ref = [None]
+    overlay_proc = _spawn_overlay(port)
+
     def _bring_to_front() -> None:
         try:
-            win.restore()
             win.show()
+            win.restore()
         except Exception:
             pass
 
-    register_show_window_callback(_bring_to_front)
-    overlay_proc = _spawn_overlay(port)
-
-    try:
-        webview.start()
-    finally:
+    def _quit_app() -> None:
+        force_quit[0] = True
+        try:
+            if tray_ref[0] is not None:
+                tray_ref[0].stop()
+        except Exception:
+            pass
         if overlay_proc is not None:
             try:
                 overlay_proc.terminate()
             except Exception:
                 pass
+        try:
+            pf = _running_port_file()
+            if pf.exists():
+                pf.unlink()
+        except Exception:
+            pass
+        try:
+            win.destroy()
+        except Exception:
+            pass
         os._exit(0)
+
+    def _on_closing():
+        if force_quit[0]:
+            return True
+        if load_settings().get("minimize_to_tray", True):
+            try:
+                win.hide()
+            except Exception:
+                pass
+            return False
+        return True
+
+    win.events.closing += _on_closing
+    register_show_window_callback(_bring_to_front)
+    register_quit_app_callback(_quit_app)
+    tray_ref[0] = _start_system_tray(port, _bring_to_front, _quit_app)
+
+    try:
+        webview.start()
+    finally:
+        _quit_app()
 
 
 if __name__ == "__main__":
