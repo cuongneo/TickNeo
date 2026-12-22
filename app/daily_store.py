@@ -353,6 +353,25 @@ def delete_daily_task(task_id: str) -> dict:
     return {"ok": True, "deleted": removed, "items": new_items}
 
 
+def reorder_daily_tasks(ordered_ids: list[str]) -> dict:
+    """Sắp xếp lại thứ tự việc hằng ngày theo danh sách ID kéo thả."""
+    if not isinstance(ordered_ids, list) or not ordered_ids:
+        return {"ok": False, "error": "Danh sách thứ tự không hợp lệ."}
+    items = load_daily_tasks()
+    by_id = {it.get("id"): it for it in items}
+    seen = set()
+    new_items = []
+    for tid in ordered_ids:
+        if tid in by_id and tid not in seen:
+            new_items.append(by_id[tid])
+            seen.add(tid)
+    for it in items:
+        if it.get("id") not in seen:
+            new_items.append(it)
+    save_daily_tasks(new_items)
+    return {"ok": True, "items": new_items}
+
+
 def restore_daily_task(task: dict) -> dict:
     """Khôi phục 1 việc hằng ngày vừa xóa hoặc hoàn tác trạng thái cũ."""
     if not isinstance(task, dict) or not task.get("title"):

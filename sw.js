@@ -1,4 +1,4 @@
-const CACHE_NAME = "tickneo-pwa-v2.2.7";
+const CACHE_NAME = "tickneo-pwa-v2.3.0";
 const ASSETS = ["./", "./index.html", "./app.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-banner.png"];
 
 self.addEventListener("install", (e) => {
@@ -18,7 +18,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = e.request.url;
-  if (url.includes("api.github.com") || url.includes("workers.dev")) return;
+  if (url.includes("api.github.com") || url.includes("workers.dev") || url.includes("tickneo-auth.cuongthethoi.com")) return;
   const isHtml = e.request.mode === "navigate" || url.endsWith(".html") || url.endsWith("/");
   e.respondWith(
     (isHtml ? fetch(url, { cache: "no-store", credentials: "same-origin" }) : fetch(e.request))

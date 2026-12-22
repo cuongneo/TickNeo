@@ -1106,6 +1106,65 @@
       .filters { padding: 10px 12px; }
       .search-box { min-width: 0; width: 100%; }
     }
+    /* v2.3.0: Privacy Blur (C1) */
+    body.privacy-blur .task-title,
+    body.privacy-blur .guide,
+    body.privacy-blur .d-title,
+    body.privacy-blur .d-note,
+    body.privacy-blur .voice-script,
+    body.privacy-blur .today-item-title {
+      filter: blur(5.5px);
+      transition: filter 0.16s ease;
+      user-select: none;
+    }
+    body.privacy-blur .task-title:hover,
+    body.privacy-blur .guide:hover,
+    body.privacy-blur .d-title:hover,
+    body.privacy-blur .d-note:hover,
+    body.privacy-blur .voice-script:hover,
+    body.privacy-blur .today-item-title:hover {
+      filter: none;
+    }
+    .privacy-btn.active {
+      background: rgba(212, 168, 95, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    /* v2.3.0: Drag & Drop Daily (A3) */
+    .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 2px 4px 2px 0;
+      user-select: none;
+      opacity: 0.65;
+      line-height: 1;
+    }
+    .drag-handle:hover { opacity: 1; color: var(--gold); }
+    .daily-card.dragging { opacity: 0.45; border-style: dashed; border-color: var(--gold); }
+    .daily-card.drag-over { border-color: var(--gold); box-shadow: 0 -2px 0 0 var(--gold); }
+    .pill.drop-target {
+      border-color: var(--gold) !important;
+      background: rgba(212, 168, 95, 0.24) !important;
+      color: var(--gold) !important;
+      transform: scale(1.04);
+    }
+    /* v2.3.0: Global Quick Search (A1) */
+    .qs-modal { max-width: 600px !important; padding: 14px 16px !important; }
+    .qs-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--gold); background: var(--surface-2);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .qs-list { max-height: 360px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .qs-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); cursor: pointer; text-align: left;
+    }
+    .qs-item:hover { border-color: var(--gold); background: rgba(212,168,95,.08); }
+    .qs-item-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .qs-item-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -1114,7 +1173,7 @@
       <header>
         <div class="brand-row">
           <div class="brand">
-            <h1>✅ TickNeo <span class="ver-tag" id="verTag">v2.1.0</span></h1>
+            <h1>✅ TickNeo <span class="ver-tag" id="verTag">v2.3.0</span></h1>
             <div class="meta" id="metaInfo">Đang tải dữ liệu...</div>
           </div>
           <div class="main-tabs" role="tablist">
@@ -1132,6 +1191,8 @@
 
         <div class="header-right">
           <div class="actions" id="globalActions">
+            <button id="btnGlobalSearch" title="Tìm nhanh toàn bộ việc (Ctrl+K)">🔍</button>
+            <button id="btnPrivacyBlur" class="privacy-btn" title="Chế độ riêng tư — làm mờ nội dung việc (Ctrl+Shift+P)">👁️</button>
             <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay trên mọi thiết bị &amp; tải lại file">☁️ Đồng bộ</button>
             <button id="btnCloudSync" title="Kết nối mọi thiết bị (Điện thoại, Tablet, macOS, Windows / Mã QR)">🌐 Kết nối</button>
             <button id="btnPinCompact" class="pin-btn" style="display:none;" title="Ghim cửa sổ gọn đứng yên (hiện tại: bấm ra ngoài tự ẩn)">📌</button>
@@ -1432,7 +1493,7 @@
       <div class="form-row">
         <label>Phiên bản phần mềm</label>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span id="appVersionInfo" style="font-weight:600;">v2.2.1</span>
+          <span id="appVersionInfo" style="font-weight:600;">v2.3.0</span>
           <button id="btnCheckUpdate">🔍 Kiểm tra cập nhật</button>
         </div>
         <div id="updateStatus" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
@@ -1498,6 +1559,10 @@
           <span style="font-size:13px;">Tự ẩn bong bóng khi xem toàn màn hình</span>
           <input type="checkbox" id="cfgAutoHideFs" class="chk" />
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+          <span style="font-size:13px;">Tự làm mờ bong bóng (55%) sau 5s không rê chuột</span>
+          <input type="checkbox" id="cfgBubbleAutoDim" class="chk" />
+        </div>
         <div style="font-size:11.5px;color:var(--muted);padding:2px 0 4px;">
           💡 Rê chuột vào bong bóng sẽ thò ra nút <b>⚡ Thêm nhanh</b> (hoặc dùng <b>Ctrl+C ×2</b> / phím tắt bên dưới).
         </div>
@@ -1518,6 +1583,15 @@
             <option value="off">Tắt</option>
           </select>
         </div>
+      </div>
+      <div class="form-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;">
+        <label style="color:var(--gold);font-weight:700;">💾 Sao lưu &amp; Khôi phục dữ liệu cục bộ (JSON)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button type="button" id="btnExportBackup">📥 Xuất sao lưu (.json)</button>
+          <button type="button" id="btnImportBackup">📤 Nhập sao lưu (.json)</button>
+          <input type="file" id="backupFileInput" accept=".json" style="display:none;" />
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Chỉ lưu Việc Hằng Ngày, Thư mục, Lịch sử &amp; cài đặt hiển thị (tuyệt đối không xuất Token hay mật khẩu).</div>
       </div>
       <div class="form-row" style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-size:13px;font-weight:600;">Giao diện Sáng / Tối</span>
@@ -1575,6 +1649,19 @@
           <div style="font-size:11px;color:var(--muted);margin-top:6px;">🔒 Token được mã hóa bảo vệ theo tài khoản Windows (DPAPI) và chỉ lưu cục bộ trên máy bạn.</div>
         </div>
       </details>
+      <details style="margin:10px 0;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.02);">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--gold);">🔐 Mã hóa đầu cuối E2E (AES-256-GCM) <span id="cloudE2eBadge" style="font-weight:600;font-size:11px;color:var(--muted);"></span></summary>
+        <div style="margin-top:8px;">
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Mã hóa toàn bộ file dữ liệu trước khi đẩy lên GitHub Gist. Cần nhập đúng mật khẩu E2E này trên điện thoại / WebApp để giải mã.</div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <input type="password" id="cloudE2eInput" placeholder="Nhập mật khẩu E2E (tối thiểu 6 ký tự)..." />
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnSaveE2e" class="primary">🔐 Bật / Đổi mã hóa E2E</button>
+            <button id="btnDisableE2e" style="color:var(--red);">🔓 Tắt E2E</button>
+          </div>
+        </div>
+      </details>
       <div class="modal-actions">
         <button id="btnSyncNow">🔄 Đồng bộ ngay</button>
         <button id="btnOpenCloudWeb">🌐 Mở trên trình duyệt</button>
@@ -1613,6 +1700,18 @@
       </h3>
       <div id="alarmModalBody" style="font-size:13.5px;line-height:1.5;margin-bottom:12px;"></div>
       <div class="modal-actions" id="alarmModalActions" style="justify-content:space-between;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Tìm kiếm toàn cục (Ctrl+K) -->
+  <div class="modal-backdrop" id="quickSearchModal" style="z-index:135;">
+    <div class="modal qs-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13.5px;font-weight:700;color:var(--gold);">🔍 Tìm nhanh toàn bộ việc (TickAI &amp; Việc Hằng Ngày)</span>
+        <button id="btnCloseQuickSearch" style="padding:3px 8px;font-size:12px;">Esc</button>
+      </div>
+      <input type="text" id="quickSearchInput" class="qs-input" placeholder="Gõ từ khóa tên việc, thư mục, ghi chú, kênh..." />
+      <div class="qs-list" id="quickSearchList"></div>
     </div>
   </div>
 
@@ -2494,6 +2593,33 @@
           if (qSel && dailyFolder !== "all" && dailyFolder !== "__none__") qSel.value = dailyFolder;
           renderDaily();
         };
+        const targetFolder = b.dataset.df;
+        if (targetFolder !== "all") {
+          b.addEventListener("dragover", (e) => {
+            if (!window._draggingDailyId) return;
+            e.preventDefault();
+            b.classList.add("drop-target");
+          });
+          b.addEventListener("dragleave", () => b.classList.remove("drop-target"));
+          b.addEventListener("drop", async (e) => {
+            e.preventDefault();
+            b.classList.remove("drop-target");
+            const dragId = window._draggingDailyId || e.dataTransfer?.getData("text/plain");
+            window._draggingDailyId = null;
+            if (!dragId) return;
+            const newFolder = targetFolder === "__none__" ? "" : targetFolder;
+            const r = await fetch("/api/daily/update", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: dragId, folder: newFolder }),
+            });
+            if (r.ok) {
+              dailyTasks = (await r.json()).items || dailyTasks;
+              renderDaily();
+              showToast(`📁 Đã chuyển vào "${newFolder || "Chưa phân loại"}"!`);
+            }
+          });
+        }
       });
       const btnAddF = document.getElementById("btnAddDailyFolder");
       if (btnAddF) {
@@ -2573,14 +2699,6 @@
         return !!t.done;
       });
 
-      const prioRank = { high: 0, medium: 1, low: 2 };
-      filtered.sort((a, b) => {
-        const da = (a.due_date || "9999-99-99") + " " + (a.due_time || "99:99");
-        const db = (b.due_date || "9999-99-99") + " " + (b.due_time || "99:99");
-        if (da !== db) return da.localeCompare(db);
-        return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
-      });
-
       const listEl = document.getElementById("dailyList");
       if (!filtered.length) {
         listEl.innerHTML = `<div class="empty">Chưa có việc nào trong mục này. Gõ việc mới ở ô phía trên để thêm nhanh!</div>`;
@@ -2623,9 +2741,10 @@
           </div>` : "";
 
         return `
-          <div class="daily-card ${t.done ? "done" : ""} ${isOverdue ? "overdue" : ""}">
+          <div class="daily-card ${t.done ? "done" : ""} ${isOverdue ? "overdue" : ""}" draggable="true" data-d-card="${escapeHtml(t.id)}">
             <div class="daily-top">
               <div class="daily-left">
+                <span class="drag-handle" title="Kéo để sắp xếp thứ tự hoặc thả vào thư mục">⋮⋮</span>
                 <input type="checkbox" class="chk" data-d-toggle="${escapeHtml(t.id)}" ${t.done ? "checked" : ""} />
                 <div style="flex:1;min-width:0;">
                   <div class="d-title">${escapeHtml(t.title)}</div>
@@ -2651,6 +2770,51 @@
           </div>
         `;
       }).join("");
+
+      listEl.querySelectorAll("[data-d-card]").forEach((card) => {
+        card.addEventListener("dragstart", (e) => {
+          window._draggingDailyId = card.dataset.dCard;
+          card.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", card.dataset.dCard);
+          }
+        });
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          listEl.querySelectorAll(".drag-over").forEach((x) => x.classList.remove("drag-over"));
+          document.querySelectorAll(".drop-target").forEach((x) => x.classList.remove("drop-target"));
+        });
+        card.addEventListener("dragover", (e) => {
+          if (!window._draggingDailyId || window._draggingDailyId === card.dataset.dCard) return;
+          e.preventDefault();
+          card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          const fromId = window._draggingDailyId || e.dataTransfer?.getData("text/plain");
+          const toId = card.dataset.dCard;
+          window._draggingDailyId = null;
+          if (!fromId || !toId || fromId === toId) return;
+          const ids = dailyTasks.map((x) => x.id);
+          const fromIdx = ids.indexOf(fromId);
+          const toIdx = ids.indexOf(toId);
+          if (fromIdx < 0 || toIdx < 0) return;
+          ids.splice(fromIdx, 1);
+          ids.splice(toIdx, 0, fromId);
+          const r = await fetch("/api/daily/reorder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids }),
+          });
+          if (r.ok) {
+            dailyTasks = (await r.json()).items || dailyTasks;
+            renderDaily();
+          }
+        });
+      });
 
       listEl.querySelectorAll("[data-d-toggle]").forEach((chk) => {
         chk.onchange = async () => {
@@ -3129,6 +3293,7 @@
         appInfo = await infoRes.json();
         if (appInfo.settings?.theme === "light") document.body.classList.add("light");
         else document.body.classList.remove("light");
+        applyPrivacyBlur(!!appInfo.settings?.privacy_blur, false);
       }
       if (dailyRes.ok) {
         const dd = await dailyRes.json();
@@ -3341,6 +3506,7 @@
         document.getElementById("cfgBubbleClickMode").value = appInfo.settings.bubble_click_mode || "compact";
         document.getElementById("cfgBubbleCompactTopmost").checked = appInfo.settings.bubble_compact_topmost !== false;
         document.getElementById("cfgAutoHideFs").checked = appInfo.settings.bubble_auto_hide_fullscreen !== false;
+        document.getElementById("cfgBubbleAutoDim").checked = appInfo.settings.bubble_auto_dim !== false;
         document.getElementById("cfgHotkey").value = appInfo.settings.quick_hotkey || "Ctrl+Alt+T";
         document.getElementById("cfgClipMode").value = appInfo.settings.clipboard_mode || "double";
         document.getElementById("updateStatus").textContent = "";
@@ -3490,6 +3656,7 @@
       const bubble_click_mode = document.getElementById("cfgBubbleClickMode").value || "compact";
       const bubble_compact_topmost = document.getElementById("cfgBubbleCompactTopmost").checked;
       const bubble_auto_hide_fullscreen = document.getElementById("cfgAutoHideFs").checked;
+      const bubble_auto_dim = document.getElementById("cfgBubbleAutoDim").checked;
       const quick_hotkey = document.getElementById("cfgHotkey").value;
       const clipboard_mode = document.getElementById("cfgClipMode").value;
       const enableStartup = document.getElementById("cfgStartup").checked;
@@ -3507,6 +3674,7 @@
           bubble_click_mode,
           bubble_compact_topmost,
           bubble_auto_hide_fullscreen,
+          bubble_auto_dim,
           quick_hotkey,
           clipboard_mode,
         }),
@@ -3588,6 +3756,11 @@
         const d = await res.json();
         const gIn = document.getElementById("cloudGistInput");
         if (gIn) gIn.value = d.gistId || "";
+        const e2eBadge = document.getElementById("cloudE2eBadge");
+        if (e2eBadge) {
+          e2eBadge.textContent = d.e2eEnabled ? "• Đang BẬT 🔒" : "• Đang tắt";
+          e2eBadge.style.color = d.e2eEnabled ? "var(--green)" : "var(--muted)";
+        }
         _cloudPwaUrl = d.pwaUrl || "";
         if (d.enabled) {
           stEl.innerHTML = `✅ Đã kết nối Secret Gist <code>${escapeHtml(d.gistId)}</code> · Đồng bộ gần nhất: <b>${escapeHtml(d.lastSync)}</b>${d.error ? " · ⚠️ " + escapeHtml(d.error) : ""}`;
@@ -3676,9 +3849,199 @@
     document.getElementById("btnQuickSync").onclick = () => triggerCloudSyncAll(document.getElementById("btnQuickSync"));
     document.getElementById("btnSyncNow").onclick = () => triggerCloudSyncAll(document.getElementById("btnSyncNow"));
 
-    // Phím tắt nhanh
+    // Phím tắt nhanh + v2.3.0 (Privacy Blur, Global Search Ctrl+K, Backup B2, E2E C3)
+    function applyPrivacyBlur(enabled, persist = true) {
+      document.body.classList.toggle("privacy-blur", !!enabled);
+      const btn = document.getElementById("btnPrivacyBlur");
+      if (btn) {
+        btn.classList.toggle("active", !!enabled);
+        btn.textContent = enabled ? "🙈" : "👁️";
+        btn.title = enabled
+          ? "Đang bật chế độ riêng tư (rê chuột để xem) — Ctrl+Shift+P để tắt"
+          : "Chế độ riêng tư — làm mờ nội dung việc (Ctrl+Shift+P)";
+      }
+      if (persist) {
+        fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ privacy_blur: !!enabled }),
+        }).catch(() => {});
+      }
+    }
+    const _btnPriv = document.getElementById("btnPrivacyBlur");
+    if (_btnPriv) _btnPriv.onclick = () => applyPrivacyBlur(!document.body.classList.contains("privacy-blur"), true);
+
+    function renderQuickSearch(q) {
+      const box = document.getElementById("quickSearchList");
+      if (!box) return;
+      const kw = (q || "").trim().toLowerCase();
+      const hits = [];
+      (allTasks || []).forEach((t) => {
+        const hay = `${t.id || ""} ${t.title || ""} ${t.channel || ""} ${t.detail || ""}`.toLowerCase();
+        if (!kw || hay.includes(kw)) {
+          hits.push({
+            kind: "ai",
+            id: t.id,
+            title: `${t.id ? t.id + " · " : ""}${t.title || ""}`,
+            sub: `🤖 TickAI · ${t.channel || "Chung"}${t.priority ? " · " + t.priority : ""}`,
+          });
+        }
+      });
+      (dailyTasks || []).forEach((t) => {
+        const hay = `${t.title || ""} ${t.folder || ""} ${t.note || ""} ${(t.tags || []).join(" ")}`.toLowerCase();
+        if (!kw || hay.includes(kw)) {
+          hits.push({
+            kind: "daily",
+            id: t.id,
+            done: !!t.done,
+            due_date: t.due_date || "",
+            title: (t.done ? "✅ " : "") + (t.title || ""),
+            sub: `📅 Việc Hằng Ngày · ${t.folder || "Chưa phân loại"}${t.due_date ? " · " + t.due_date : ""}`,
+          });
+        }
+      });
+      const shown = hits.slice(0, 30);
+      if (!shown.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px;font-size:13px;">Không tìm thấy việc nào khớp "${escapeHtml(q)}".</div>`;
+        return;
+      }
+      box.innerHTML = shown.map((h, i) => `
+        <button type="button" class="qs-item" data-qs-idx="${i}">
+          <div style="min-width:0;flex:1;">
+            <div class="qs-item-title">${escapeHtml(h.title)}</div>
+            <div class="qs-item-sub">${escapeHtml(h.sub)}</div>
+          </div>
+          <span style="font-size:11px;color:var(--gold);white-space:nowrap;">Mở →</span>
+        </button>
+      `).join("");
+      box.querySelectorAll("[data-qs-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = shown[Number(btn.dataset.qsIdx)];
+          document.getElementById("quickSearchModal").classList.remove("open");
+          if (item.kind === "ai") {
+            switchMainTab("ai");
+            const sb = document.getElementById("searchBox");
+            if (sb) { sb.value = item.id || kw; render(); }
+          } else {
+            dailyFolder = "all";
+            const today = todayISO();
+            if (item.done) dailyView = "done";
+            else if (item.due_date && item.due_date > today) dailyView = "upcoming";
+            else if (item.due_date) dailyView = "today";
+            else dailyView = "inbox";
+            switchMainTab("daily");
+          }
+        };
+      });
+    }
+    function openQuickSearch() {
+      const m = document.getElementById("quickSearchModal");
+      const inp = document.getElementById("quickSearchInput");
+      if (!m || !inp) return;
+      m.classList.add("open");
+      inp.value = "";
+      renderQuickSearch("");
+      setTimeout(() => inp.focus(), 30);
+    }
+    const _btnGs = document.getElementById("btnGlobalSearch");
+    if (_btnGs) _btnGs.onclick = openQuickSearch;
+    const _btnCloseGs = document.getElementById("btnCloseQuickSearch");
+    if (_btnCloseGs) _btnCloseGs.onclick = () => document.getElementById("quickSearchModal").classList.remove("open");
+    const _qsInput = document.getElementById("quickSearchInput");
+    if (_qsInput) _qsInput.oninput = () => renderQuickSearch(_qsInput.value);
+
+    // B2: Export / Import JSON Backup
+    const _btnExpBk = document.getElementById("btnExportBackup");
+    if (_btnExpBk) {
+      _btnExpBk.onclick = async () => {
+        try {
+          const r = await fetch("/api/backup/export");
+          if (!r.ok) throw new Error("Không xuất được sao lưu");
+          const data = await r.json();
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          const dStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+          a.href = URL.createObjectURL(blob);
+          a.download = `tickneo-backup-${dStr}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast("📥 Đã xuất file sao lưu JSON!");
+        } catch (e) {
+          showToast("❌ " + e.message);
+        }
+      };
+    }
+    const _btnImpBk = document.getElementById("btnImportBackup");
+    const _bkInput = document.getElementById("backupFileInput");
+    if (_btnImpBk && _bkInput) {
+      _btnImpBk.onclick = () => { _bkInput.value = ""; _bkInput.click(); };
+      _bkInput.onchange = async () => {
+        const f = _bkInput.files?.[0];
+        if (!f) return;
+        try {
+          const txt = await f.text();
+          const parsed = JSON.parse(txt);
+          if (!confirm(`Khôi phục sao lưu từ "${f.name}"?\n(Sẽ thay thế danh sách Việc Hằng Ngày, Thư mục & Lịch sử hiện tại)`)) return;
+          const r = await fetch("/api/backup/import", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(parsed),
+          });
+          const out = await r.json().catch(() => ({}));
+          if (!r.ok || !out.ok) throw new Error(out.detail || "File sao lưu không hợp lệ");
+          await loadAll();
+          showToast(`📤 Đã khôi phục ${out.daily_count ?? 0} việc hằng ngày!`);
+        } catch (e) {
+          showToast("❌ Lỗi nhập sao lưu: " + e.message);
+        }
+      };
+    }
+
+    // C3: E2E Passphrase handlers
+    const _btnSaveE2e = document.getElementById("btnSaveE2e");
+    if (_btnSaveE2e) {
+      _btnSaveE2e.onclick = async () => {
+        const pass = (document.getElementById("cloudE2eInput")?.value || "").trim();
+        if (pass.length < 6) return showToast("⚠️ Mật khẩu E2E cần tối thiểu 6 ký tự.");
+        const r = await fetch("/api/cloud/e2e", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passphrase: pass }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          document.getElementById("cloudE2eInput").value = "";
+          await loadCloudModal();
+          showToast("🔐 Đã bật mã hóa đầu cuối E2E! Bấm Đồng bộ để mã hóa Gist.");
+        } else {
+          showToast("❌ " + (d.detail || "Không lưu được khóa E2E"));
+        }
+      };
+    }
+    const _btnDisE2e = document.getElementById("btnDisableE2e");
+    if (_btnDisE2e) {
+      _btnDisE2e.onclick = async () => {
+        if (!confirm("Tắt mã hóa đầu cuối E2E?\n(Các lần đồng bộ sau sẽ gửi dạng văn bản thường trên Secret Gist)")) return;
+        const r = await fetch("/api/cloud/e2e", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passphrase: "" }),
+        });
+        if (r.ok) {
+          await loadCloudModal();
+          showToast("🔓 Đã tắt mã hóa E2E.");
+        }
+      };
+    }
+
     document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && activeMainTab === "ai") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openQuickSearch();
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        applyPrivacyBlur(!document.body.classList.contains("privacy-blur"), true);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && activeMainTab === "ai") {
         e.preventDefault();
         const box = document.getElementById("searchBox");
         box.focus(); box.select();

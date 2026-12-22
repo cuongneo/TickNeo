@@ -10,7 +10,7 @@ from pathlib import Path
 
 APP_NAME = "TickNeo"
 APP_TITLE = "TickNeo — Nhắc Việc AI & Hằng Ngày"
-APP_VERSION = "2.2.1"
+APP_VERSION = "2.3.0"
 APP_AUTHOR = "NeoC (cuongthethoi.com)"
 
 if sys.platform == "win32":
@@ -98,7 +98,9 @@ def load_settings() -> dict:
         "quick_hotkey": "Ctrl+Alt+T",
         "clipboard_mode": "double",
         "bubble_auto_hide_fullscreen": True,
-        "bubble_opacity": 0.48,
+        "bubble_auto_dim": True,
+        "bubble_opacity": 0.55,
+        "privacy_blur": False,
         "quick_last_tab": "daily",
         "quick_last_folder": "Công ty",
         "quick_last_project": "",

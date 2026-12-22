@@ -24,6 +24,8 @@ from app.md_store import parse_markdown, sync_viec_data_js
 DEFAULT_GIST_ID = ""
 DEFAULT_PWA_URL = "https://tickneo.cuongthethoi.com/app.html"
 _DPAPI_PREFIX = "dpapi:"
+_E2E_PREFIX = "TICKNEO_E2E_V1:"
+_E2E_PBKDF2_ITERS = 120000
 
 _SYNC_LOCK = threading.Lock()
 _LAST_ERROR = ""
@@ -88,6 +90,66 @@ def _unprotect_secret(stored: str) -> str:
 
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def get_e2e_key() -> str:
+    """Đọc mật khẩu mã hóa đầu cuối E2E (được bảo vệ bằng DPAPI trên Windows)."""
+    raw = (load_settings().get("cloud_e2e_key") or "").strip()
+    key = _unprotect_secret(raw).strip()
+    if raw and key and sys.platform == "win32" and not raw.startswith(_DPAPI_PREFIX):
+        save_settings({"cloud_e2e_key": _protect_secret(key)})
+    return key
+
+
+def save_e2e_key(passphrase: str) -> dict:
+    """Lưu hoặc tắt mật khẩu mã hóa đầu cuối E2E (AES-256-GCM)."""
+    p = (passphrase or "").strip()
+    if p and len(p) < 4:
+        return {"ok": False, "error": "Mật khẩu mã hóa E2E nên có ít nhất 4 ký tự."}
+    save_settings({"cloud_e2e_key": _protect_secret(p) if p else ""})
+    # Đẩy lại lên Cloud ngay theo trạng thái mới nếu đã kết nối
+    gist_id, token, _ = get_cloud_credentials()
+    sync_res = None
+    if gist_id and token:
+        sync_res = sync_with_cloud(force_push=True)
+    return {"ok": True, "e2eEnabled": bool(p), "sync": sync_res}
+
+
+def _e2e_encrypt(plain: str, passphrase: str) -> str:
+    if not passphrase:
+        return plain
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    salt = os.urandom(16)
+    iv = os.urandom(12)
+    key = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, _E2E_PBKDF2_ITERS, dklen=32)
+    ct = AESGCM(key).encrypt(iv, plain.encode("utf-8"), None)
+    env = {
+        "s": base64.b64encode(salt).decode("ascii"),
+        "iv": base64.b64encode(iv).decode("ascii"),
+        "ct": base64.b64encode(ct).decode("ascii"),
+    }
+    return _E2E_PREFIX + json.dumps(env, separators=(",", ":"))
+
+
+def _e2e_decrypt(content: str, passphrase: str) -> tuple[str, str | None]:
+    """Giải mã nếu nội dung có prefix E2E. Trả (plain, error_or_None)."""
+    if not content or not content.startswith(_E2E_PREFIX):
+        return content, None
+    if not passphrase:
+        return "", "Dữ liệu Cloud đang mã hóa E2E — vui lòng nhập Mật khẩu mã hóa E2E trong Kết nối."
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        env = json.loads(content[len(_E2E_PREFIX):])
+        salt = base64.b64decode(env["s"])
+        iv = base64.b64decode(env["iv"])
+        ct = base64.b64decode(env["ct"])
+        key = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, _E2E_PBKDF2_ITERS, dklen=32)
+        plain = AESGCM(key).decrypt(iv, ct, None).decode("utf-8")
+        return plain, None
+    except Exception:
+        return "", "Sai Mật khẩu mã hóa E2E! Không thể giải mã dữ liệu từ Cloud."
 
 
 def _detect_gh_token() -> str:
@@ -213,14 +275,25 @@ def sync_with_cloud(force_push: bool = False) -> dict:
         last_hash = settings.get("cloud_last_hash", "")
         last_gist_at = settings.get("cloud_last_gist_at", "")
 
+        e2e_key = get_e2e_key()
         gist = _gist_request("GET", gist_id, token)
         gist_at = gist.get("updated_at", "")
         files = gist.get("files") or {}
-        remote_md = (files.get("VIEC-ANH-CAN-LAM.md") or {}).get("content", "")
-        remote_hist_raw = (files.get("viec-history.json") or {}).get("content", "[]")
-        remote_daily_raw = (files.get("tickneo-daily.json") or {}).get("content", "[]")
+        remote_md_enc = (files.get("VIEC-ANH-CAN-LAM.md") or {}).get("content", "")
+        remote_hist_enc = (files.get("viec-history.json") or {}).get("content", "[]")
+        remote_daily_enc = (files.get("tickneo-daily.json") or {}).get("content", "[]")
         has_remote_folders = "tickneo-folders.json" in files
-        remote_folders_raw = (files.get("tickneo-folders.json") or {}).get("content", local_folders)
+        remote_folders_enc = (files.get("tickneo-folders.json") or {}).get("content", local_folders)
+
+        remote_md, err_md = _e2e_decrypt(remote_md_enc, e2e_key)
+        remote_hist_raw, err_h = _e2e_decrypt(remote_hist_enc, e2e_key)
+        remote_daily_raw, err_d = _e2e_decrypt(remote_daily_enc, e2e_key)
+        remote_folders_raw, err_f = _e2e_decrypt(remote_folders_enc, e2e_key)
+        dec_err = err_md or err_d or err_f or err_h
+        if dec_err and not force_push:
+            _LAST_ERROR = dec_err
+            return {"ok": False, "error": dec_err, "e2eLocked": True}
+
         remote_hash = (
             _sha256(remote_md + "\n---DAILY---\n" + remote_daily_raw + "\n---FOLDERS---\n" + remote_folders_raw)
             if remote_md
@@ -230,17 +303,17 @@ def sync_with_cloud(force_push: bool = False) -> dict:
         action = "unchanged"
         if force_push or (local_hash != last_hash and gist_at == last_gist_at) or not remote_md:
             if local_hash != remote_hash or force_push:
-                hist = load_history()
+                hist_json = json.dumps(load_history()[:50], ensure_ascii=False, indent=2)
                 updated = _gist_request(
                     "PATCH",
                     gist_id,
                     token,
                     {
                         "files": {
-                            "VIEC-ANH-CAN-LAM.md": {"content": local_md},
-                            "viec-history.json": {"content": json.dumps(hist[:50], ensure_ascii=False, indent=2)},
-                            "tickneo-daily.json": {"content": local_daily},
-                            "tickneo-folders.json": {"content": local_folders},
+                            "VIEC-ANH-CAN-LAM.md": {"content": _e2e_encrypt(local_md, e2e_key)},
+                            "viec-history.json": {"content": _e2e_encrypt(hist_json, e2e_key)},
+                            "tickneo-daily.json": {"content": _e2e_encrypt(local_daily, e2e_key)},
+                            "tickneo-folders.json": {"content": _e2e_encrypt(local_folders, e2e_key)},
                         }
                     },
                 )
@@ -312,6 +385,7 @@ def get_cloud_status() -> dict:
         "enabled": bool(gist_id and token),
         "gistId": gist_id,
         "pwaUrl": pwa_url,
+        "e2eEnabled": bool(get_e2e_key()),
         "lastSync": _LAST_SYNC_TEXT,
         "error": _LAST_ERROR,
     }

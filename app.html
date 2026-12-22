@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://tickneo-auth.neocnt.workers.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://tickneo-auth.cuongthethoi.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TickNeo">
@@ -320,6 +320,36 @@
     #reportList { max-height: 32vh; }
     .report-item { padding: 7px 8px; }
   }
+  /* v2.3.0: Privacy Blur (C1) */
+  body.privacy-blur .title-cell,
+  body.privacy-blur .guide,
+  body.privacy-blur .dc-title,
+  body.privacy-blur .dc-note,
+  body.privacy-blur .today-title {
+    filter: blur(5.5px);
+    transition: filter 0.16s ease;
+    user-select: none;
+  }
+  body.privacy-blur .title-cell:hover,
+  body.privacy-blur .guide:hover,
+  body.privacy-blur .dc-title:hover,
+  body.privacy-blur .dc-note:hover,
+  body.privacy-blur .today-title:hover {
+    filter: none;
+  }
+  /* v2.3.0: Drag & Drop Daily (A3) */
+  .drag-handle { cursor: grab; color: var(--muted); font-size: 13px; padding: 2px 4px 2px 0; user-select: none; opacity: 0.65; }
+  .daily-card.dragging { opacity: 0.45; border-style: dashed; border-color: var(--accent); }
+  .daily-card.drag-over { border-color: var(--accent); box-shadow: 0 -2px 0 0 var(--accent); }
+  .daily-pill.drop-target { border-color: var(--accent) !important; background: rgba(212,168,95,.24) !important; color: var(--accent) !important; transform: scale(1.04); }
+  /* v2.3.0: Quick Search (A1) */
+  .qs-list { max-height: 55vh; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .qs-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card-2); cursor: pointer; text-align: left; width: 100%;
+  }
+  .qs-item:hover { border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -379,7 +409,7 @@
         <div class="title-block">
           <img src="icon-192.png" alt="Logo">
           <div class="title-meta">
-            <h1>TickNeo <span class="ver-badge">v2.2.1</span></h1>
+            <h1>TickNeo <span class="ver-badge">v2.3.0</span></h1>
             <div class="sub" id="subInfo">Đang tải...</div>
           </div>
         </div>
@@ -388,6 +418,8 @@
           <button id="btnHistTop" onclick="openHistoryModal()">📜 Lịch sử</button>
           <button id="btnToggleAll" onclick="toggleSelectAll()">☑️ Chọn tất cả</button>
           <button id="btnDeleteSelected" class="danger" onclick="deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+          <button onclick="openPwaQuickSearch()" title="Tìm nhanh toàn bộ việc (Ctrl+K)">🔍</button>
+          <button id="btnPwaPrivacy" onclick="togglePwaPrivacy()" title="Chế độ riêng tư — làm mờ nội dung việc (Ctrl+Shift+P)">👁️</button>
           <button onclick="syncFromCloud(true)">🔄 Đồng bộ</button>
           <button onclick="toggleTheme()">🌓 Giao diện</button>
           <button onclick="openSecModal()" title="Khóa PIN &amp; tự đăng xuất">🛡️ Bảo mật</button>
@@ -396,6 +428,7 @@
         </div>
         <div class="mobile-actions">
           <button class="primary" id="btnAddMob" onclick="openAddModal()" title="Thêm việc">➕</button>
+          <button onclick="openPwaQuickSearch()" title="Tìm nhanh">🔍</button>
           <button onclick="syncFromCloud(true)" title="Đồng bộ Cloud">🔄</button>
           <button id="btnHistMob" onclick="openHistoryModal()" title="Lịch sử">📜</button>
           <div class="more-wrap">
@@ -403,6 +436,7 @@
             <div class="more-menu" id="moreMenu">
               <button id="mMenuToggleAll" onclick="closeMoreMenu();toggleSelectAll()">☑️ Chọn tất cả</button>
               <button id="mMenuDeleteSel" class="danger" onclick="closeMoreMenu();deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+              <button onclick="closeMoreMenu();togglePwaPrivacy()">👁️ Chế độ riêng tư (Làm mờ)</button>
               <button onclick="closeMoreMenu();toggleTheme()">🌓 Giao diện Sáng / Tối</button>
               <button onclick="closeMoreMenu();openSecModal()">🛡️ Bảo mật &amp; Khóa PIN</button>
               <button onclick="closeMoreMenu();location.href='./'">🏠 Về trang chủ</button>
@@ -587,6 +621,23 @@
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Mẹo: Nếu dùng máy tính công ty/máy lạ, chọn <b>Sau 15 phút → Tự đăng xuất</b>.</div>
     </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">🔑 Mã hóa đầu cuối E2E (AES-256-GCM)</div>
+      <div id="secE2eStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Chưa bật mã hóa E2E.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="password" id="inSecE2e" placeholder="Nhập mật khẩu E2E trùng với máy tính..." style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;" />
+        <button class="primary" onclick="saveSecE2e()">🔐 Lưu E2E</button>
+        <button id="btnClearSecE2e" class="danger" onclick="clearSecE2e()" style="display:none;">🔓 Tắt</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">💾 Sao lưu &amp; Khôi phục (JSON)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="exportPwaBackup()">📥 Xuất JSON</button>
+        <button onclick="document.getElementById('pwaBackupFile').click()">📤 Nhập JSON</button>
+        <input type="file" id="pwaBackupFile" accept=".json" style="display:none;" onchange="importPwaBackup(this)" />
+      </div>
+    </div>
     <div class="modal-foot">
       <button id="btnLockNow" onclick="lockScreenNow()" style="display:none;">🔒 Khóa ngay</button>
       <button onclick="closeModal('secModal')">Đóng</button>
@@ -607,12 +658,66 @@
   </div>
 </div>
 
+<!-- Modal Tìm kiếm toàn cục (Ctrl+K) -->
+<div class="modal-bg" id="pwaQuickSearchModal">
+  <div class="modal" style="max-width:560px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:15px;">🔍 Tìm nhanh toàn bộ việc</h2>
+      <button onclick="closeModal('pwaQuickSearchModal')" style="padding:4px 8px;font-size:12px;">Esc</button>
+    </div>
+    <input type="search" id="pwaQsInput" placeholder="Gõ tên việc, thư mục, kênh, ghi chú..." oninput="renderPwaQuickSearch(this.value)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--bg);color:var(--text);font-size:14px;" />
+    <div class="qs-list" id="pwaQsList"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const STORAGE_GIST = "vcl_gist_id";
 const STORAGE_TOKEN = "vcl_gh_token";
 const STORAGE_THEME = "vcl_theme";
+const STORAGE_E2E_KEY = "tickneo_pwa_e2e_key_v1";
+const STORAGE_PRIVACY = "tickneo_pwa_privacy_v1";
+const E2E_PREFIX = "TICKNEO_E2E_V1:";
+const E2E_PBKDF2_ITERS = 120000;
+
+function _b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function _bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function _deriveE2eCryptoKey(passphrase, saltBytes) {
+  const baseKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations: E2E_PBKDF2_ITERS, hash: "SHA-256" },
+    baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+async function e2eEncrypt(plaintext, passphrase) {
+  if (!passphrase || !window.crypto?.subtle) return plaintext;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await _deriveE2eCryptoKey(passphrase, salt);
+  const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plaintext));
+  const env = { s: _bytesToB64(salt), iv: _bytesToB64(iv), ct: _bytesToB64(new Uint8Array(ctBuf)) };
+  return E2E_PREFIX + JSON.stringify(env);
+}
+async function e2eDecrypt(content, passphrase) {
+  if (typeof content !== "string" || !content.startsWith(E2E_PREFIX)) return content;
+  if (!passphrase) throw new Error("E2E_KEY_REQUIRED");
+  const env = JSON.parse(content.slice(E2E_PREFIX.length));
+  const key = await _deriveE2eCryptoKey(passphrase, _b64ToBytes(env.s));
+  const ptBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: _b64ToBytes(env.iv) }, key, _b64ToBytes(env.ct));
+  return new TextDecoder().decode(ptBuf);
+}
 const STORAGE_COLLAPSED = "vcl_collapsed";
 const STORAGE_DAILY_FOLDERS = "tickneo_daily_folders_v1";
 const STORAGE_PIN_HASH = "tickneo_pwa_pin_hash_v1";
@@ -845,27 +950,33 @@ async function syncFromCloud(manual = false) {
     const histFile = g.files["viec-history.json"];
     const dailyFile = g.files["tickneo-daily.json"];
     const foldersFile = g.files["tickneo-folders.json"];
-    if (mdFile && typeof mdFile.content === "string") {
-      state.mdText = mdFile.content;
-      state.data = parseMarkdown(state.mdText);
-    }
-    if (histFile && typeof histFile.content === "string") {
-      try { state.history = JSON.parse(histFile.content); } catch {}
-    }
-    if (dailyFile && typeof dailyFile.content === "string") {
-      try {
-        const parsedDaily = JSON.parse(dailyFile.content);
-        state.daily = Array.isArray(parsedDaily) ? parsedDaily : [];
-      } catch {}
-    }
-    if (foldersFile && typeof foldersFile.content === "string") {
-      try {
-        const parsedFolders = JSON.parse(foldersFile.content);
-        if (Array.isArray(parsedFolders)) {
-          state.dailyFolders = [...new Set(parsedFolders.map(x => String(x || "").trim()).filter(Boolean))];
-          localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(state.dailyFolders));
-        }
-      } catch {}
+    const e2eKey = localStorage.getItem(STORAGE_E2E_KEY) || "";
+    try {
+      if (mdFile && typeof mdFile.content === "string") {
+        state.mdText = await e2eDecrypt(mdFile.content, e2eKey);
+        state.data = parseMarkdown(state.mdText);
+      }
+      if (histFile && typeof histFile.content === "string") {
+        try { state.history = JSON.parse(await e2eDecrypt(histFile.content, e2eKey)); } catch {}
+      }
+      if (dailyFile && typeof dailyFile.content === "string") {
+        try {
+          const parsedDaily = JSON.parse(await e2eDecrypt(dailyFile.content, e2eKey));
+          state.daily = Array.isArray(parsedDaily) ? parsedDaily : [];
+        } catch {}
+      }
+      if (foldersFile && typeof foldersFile.content === "string") {
+        try {
+          const parsedFolders = JSON.parse(await e2eDecrypt(foldersFile.content, e2eKey));
+          if (Array.isArray(parsedFolders)) {
+            state.dailyFolders = [...new Set(parsedFolders.map(x => String(x || "").trim()).filter(Boolean))];
+            localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(state.dailyFolders));
+          }
+        } catch {}
+      }
+    } catch (decErr) {
+      showToast("🔐 Dữ liệu đang mã hóa E2E — mở 🛡️ Bảo mật để nhập đúng mật khẩu E2E!");
+      return;
     }
     populateProjectSelects();
     render();
@@ -880,13 +991,15 @@ async function syncFromCloud(manual = false) {
 }
 
 async function pushToCloud(newMd, newHistory, newDaily = null, newFolders = null) {
+  const e2eKey = localStorage.getItem(STORAGE_E2E_KEY) || "";
+  const enc = async (s) => e2eKey ? await e2eEncrypt(s, e2eKey) : s;
   const files = {
-    "VIEC-ANH-CAN-LAM.md": { content: newMd },
-    "viec-history.json": { content: JSON.stringify(newHistory.slice(0, 50), null, 2) },
-    "tickneo-daily.json": { content: JSON.stringify(newDaily !== null ? newDaily : state.daily, null, 2) }
+    "VIEC-ANH-CAN-LAM.md": { content: await enc(newMd) },
+    "viec-history.json": { content: await enc(JSON.stringify(newHistory.slice(0, 50), null, 2)) },
+    "tickneo-daily.json": { content: await enc(JSON.stringify(newDaily !== null ? newDaily : state.daily, null, 2)) }
   };
   if (newFolders !== null) {
-    files["tickneo-folders.json"] = { content: JSON.stringify(newFolders, null, 2) };
+    files["tickneo-folders.json"] = { content: await enc(JSON.stringify(newFolders, null, 2)) };
   }
   const g = await gistApi("PATCH", { files });
   state.gistUpdatedAt = g.updated_at;
@@ -1210,6 +1323,27 @@ function renderDailyPwa() {
       pills.push(`<button class="daily-pill folder-act danger" onclick="deleteDailyFolder()" title="Xóa thư mục đang chọn">🗑️ Xóa mục</button>`);
     }
     foldersBox.innerHTML = pills.join("");
+    foldersBox.querySelectorAll("[data-folder]").forEach(btn => {
+      btn.addEventListener("dragover", e => {
+        if (!window._pwaDragDailyId) return;
+        e.preventDefault();
+        btn.classList.add("drop-target");
+      });
+      btn.addEventListener("dragleave", () => btn.classList.remove("drop-target"));
+      btn.addEventListener("drop", async e => {
+        e.preventDefault();
+        btn.classList.remove("drop-target");
+        const did = window._pwaDragDailyId || e.dataTransfer?.getData("text/plain");
+        window._pwaDragDailyId = null;
+        if (!did) return;
+        const targetFolder = btn.dataset.folder || "";
+        const nextDaily = state.daily.map(x => x.id === did ? { ...x, folder: targetFolder, updated_at: nowStamp() } : x);
+        try {
+          await pushToCloud(state.mdText, state.history, nextDaily);
+          showToast(`📁 Đã chuyển vào "${targetFolder}"!`);
+        } catch (err) { showToast("❌ Lỗi: " + err.message); }
+      });
+    });
   }
 
   // Dropdown chọn thư mục khi thêm việc
@@ -1267,9 +1401,10 @@ function renderDailyPwa() {
     const priCls = t.priority === "high" ? "b-ngay" : t.priority === "low" ? "b-tien" : "b-tuan";
     const priTxt = t.priority === "high" ? "🔴 Cao" : t.priority === "low" ? "⚪ Thấp" : "🟡 Trung bình";
     const folderName = (t.folder || "").trim();
-    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}">
+    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}" draggable="true" data-pwa-dcard="${esc(t.id)}">
       <div class="dc-top">
         <div class="dc-left">
+          <span class="drag-handle" title="Kéo để sắp xếp hoặc thả vào thư mục">⋮⋮</span>
           <input type="checkbox" class="chk" ${t.done ? "checked" : ""} onchange="toggleDailyPwa('${esc(t.id)}', this.checked)">
           <div style="flex:1;min-width:0;">
             <div class="dc-title">${esc(t.title)}</div>
@@ -1287,6 +1422,39 @@ function renderDailyPwa() {
       </div>
     </div>`;
   }).join("");
+  box.querySelectorAll("[data-pwa-dcard]").forEach(card => {
+    card.addEventListener("dragstart", e => {
+      window._pwaDragDailyId = card.dataset.pwaDcard;
+      card.classList.add("dragging");
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", card.dataset.pwaDcard); }
+    });
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
+      box.querySelectorAll(".drag-over").forEach(x => x.classList.remove("drag-over"));
+      document.querySelectorAll(".drop-target").forEach(x => x.classList.remove("drop-target"));
+    });
+    card.addEventListener("dragover", e => {
+      if (!window._pwaDragDailyId || window._pwaDragDailyId === card.dataset.pwaDcard) return;
+      e.preventDefault();
+      card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+    card.addEventListener("drop", async e => {
+      e.preventDefault();
+      card.classList.remove("drag-over");
+      const fromId = window._pwaDragDailyId || e.dataTransfer?.getData("text/plain");
+      const toId = card.dataset.pwaDcard;
+      window._pwaDragDailyId = null;
+      if (!fromId || !toId || fromId === toId) return;
+      const arr = [...state.daily];
+      const fi = arr.findIndex(x => x.id === fromId);
+      const ti = arr.findIndex(x => x.id === toId);
+      if (fi < 0 || ti < 0) return;
+      const [moved] = arr.splice(fi, 1);
+      arr.splice(ti, 0, moved);
+      try { await pushToCloud(state.mdText, state.history, arr); } catch (err) { showToast("❌ Lỗi: " + err.message); }
+    });
+  });
 }
 
 async function addDailyPwa() {
@@ -1707,7 +1875,7 @@ function toggleTheme() {
   document.body.classList.toggle("light");
   localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
 }
-const AUTH_WORKER_URL = "https://tickneo-auth.neocnt.workers.dev/login";
+const AUTH_WORKER_URL = "https://tickneo-auth.cuongthethoi.com/login";
 
 function switchAuthTab(tab) {
   document.getElementById("authTabOwner").classList.toggle("active", tab === "owner");
@@ -1775,6 +1943,7 @@ function disconnectDevice() {
   if (!confirm("Ngắt kết nối thiết bị này? (Xóa token khỏi trình duyệt)")) return;
   localStorage.removeItem(STORAGE_GIST);
   localStorage.removeItem(STORAGE_TOKEN);
+  localStorage.removeItem(STORAGE_E2E_KEY);
   sessionStorage.removeItem("tickneo_pin_unlocked");
   location.reload();
 }
@@ -1808,8 +1977,137 @@ function openSecModal() {
   const selAct = document.getElementById("selIdleAction");
   if (selMin) selMin.value = localStorage.getItem(STORAGE_IDLE_MIN) || "0";
   if (selAct) selAct.value = localStorage.getItem(STORAGE_IDLE_ACT) || (hasPin ? "lock" : "logout");
+  const hasE2e = !!localStorage.getItem(STORAGE_E2E_KEY);
+  const e2eSt = document.getElementById("secE2eStatus");
+  const btnClrE2e = document.getElementById("btnClearSecE2e");
+  const inE2e = document.getElementById("inSecE2e");
+  if (e2eSt) e2eSt.textContent = hasE2e ? "✅ Đang BẬT mã hóa E2E AES-256-GCM trên trình duyệt này." : "Chưa bật mã hóa E2E.";
+  if (btnClrE2e) btnClrE2e.style.display = hasE2e ? "inline-flex" : "none";
+  if (inE2e) inE2e.value = "";
   document.getElementById("secModal").classList.add("show");
 }
+
+async function saveSecE2e() {
+  const val = (document.getElementById("inSecE2e")?.value || "").trim();
+  if (val.length < 6) return showToast("⚠️ Mật khẩu E2E cần tối thiểu 6 ký tự!");
+  localStorage.setItem(STORAGE_E2E_KEY, val);
+  openSecModal();
+  showToast("🔐 Đã lưu mật khẩu E2E! Đang đồng bộ lại...");
+  await syncFromCloud(true);
+}
+function clearSecE2e() {
+  if (!confirm("Tắt khóa E2E trên trình duyệt này?")) return;
+  localStorage.removeItem(STORAGE_E2E_KEY);
+  openSecModal();
+  showToast("🔓 Đã tắt khóa E2E trên trình duyệt này.");
+}
+function applyPwaPrivacy(on) {
+  document.body.classList.toggle("privacy-blur", !!on);
+  localStorage.setItem(STORAGE_PRIVACY, on ? "1" : "0");
+  const b = document.getElementById("btnPwaPrivacy");
+  if (b) b.textContent = on ? "🙈" : "👁️";
+}
+function togglePwaPrivacy() {
+  applyPwaPrivacy(!document.body.classList.contains("privacy-blur"));
+}
+function openPwaQuickSearch() {
+  const m = document.getElementById("pwaQuickSearchModal");
+  const inp = document.getElementById("pwaQsInput");
+  if (!m || !inp) return;
+  m.classList.add("show");
+  inp.value = "";
+  renderPwaQuickSearch("");
+  setTimeout(() => inp.focus(), 40);
+}
+function renderPwaQuickSearch(q) {
+  const box = document.getElementById("pwaQsList");
+  if (!box) return;
+  const kw = (q || "").trim().toLowerCase();
+  const hits = [];
+  getAllTasks().forEach(t => {
+    const hay = `${t.id || ""} ${t.title || ""} ${t.project || ""} ${t.guide || ""}`.toLowerCase();
+    if (!kw || hay.includes(kw)) {
+      hits.push({ kind: "ai", id: t.id, title: `${t.id ? t.id + " · " : ""}${t.title}`, sub: `🤖 TickAI · ${t.project || ""}` });
+    }
+  });
+  (state.daily || []).forEach(t => {
+    const hay = `${t.title || ""} ${t.folder || ""} ${t.note || ""}`.toLowerCase();
+    if (!kw || hay.includes(kw)) {
+      hits.push({ kind: "daily", id: t.id, done: !!t.done, due_date: t.due_date || "", title: (t.done ? "✅ " : "") + t.title, sub: `📅 Hằng ngày · ${t.folder || "Chưa phân loại"}${t.due_date ? " · " + t.due_date : ""}` });
+    }
+  });
+  const shown = hits.slice(0, 30);
+  if (!shown.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">Không tìm thấy việc nào.</div>`;
+    return;
+  }
+  box.innerHTML = shown.map((h, i) => `
+    <button type="button" class="qs-item" onclick="jumpPwaQs(${i})">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(h.title)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(h.sub)}</div>
+      </div>
+      <span style="font-size:11px;color:var(--accent);">Mở →</span>
+    </button>
+  `).join("");
+  window._pwaQsHits = shown;
+}
+function jumpPwaQs(idx) {
+  const item = (window._pwaQsHits || [])[idx];
+  closeModal("pwaQuickSearchModal");
+  if (!item) return;
+  if (item.kind === "ai") {
+    switchPwaTab("ai");
+    const sb = document.getElementById("searchBox");
+    if (sb) { sb.value = item.id || ""; render(); }
+  } else {
+    state.dailyFolder = "ALL";
+    const today = todayISO();
+    if (item.done) state.dailyView = "done";
+    else if (item.due_date && item.due_date > today) state.dailyView = "upcoming";
+    else if (item.due_date) state.dailyView = "today";
+    else state.dailyView = "inbox";
+    switchPwaTab("daily");
+  }
+}
+function exportPwaBackup() {
+  const payload = {
+    app: "TickNeo", version: "2.3.0", exported_at: new Date().toISOString(),
+    daily_tasks: state.daily || [], daily_folders: state.dailyFolders || [], history: state.history || []
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tickneo-backup-${new Date().toISOString().slice(0,10).replace(/-/g,"")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("📥 Đã xuất file sao lưu JSON!");
+}
+async function importPwaBackup(inp) {
+  const f = inp.files?.[0];
+  inp.value = "";
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.daily_tasks)) throw new Error("Thiếu danh sách daily_tasks");
+    if (!confirm(`Khôi phục ${data.daily_tasks.length} việc hằng ngày từ "${f.name}"?`)) return;
+    const folders = Array.isArray(data.daily_folders) ? data.daily_folders : state.dailyFolders;
+    const hist = Array.isArray(data.history) ? data.history : state.history;
+    await pushToCloud(state.mdText, hist, data.daily_tasks, folders);
+    showToast(`📤 Đã khôi phục ${data.daily_tasks.length} việc & đồng bộ Cloud!`);
+  } catch (e) { showToast("❌ Lỗi nhập sao lưu: " + e.message); }
+}
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openPwaQuickSearch();
+  } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
+    e.preventDefault();
+    togglePwaPrivacy();
+  } else if (e.key === "Escape") {
+    closeModal("pwaQuickSearchModal");
+  }
+});
 
 async function saveSecPin() {
   const val = (document.getElementById("inSecPin")?.value || "").trim();
@@ -1901,6 +2199,7 @@ setInterval(() => {
   } else {
     localStorage.removeItem(STORAGE_GIST);
     localStorage.removeItem(STORAGE_TOKEN);
+    localStorage.removeItem(STORAGE_E2E_KEY);
     sessionStorage.removeItem("tickneo_pin_unlocked");
     location.reload();
   }
@@ -1920,6 +2219,7 @@ function parseHashAuth() {
 
 async function bootApp() {
   if (localStorage.getItem(STORAGE_THEME) === "light") document.body.classList.add("light");
+  if (localStorage.getItem(STORAGE_PRIVACY) === "1") applyPwaPrivacy(true);
   parseHashAuth();
   const g = localStorage.getItem(STORAGE_GIST);
   const t = localStorage.getItem(STORAGE_TOKEN);

@@ -557,6 +557,7 @@ class TickNeoOverlayApp:
 
     def _on_bubble_enter(self, _ev=None) -> None:
         self._bubble_hovered = True
+        self._cancel_dim()
         self._cancel_sat_hide()
         if self.bubble_win and self.bubble_win.winfo_exists():
             try:
@@ -574,9 +575,39 @@ class TickNeoOverlayApp:
         self._bubble_hovered = False
         self._cancel_sat_show()
         self._schedule_sat_hide()
+        self._schedule_dim()
+
+    def _cancel_dim(self) -> None:
+        job = getattr(self, "_dim_job", None)
+        if job:
+            try:
+                self.root.after_cancel(job)
+            except Exception:
+                pass
+            self._dim_job = None
+
+    def _schedule_dim(self) -> None:
+        self._cancel_dim()
+        if not self.settings.get("bubble_auto_dim", True):
+            if self.bubble_win and self.bubble_win.winfo_exists():
+                try:
+                    self.bubble_win.attributes("-alpha", 1.0)
+                except Exception:
+                    pass
+            return
+        try:
+            self._dim_job = self.root.after(5000, self._apply_bubble_dim)
+        except Exception:
+            pass
+
+    def _apply_bubble_dim(self) -> None:
+        self._dim_job = None
+        if self._bubble_hovered or self._sat_hovered:
+            return
         if self.bubble_win and self.bubble_win.winfo_exists():
             try:
-                self.bubble_win.attributes("-alpha", float(self.settings.get("bubble_opacity", 0.48) or 0.48))
+                alpha = float(self.settings.get("bubble_opacity", 0.55) or 0.55)
+                self.bubble_win.attributes("-alpha", max(0.25, min(alpha, 1.0)))
             except Exception:
                 pass
 
@@ -705,7 +736,7 @@ class TickNeoOverlayApp:
             sh = self.root.winfo_screenheight()
             cx = self.bubble_win.winfo_x()
             cy = max(40, min(self.bubble_win.winfo_y(), sh - BUBBLE_SIZE - 60))
-            snap_x = 12 if (cx + BUBBLE_SIZE // 2) < (sw // 2) else (sw - BUBBLE_SIZE - 12)
+            snap_x = 8 if (cx + BUBBLE_SIZE // 2) < (sw // 2) else (sw - BUBBLE_SIZE - 8)
             self.bubble_win.geometry(f"+{snap_x}+{cy}")
             self.settings["bubble_x"] = snap_x
             self.settings["bubble_y"] = cy

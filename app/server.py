@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.ai_rules import get_ai_catalog
-from app.cloud_sync import get_cloud_qr, get_cloud_status, save_cloud_config, start_background_sync, sync_with_cloud
+from app.cloud_sync import get_cloud_qr, get_cloud_status, save_cloud_config, save_e2e_key, start_background_sync, sync_with_cloud
 from app.config import (
     APP_AUTHOR,
     APP_NAME,
@@ -47,7 +47,10 @@ from app.daily_store import (
     push_morning_briefing,
     push_test_alert,
     rename_daily_folder,
+    reorder_daily_tasks,
     restore_daily_task,
+    save_daily_folders,
+    save_daily_tasks,
     snooze_daily_task,
     start_reminder_loop,
     toggle_daily_task,
@@ -76,10 +79,12 @@ api.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 def _safe_settings(settings: dict) -> dict:
-    """Ẩn cloud_token khỏi phản hồi API cục bộ để tránh lộ khóa bí mật ra frontend."""
+    """Ẩn cloud_token & cloud_e2e_key khỏi phản hồi API cục bộ để tránh lộ khóa bí mật ra frontend."""
     clean = dict(settings)
     has_token = bool(clean.pop("cloud_token", ""))
+    has_e2e = bool(clean.pop("cloud_e2e_key", ""))
     clean["has_cloud_token"] = has_token
+    clean["has_e2e_key"] = has_e2e
     return clean
 
 
@@ -190,7 +195,9 @@ class SettingsRequest(BaseModel):
     quick_hotkey: str | None = None
     clipboard_mode: str | None = None
     bubble_auto_hide_fullscreen: bool | None = None
+    bubble_auto_dim: bool | None = None
     bubble_opacity: float | None = None
+    privacy_blur: bool | None = None
     bubble_x: int | None = None
     bubble_y: int | None = None
     quick_last_tab: str | None = None
@@ -626,6 +633,70 @@ def api_restore_daily(req: DailyRestoreRequest):
     if not res.get("ok"):
         raise HTTPException(status_code=400, detail=res.get("error"))
     return res
+
+
+class DailyReorderRequest(BaseModel):
+    ordered_ids: list[str]
+
+
+@api.post("/api/daily/reorder")
+def api_reorder_daily(req: DailyReorderRequest):
+    res = reorder_daily_tasks(req.ordered_ids)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error"))
+    return res
+
+
+class CloudE2ERequest(BaseModel):
+    passphrase: str = ""
+
+
+@api.post("/api/cloud/e2e")
+def api_cloud_e2e(req: CloudE2ERequest):
+    res = save_e2e_key(req.passphrase)
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error", "Không lưu được khóa E2E."))
+    return res
+
+
+@api.get("/api/backup/export")
+def api_backup_export():
+    from datetime import datetime as _dt
+    return {
+        "format": "tickneo-backup-v1",
+        "exportedAt": _dt.now().isoformat(timespec="seconds"),
+        "appVersion": APP_VERSION,
+        "dailyTasks": load_daily_tasks(),
+        "dailyFolders": load_daily_folders(),
+        "history": load_history()[:50],
+        "settings": _safe_settings(load_settings()),
+    }
+
+
+class BackupImportRequest(BaseModel):
+    dailyTasks: list[dict] | None = None
+    dailyFolders: list[str] | None = None
+    history: list[dict] | None = None
+
+
+@api.post("/api/backup/import")
+def api_backup_import(req: BackupImportRequest):
+    if req.dailyFolders is not None and isinstance(req.dailyFolders, list):
+        save_daily_folders([str(x).strip() for x in req.dailyFolders if str(x).strip()])
+    if req.dailyTasks is not None and isinstance(req.dailyTasks, list):
+        save_daily_tasks(req.dailyTasks)
+    if req.history is not None and isinstance(req.history, list):
+        save_history(req.history[:50])
+    try:
+        if load_settings().get("auto_sync_cloud", True):
+            sync_with_cloud(force_push=True)
+    except Exception:
+        pass
+    return {
+        "ok": True,
+        "tasksCount": len(load_daily_tasks()),
+        "foldersCount": len(load_daily_folders()),
+    }
 
 
 # --- Cloud Sync & System ---
