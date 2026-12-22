@@ -84,7 +84,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 10px;
@@ -93,22 +93,23 @@
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--gold);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
     }
 
     .brand .ver-tag {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -118,33 +119,33 @@
     }
 
     .brand .meta {
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--muted);
+      display: none;
     }
 
     /* 2-Tab Switcher */
     .main-tabs {
       display: inline-flex;
+      align-items: center;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
+      padding: 3px;
+      gap: 3px;
     }
 
     .main-tab {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
+      gap: 6px;
+      padding: 6px 11px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .main-tab:hover {
@@ -171,7 +172,17 @@
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .actions button {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      min-height: 33px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .ai-toolbar {
@@ -828,7 +839,8 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .bell-wrap {
@@ -838,6 +850,12 @@
     }
     .bell-btn {
       position: relative;
+      min-height: 33px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
       width: 38px;
       height: 36px;
       padding: 0;
@@ -1035,6 +1053,26 @@
       font-weight: 700;
     }
 
+    @media (max-width: 1100px) {
+      header {
+        justify-content: center;
+        gap: 8px 10px;
+      }
+      .brand-row {
+        width: 100%;
+        justify-content: center;
+        gap: 8px 12px;
+      }
+      .brand { text-align: center; }
+      .brand h1 { justify-content: center; }
+      .main-tabs { justify-content: center; }
+      .header-right {
+        width: 100%;
+        justify-content: center;
+        gap: 6px;
+      }
+    }
+
     @media (max-width: 980px) {
       /* Dưới 980px luôn dùng dạng thẻ dọc để cột hướng dẫn chi tiết không bao giờ bị bóp dọc */
       .project-head { flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
@@ -1086,15 +1124,14 @@
     @media (max-width: 640px) {
       .wrap { padding: 0 10px 42px; }
       .sticky-top { padding-top: 8px; padding-bottom: 8px; margin-bottom: 10px; }
-      header { gap: 8px; padding-bottom: 8px; margin-bottom: 8px; }
-      .brand-row { width: 100%; gap: 8px; }
-      .brand h1 { font-size: 17px; }
-      .brand .meta { font-size: 11px; }
-      .main-tabs { width: 100%; justify-content: space-between; padding: 3px; gap: 3px; }
+      header { gap: 8px; padding-bottom: 8px; margin-bottom: 8px; justify-content: center; }
+      .brand-row { width: 100%; gap: 8px; justify-content: center; }
+      .brand h1 { font-size: 17px; justify-content: center; }
+      .main-tabs { width: 100%; max-width: 460px; justify-content: center; padding: 3px; gap: 3px; }
       .main-tab { flex: 1; justify-content: center; padding: 6px 5px; font-size: 12px; gap: 4px; }
-      .header-right { width: 100%; justify-content: space-between; gap: 6px; }
-      .actions { gap: 5px; }
-      .actions button { padding: 6px 9px; font-size: 12px; }
+      .header-right { width: 100%; justify-content: center; gap: 5px; }
+      .actions { gap: 5px; justify-content: center; }
+      .actions button, .bell-btn { padding: 5px 8px; font-size: 12px; min-height: 31px; }
       .modal { max-width: 96vw; padding: 14px; }
       .today-banner { flex-direction: column; align-items: stretch; gap: 8px; }
       .seg-grid { grid-template-columns: 1fr; }
