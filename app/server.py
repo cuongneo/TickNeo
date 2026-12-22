@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.ai_rules import get_ai_catalog
-from app.cloud_sync import get_cloud_status, save_cloud_config, start_background_sync, sync_with_cloud
+from app.cloud_sync import get_cloud_qr, get_cloud_status, save_cloud_config, start_background_sync, sync_with_cloud
 from app.config import (
     APP_AUTHOR,
     APP_NAME,
@@ -633,6 +633,14 @@ def api_restore_daily(req: DailyRestoreRequest):
 def api_cloud_status():
     start_background_sync()
     return get_cloud_status()
+
+
+@api.post("/api/cloud/qr")
+def api_cloud_qr():
+    res = get_cloud_qr()
+    if not res.get("ok"):
+        raise HTTPException(status_code=400, detail=res.get("error", "Không tạo được mã QR."))
+    return res
 
 
 class CloudConfigRequest(BaseModel):

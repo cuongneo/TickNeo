@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>TickNeo — Nhắc Việc AI &amp; Hằng Ngày</title>
   <style>
     :root {
@@ -1535,13 +1536,21 @@
       <h3>🌐 Kết nối mọi thiết bị (Điện thoại, Tablet, macOS, Windows)</h3>
       <div id="cloudStatusText" style="font-size:13px;color:var(--muted);margin-bottom:10px;">Đang kiểm tra kết nối Cloud...</div>
       <div style="text-align:center;margin:10px 0;" id="cloudQrWrap">
-        <img id="cloudQrImg" alt="QR kết nối" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);display:none;margin:0 auto;" />
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Mở <b>Camera điện thoại / máy tính bảng</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
+        <div id="cloudQrLockedBox" style="padding:14px 12px;border:1px dashed var(--border);border-radius:12px;background:rgba(255,255,255,.02);">
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">🔒 Mã QR &amp; Link chứa GitHub Token được ẩn mặc định để bảo vệ dữ liệu của bạn.</div>
+          <button id="btnRevealCloudQr" class="primary">🔐 Hiện mã QR &amp; Link kết nối (tự ẩn sau 60s)</button>
+        </div>
+        <div id="cloudQrRevealedBox" style="display:none;">
+          <img id="cloudQrImg" alt="QR kết nối" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--border);display:none;margin:0 auto;" />
+          <div id="cloudQrCountdown" style="font-size:12px;color:var(--amber);font-weight:700;margin-top:6px;">⏱ Tự ẩn sau 60s</div>
+          <div style="margin-top:6px;"><button id="btnHideCloudQr" style="font-size:12px;padding:4px 10px;">🙈 Ẩn ngay</button></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">Mở <b>Camera điện thoại / máy tính bảng</b> quét mã này → bấm <b>Chia sẻ → Thêm vào MH chính</b></div>
         <div style="font-size:11.5px;color:#f59e0b;margin-top:6px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28);border-radius:8px;padding:6px 10px;">
           🛡️ <b>Cảnh báo bảo mật:</b> Mã QR và link bên dưới chứa GitHub Token riêng của bạn. <b>Không chụp màn hình hoặc gửi cho người khác.</b>
         </div>
       </div>
-      <div class="form-row">
+      <div class="form-row" id="cloudInviteRow" style="display:none;">
         <label>Link mở trên trình duyệt (đồng bộ cả Tab TickAI &amp; Việc Hằng Ngày)</label>
         <div style="display:flex;gap:6px;">
           <input type="text" id="cloudInviteUrl" readonly />
@@ -3512,26 +3521,80 @@
       showToast("Đã lưu cài đặt!");
     };
 
-    // Cloud Sync Modal
-    async function loadCloudModal() {
-      const stEl = document.getElementById("cloudStatusText");
+    // Cloud Sync Modal (On-Demand QR voi tu an sau 60s)
+    let _cloudPwaUrl = "";
+    let _cloudQrTimer = null;
+    let _cloudQrRemain = 0;
+
+    function hideCloudQr(silent) {
+      if (_cloudQrTimer) { clearInterval(_cloudQrTimer); _cloudQrTimer = null; }
+      _cloudQrRemain = 0;
       const qrImg = document.getElementById("cloudQrImg");
       const urlIn = document.getElementById("cloudInviteUrl");
+      const lockedBox = document.getElementById("cloudQrLockedBox");
+      const revBox = document.getElementById("cloudQrRevealedBox");
+      const invRow = document.getElementById("cloudInviteRow");
+      if (qrImg) { qrImg.src = ""; qrImg.style.display = "none"; }
+      if (urlIn) urlIn.value = "";
+      if (revBox) revBox.style.display = "none";
+      if (invRow) invRow.style.display = "none";
+      if (lockedBox) lockedBox.style.display = "block";
+      if (!silent) showToast("🔒 Đã ẩn mã QR và link chứa token.");
+    }
+
+    async function revealCloudQr() {
+      const btn = document.getElementById("btnRevealCloudQr");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang tạo mã QR bảo mật..."; }
+      try {
+        const res = await fetch("/api/cloud/qr", { method: "POST" });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.detail || d.error || "Không tạo được mã QR");
+        const qrImg = document.getElementById("cloudQrImg");
+        const urlIn = document.getElementById("cloudInviteUrl");
+        const lockedBox = document.getElementById("cloudQrLockedBox");
+        const revBox = document.getElementById("cloudQrRevealedBox");
+        const invRow = document.getElementById("cloudInviteRow");
+        const cdEl = document.getElementById("cloudQrCountdown");
+        if (urlIn) urlIn.value = d.inviteUrl || "";
+        if (qrImg && d.qrDataUrl) { qrImg.src = d.qrDataUrl; qrImg.style.display = "block"; }
+        if (lockedBox) lockedBox.style.display = "none";
+        if (revBox) revBox.style.display = "block";
+        if (invRow) invRow.style.display = "block";
+        if (_cloudQrTimer) clearInterval(_cloudQrTimer);
+        _cloudQrRemain = Number(d.ttlSeconds || 60);
+        if (cdEl) cdEl.textContent = `⏱ Tự ẩn sau ${_cloudQrRemain}s để bảo vệ Token`;
+        _cloudQrTimer = setInterval(() => {
+          _cloudQrRemain -= 1;
+          if (_cloudQrRemain <= 0) {
+            hideCloudQr(true);
+          } else if (cdEl) {
+            cdEl.textContent = `⏱ Tự ẩn sau ${_cloudQrRemain}s để bảo vệ Token`;
+          }
+        }, 1000);
+      } catch (e) {
+        showToast("❌ " + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔐 Hiện mã QR & Link kết nối (tự ẩn sau 60s)"; }
+      }
+    }
+
+    async function loadCloudModal() {
+      const stEl = document.getElementById("cloudStatusText");
+      const wrap = document.getElementById("cloudQrWrap");
+      hideCloudQr(true);
       stEl.textContent = "Đang kiểm tra kết nối Cloud...";
       try {
         const res = await fetch("/api/cloud/status");
         const d = await res.json();
         const gIn = document.getElementById("cloudGistInput");
         if (gIn) gIn.value = d.gistId || "";
+        _cloudPwaUrl = d.pwaUrl || "";
         if (d.enabled) {
           stEl.innerHTML = `✅ Đã kết nối Secret Gist <code>${escapeHtml(d.gistId)}</code> · Đồng bộ gần nhất: <b>${escapeHtml(d.lastSync)}</b>${d.error ? " · ⚠️ " + escapeHtml(d.error) : ""}`;
-          urlIn.value = d.inviteUrl || d.pwaUrl || "";
-          if (d.qrDataUrl) { qrImg.src = d.qrDataUrl; qrImg.style.display = "block"; }
-          else qrImg.style.display = "none";
+          if (wrap) wrap.style.display = "block";
         } else {
           stEl.textContent = "⚠️ Chưa cấu hình Gist ID hoặc GitHub Token riêng. Mở mục Cấu hình bên dưới để nhập hoặc tạo Gist bí mật mới.";
-          urlIn.value = "";
-          qrImg.style.display = "none";
+          if (wrap) wrap.style.display = "none";
         }
       } catch (e) {
         stEl.textContent = "❌ Lỗi kiểm tra Cloud: " + e.message;
@@ -3543,13 +3606,18 @@
       await loadCloudModal();
     }
     document.getElementById("btnCloudSync").onclick = openCloudModal;
-    document.getElementById("btnCloseCloud").onclick = () => document.getElementById("cloudModal").classList.remove("open");
+    document.getElementById("btnRevealCloudQr").onclick = revealCloudQr;
+    document.getElementById("btnHideCloudQr").onclick = () => hideCloudQr(false);
+    document.getElementById("btnCloseCloud").onclick = () => {
+      hideCloudQr(true);
+      document.getElementById("cloudModal").classList.remove("open");
+    };
     document.getElementById("btnCopyCloudLink").onclick = () => {
       const val = document.getElementById("cloudInviteUrl").value;
       if (val) copyText(val, document.getElementById("btnCopyCloudLink"));
     };
     document.getElementById("btnOpenCloudWeb").onclick = async () => {
-      const url = document.getElementById("cloudInviteUrl").value;
+      const url = document.getElementById("cloudInviteUrl").value || _cloudPwaUrl;
       if (!url) return;
       await fetch("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     };

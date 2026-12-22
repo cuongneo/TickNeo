@@ -308,17 +308,26 @@ def _make_qr_data_url(text: str) -> str:
 
 def get_cloud_status() -> dict:
     gist_id, token, pwa_url = get_cloud_credentials()
-    invite_url = ""
-    if gist_id and token and pwa_url:
-        invite_url = f"{pwa_url}#gist={gist_id}&token={token}"
     return {
         "enabled": bool(gist_id and token),
         "gistId": gist_id,
         "pwaUrl": pwa_url,
-        "inviteUrl": invite_url,
-        "qrDataUrl": _make_qr_data_url(invite_url),
         "lastSync": _LAST_SYNC_TEXT,
         "error": _LAST_ERROR,
+    }
+
+
+def get_cloud_qr() -> dict:
+    """Chi tao inviteUrl & QR khi nguoi dung chu dong yeu cau (tranh lo token qua GET /status)."""
+    gist_id, token, pwa_url = get_cloud_credentials()
+    if not (gist_id and token and pwa_url):
+        return {"ok": False, "error": "Chưa cấu hình Gist ID hoặc GitHub Token."}
+    invite_url = f"{pwa_url}#gist={gist_id}&token={token}"
+    return {
+        "ok": True,
+        "inviteUrl": invite_url,
+        "qrDataUrl": _make_qr_data_url(invite_url),
+        "ttlSeconds": 60,
     }
 
 

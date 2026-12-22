@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://tickneo-auth.neocnt.workers.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TickNeo">
@@ -389,6 +390,7 @@
           <button id="btnDeleteSelected" class="danger" onclick="deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
           <button onclick="syncFromCloud(true)">🔄 Đồng bộ</button>
           <button onclick="toggleTheme()">🌓 Giao diện</button>
+          <button onclick="openSecModal()" title="Khóa PIN &amp; tự đăng xuất">🛡️ Bảo mật</button>
           <button onclick="location.href='./'" title="Về trang chủ giới thiệu">🏠 Trang chủ</button>
           <button onclick="disconnectDevice()" title="Xóa token khỏi thiết bị này">🔒 Thoát</button>
         </div>
@@ -402,6 +404,7 @@
               <button id="mMenuToggleAll" onclick="closeMoreMenu();toggleSelectAll()">☑️ Chọn tất cả</button>
               <button id="mMenuDeleteSel" class="danger" onclick="closeMoreMenu();deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
               <button onclick="closeMoreMenu();toggleTheme()">🌓 Giao diện Sáng / Tối</button>
+              <button onclick="closeMoreMenu();openSecModal()">🛡️ Bảo mật &amp; Khóa PIN</button>
               <button onclick="closeMoreMenu();location.href='./'">🏠 Về trang chủ</button>
               <button onclick="closeMoreMenu();disconnectDevice()">🔒 Đăng xuất</button>
             </div>
@@ -551,6 +554,59 @@
   </div>
 </div>
 
+<!-- Modal Bảo mật thiết bị (PIN 4 số & Tự khóa/đăng xuất) -->
+<div class="modal-bg" id="secModal">
+  <div class="modal" style="max-width:440px;">
+    <h2>🛡️ Bảo mật thiết bị (WebApp)</h2>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+      Bảo vệ bảng việc khi mở trên máy tính dùng chung hoặc điện thoại. Cài đặt chỉ áp dụng riêng cho trình duyệt này.
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔐 Khóa nhanh bằng mã PIN 4 số</div>
+      <div id="secPinStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Chưa đặt mã PIN.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="password" id="inSecPin" inputmode="numeric" maxlength="4" placeholder="Nhập 4 số (VD: 2804)" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;letter-spacing:4px;" />
+        <button class="primary" onclick="saveSecPin()">💾 Lưu PIN</button>
+        <button id="btnClearSecPin" class="danger" onclick="clearSecPin()" style="display:none;">🗑️ Tắt PIN</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">⏱ Tự động bảo vệ khi không thao tác</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="selIdleMinutes" onchange="saveSecIdle()" style="flex:1;min-width:130px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;">
+          <option value="0">Tắt tự động</option>
+          <option value="5">Sau 5 phút</option>
+          <option value="15">Sau 15 phút</option>
+          <option value="30">Sau 30 phút</option>
+          <option value="60">Sau 60 phút</option>
+        </select>
+        <select id="selIdleAction" onchange="saveSecIdle()" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;">
+          <option value="lock">Khóa màn hình (cần PIN)</option>
+          <option value="logout">Tự đăng xuất (xóa token)</option>
+        </select>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Mẹo: Nếu dùng máy tính công ty/máy lạ, chọn <b>Sau 15 phút → Tự đăng xuất</b>.</div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnLockNow" onclick="lockScreenNow()" style="display:none;">🔒 Khóa ngay</button>
+      <button onclick="closeModal('secModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Màn hình khóa PIN -->
+<div id="pinLockOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:340px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);">
+    <img src="icon-192.png" alt="TickNeo" style="width:52px;height:52px;border-radius:12px;margin-bottom:10px;" />
+    <div style="font-size:17px;font-weight:800;margin-bottom:4px;">TickNeo đang khóa</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Nhập mã PIN 4 số để tiếp tục làm việc</div>
+    <input type="password" id="inUnlockPin" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')unlockWithPin()" style="width:100%;box-sizing:border-box;text-align:center;font-size:24px;letter-spacing:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px;" />
+    <div id="pinUnlockErr" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:10px;"></div>
+    <button class="primary" onclick="unlockWithPin()" style="width:100%;padding:10px;font-size:14px;margin-bottom:8px;">🔓 Mở khóa</button>
+    <button onclick="forceLogoutFromLock()" style="width:100%;padding:8px;font-size:12.5px;color:var(--muted);">Quên PIN? Đăng xuất (xóa token)</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -559,6 +615,9 @@ const STORAGE_TOKEN = "vcl_gh_token";
 const STORAGE_THEME = "vcl_theme";
 const STORAGE_COLLAPSED = "vcl_collapsed";
 const STORAGE_DAILY_FOLDERS = "tickneo_daily_folders_v1";
+const STORAGE_PIN_HASH = "tickneo_pwa_pin_hash_v1";
+const STORAGE_IDLE_MIN = "tickneo_pwa_idle_min_v1";
+const STORAGE_IDLE_ACT = "tickneo_pwa_idle_act_v1";
 const DEFAULT_DAILY_FOLDERS = ["Công việc công ty", "Việc cá nhân", "Gia đình", "Xây kênh"];
 
 let state = {
@@ -1716,8 +1775,136 @@ function disconnectDevice() {
   if (!confirm("Ngắt kết nối thiết bị này? (Xóa token khỏi trình duyệt)")) return;
   localStorage.removeItem(STORAGE_GIST);
   localStorage.removeItem(STORAGE_TOKEN);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
   location.reload();
 }
+
+// --- Bao mat thiet bi: Khoa PIN 4 so & Tu khoa / Tu dang xuat ---
+let _lastActivityTs = Date.now();
+let _isPinLocked = false;
+
+async function _hashPin(pin) {
+  const raw = "TickNeoPin::" + String(pin || "").trim();
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fnv_" + (h >>> 0).toString(16);
+}
+
+function openSecModal() {
+  const hasPin = !!localStorage.getItem(STORAGE_PIN_HASH);
+  const st = document.getElementById("secPinStatus");
+  if (st) st.textContent = hasPin ? "✅ Đã bật mã PIN 4 số bảo vệ trình duyệt này." : "Chưa đặt mã PIN.";
+  const btnClr = document.getElementById("btnClearSecPin");
+  const btnLock = document.getElementById("btnLockNow");
+  if (btnClr) btnClr.style.display = hasPin ? "inline-flex" : "none";
+  if (btnLock) btnLock.style.display = hasPin ? "inline-flex" : "none";
+  const inPin = document.getElementById("inSecPin");
+  if (inPin) inPin.value = "";
+  const selMin = document.getElementById("selIdleMinutes");
+  const selAct = document.getElementById("selIdleAction");
+  if (selMin) selMin.value = localStorage.getItem(STORAGE_IDLE_MIN) || "0";
+  if (selAct) selAct.value = localStorage.getItem(STORAGE_IDLE_ACT) || (hasPin ? "lock" : "logout");
+  document.getElementById("secModal").classList.add("show");
+}
+
+async function saveSecPin() {
+  const val = (document.getElementById("inSecPin")?.value || "").trim();
+  if (!/^\d{4}$/.test(val)) return showToast("⚠️ Mã PIN phải gồm đúng 4 chữ số!");
+  const h = await _hashPin(val);
+  localStorage.setItem(STORAGE_PIN_HASH, h);
+  sessionStorage.setItem("tickneo_pin_unlocked", "1");
+  openSecModal();
+  showToast("🔐 Đã lưu mã PIN 4 số!");
+}
+
+function clearSecPin() {
+  if (!confirm("Tắt khóa mã PIN trên trình duyệt này?")) return;
+  localStorage.removeItem(STORAGE_PIN_HASH);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  openSecModal();
+  showToast("🔓 Đã tắt mã PIN.");
+}
+
+function saveSecIdle() {
+  const mins = document.getElementById("selIdleMinutes")?.value || "0";
+  const act = document.getElementById("selIdleAction")?.value || "logout";
+  if (act === "lock" && mins !== "0" && !localStorage.getItem(STORAGE_PIN_HASH)) {
+    showToast("⚠️ Hãy đặt mã PIN 4 số trước, hoặc chọn Tự đăng xuất.");
+  }
+  localStorage.setItem(STORAGE_IDLE_MIN, mins);
+  localStorage.setItem(STORAGE_IDLE_ACT, act);
+  _lastActivityTs = Date.now();
+  showToast("✅ Đã lưu cài đặt tự động bảo vệ!");
+}
+
+function lockScreenNow() {
+  if (!localStorage.getItem(STORAGE_PIN_HASH)) return;
+  closeModal("secModal");
+  _isPinLocked = true;
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  const ov = document.getElementById("pinLockOverlay");
+  const err = document.getElementById("pinUnlockErr");
+  const inp = document.getElementById("inUnlockPin");
+  if (err) err.textContent = "";
+  if (inp) inp.value = "";
+  if (ov) ov.style.display = "flex";
+  setTimeout(() => { if (inp) inp.focus(); }, 60);
+}
+
+async function unlockWithPin() {
+  const inp = document.getElementById("inUnlockPin");
+  const err = document.getElementById("pinUnlockErr");
+  const val = (inp?.value || "").trim();
+  const saved = localStorage.getItem(STORAGE_PIN_HASH) || "";
+  if (!saved) {
+    _isPinLocked = false;
+    document.getElementById("pinLockOverlay").style.display = "none";
+    return;
+  }
+  const h = await _hashPin(val);
+  if (h !== saved) {
+    if (err) err.textContent = "❌ Sai mã PIN. Vui lòng thử lại.";
+    if (inp) { inp.value = ""; inp.focus(); }
+    return;
+  }
+  _isPinLocked = false;
+  _lastActivityTs = Date.now();
+  sessionStorage.setItem("tickneo_pin_unlocked", "1");
+  document.getElementById("pinLockOverlay").style.display = "none";
+}
+
+function forceLogoutFromLock() {
+  if (!confirm("Đăng xuất và xóa token khỏi thiết bị này? Bạn sẽ cần đăng nhập lại.")) return;
+  localStorage.removeItem(STORAGE_GIST);
+  localStorage.removeItem(STORAGE_TOKEN);
+  localStorage.removeItem(STORAGE_PIN_HASH);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  location.reload();
+}
+
+["click", "keydown", "touchstart", "mousemove"].forEach(ev => {
+  window.addEventListener(ev, () => { _lastActivityTs = Date.now(); }, { passive: true });
+});
+
+setInterval(() => {
+  if (_isPinLocked || !localStorage.getItem(STORAGE_TOKEN)) return;
+  const mins = parseInt(localStorage.getItem(STORAGE_IDLE_MIN) || "0", 10);
+  if (!mins || mins <= 0) return;
+  if (Date.now() - _lastActivityTs < mins * 60 * 1000) return;
+  const act = localStorage.getItem(STORAGE_IDLE_ACT) || "logout";
+  if (act === "lock" && localStorage.getItem(STORAGE_PIN_HASH)) {
+    lockScreenNow();
+  } else {
+    localStorage.removeItem(STORAGE_GIST);
+    localStorage.removeItem(STORAGE_TOKEN);
+    sessionStorage.removeItem("tickneo_pin_unlocked");
+    location.reload();
+  }
+}, 15000);
 
 function parseHashAuth() {
   if (!location.hash || location.hash.length < 2) return;
@@ -1743,6 +1930,9 @@ async function bootApp() {
   }
   document.getElementById("authView").style.display = "none";
   document.getElementById("appShell").style.display = "block";
+  if (localStorage.getItem(STORAGE_PIN_HASH) && sessionStorage.getItem("tickneo_pin_unlocked") !== "1") {
+    lockScreenNow();
+  }
   switchPwaTab(state.activeTab);
   await syncFromCloud(false);
 }

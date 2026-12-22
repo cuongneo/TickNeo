@@ -70,7 +70,7 @@
 
 | File phát hành | Dung lượng | SHA-256 |
 | :--- | :---: | :--- |
-| `TickNeo_Setup_v2.2.1.exe` | `47.39 MB` | `5420FA7EFC25155443013920044002AF16593901D469FBD747624FC06B434C3A` |
+| `TickNeo_Setup_v2.2.1.exe` | `47.39 MB` | `6F8A3F613059D1E803D3E651C109F8A7434207307CC32F2B618354A57CB86FBB` |
 | `TickNeo_v2.2.1_macOS_AppleSilicon.dmg` | *(Đang build CI)* | *(Cập nhật tự động trên GitHub Release v2.2.1)* |
 | `TickNeo_v2.2.1_macOS_Intel.dmg` | *(Đang build CI)* | *(Cập nhật tự động trên GitHub Release v2.2.1)* |
 
