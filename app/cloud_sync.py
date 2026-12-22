@@ -276,7 +276,19 @@ def sync_with_cloud(force_push: bool = False) -> dict:
         last_gist_at = settings.get("cloud_last_gist_at", "")
 
         e2e_key = get_e2e_key()
-        gist = _gist_request("GET", gist_id, token)
+        try:
+            gist = _gist_request("GET", gist_id, token)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 404):
+                fresh_token = _detect_gh_token()
+                if fresh_token and fresh_token != token:
+                    token = fresh_token
+                    save_settings({"cloud_token": _protect_secret(token)})
+                    gist = _gist_request("GET", gist_id, token)
+                else:
+                    raise
+            else:
+                raise
         gist_at = gist.get("updated_at", "")
         files = gist.get("files") or {}
         remote_md_enc = (files.get("VIEC-ANH-CAN-LAM.md") or {}).get("content", "")
@@ -352,7 +364,12 @@ def sync_with_cloud(force_push: bool = False) -> dict:
         _LAST_SYNC_TEXT = datetime.now().strftime("%H:%M:%S")
         return {"ok": True, "action": action, "lastSync": _LAST_SYNC_TEXT}
     except urllib.error.HTTPError as exc:
-        _LAST_ERROR = f"GitHub HTTP {exc.code}"
+        if exc.code == 404:
+            _LAST_ERROR = "GitHub HTTP 404 — Sai Gist ID hoặc Token thiếu quyền Gist"
+        elif exc.code == 401:
+            _LAST_ERROR = "GitHub HTTP 401 — Token hết hạn hoặc không hợp lệ"
+        else:
+            _LAST_ERROR = f"GitHub HTTP {exc.code}"
         return {"ok": False, "error": _LAST_ERROR}
     except Exception as exc:
         _LAST_ERROR = str(exc)
