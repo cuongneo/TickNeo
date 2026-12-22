@@ -101,12 +101,30 @@ async def _local_origin_guard(request: Request, call_next):
 start_reminder_loop()
 
 _show_window_cb = None
+_toggle_window_cb = None
+_hide_window_cb = None
+_set_window_mode_cb = None
+_set_window_pin_cb = None
+_get_window_state_cb = None
 _quit_app_cb = None
 
 
 def register_show_window_callback(cb) -> None:
     global _show_window_cb
     _show_window_cb = cb
+
+
+def register_toggle_window_callback(cb) -> None:
+    global _toggle_window_cb
+    _toggle_window_cb = cb
+
+
+def register_window_mode_callbacks(set_cb, get_cb, hide_cb=None, pin_cb=None) -> None:
+    global _set_window_mode_cb, _get_window_state_cb, _hide_window_cb, _set_window_pin_cb
+    _set_window_mode_cb = set_cb
+    _get_window_state_cb = get_cb
+    _hide_window_cb = hide_cb
+    _set_window_pin_cb = pin_cb
 
 
 def register_quit_app_callback(cb) -> None:
@@ -163,6 +181,12 @@ class SettingsRequest(BaseModel):
     minimize_to_tray: bool | None = None
     start_minimized: bool | None = None
     floating_bubble_enabled: bool | None = None
+    bubble_click_mode: str | None = None
+    bubble_compact_topmost: bool | None = None
+    compact_width: int | None = None
+    compact_height: int | None = None
+    full_width: int | None = None
+    full_height: int | None = None
     quick_hotkey: str | None = None
     clipboard_mode: str | None = None
     bubble_auto_hide_fullscreen: bool | None = None
@@ -653,6 +677,24 @@ def api_open_url(req: OpenUrlRequest):
     return {"ok": True}
 
 
+class WindowToggleRequest(BaseModel):
+    mode: str | None = None
+    bubble_x: int | None = None
+    bubble_y: int | None = None
+
+
+class WindowModeRequest(BaseModel):
+    mode: str = "full"
+
+
+class WindowHideRequest(BaseModel):
+    only_if_compact: bool = False
+
+
+class WindowPinRequest(BaseModel):
+    pinned: bool = False
+
+
 @api.post("/api/window/show")
 def api_show_window():
     if callable(_show_window_cb):
@@ -661,6 +703,70 @@ def api_show_window():
         except Exception:
             pass
     return {"ok": True}
+
+
+@api.post("/api/window/hide")
+def api_hide_window(req: WindowHideRequest | None = None):
+    if callable(_hide_window_cb):
+        try:
+            res = _hide_window_cb(only_if_compact=bool(req.only_if_compact) if req else False)
+            if isinstance(res, dict):
+                return {"ok": True, **res}
+        except Exception:
+            pass
+    return {"ok": True}
+
+
+@api.post("/api/window/pin")
+def api_pin_window(req: WindowPinRequest):
+    if callable(_set_window_pin_cb):
+        try:
+            res = _set_window_pin_cb(bool(req.pinned))
+            if isinstance(res, dict):
+                return {"ok": True, **res}
+        except Exception:
+            pass
+    return {"ok": True, "pinned": bool(req.pinned)}
+
+
+@api.post("/api/window/toggle")
+def api_toggle_window(req: WindowToggleRequest | None = None):
+    if callable(_toggle_window_cb):
+        try:
+            res = _toggle_window_cb(
+                mode=req.mode if req else None,
+                bubble_x=req.bubble_x if req else None,
+                bubble_y=req.bubble_y if req else None,
+            )
+            if isinstance(res, dict):
+                return {"ok": True, **res}
+        except Exception:
+            pass
+    return {"ok": True}
+
+
+@api.post("/api/window/mode")
+def api_set_window_mode(req: WindowModeRequest):
+    if callable(_set_window_mode_cb):
+        try:
+            res = _set_window_mode_cb(req.mode)
+            if isinstance(res, dict):
+                return {"ok": True, **res}
+        except Exception:
+            pass
+    return {"ok": True, "mode": req.mode}
+
+
+@api.get("/api/window/state")
+def api_get_window_state():
+    if callable(_get_window_state_cb):
+        try:
+            res = _get_window_state_cb()
+            if isinstance(res, dict):
+                return {"ok": True, **res}
+        except Exception:
+            pass
+    return {"ok": True, "visible": True, "mode": "full"}
 
 
 @api.post("/api/app/quit")

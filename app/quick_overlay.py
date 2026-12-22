@@ -1,5 +1,5 @@
 """
-TickNeo v2.2.0 — Bong bóng nổi (Floating Bubble) + Phím tắt toàn cục (Global Hotkey)
+TickNeo v2.2.1 — Bong bóng nổi (Floating Bubble) + Phím tắt toàn cục (Global Hotkey)
 + Theo dõi Clipboard (Copy 2 lần / Luôn bật) + Cửa sổ Thêm Nhanh (Quick Capture).
 
 Chạy ở tiến trình con độc lập (--overlay <base_url>) để Tkinter mainloop không xung đột pywebview.
@@ -360,6 +360,11 @@ class TickNeoOverlayApp:
         self._bubble_hidden_by_fs = False
         self._drag_start = {"x": 0, "y": 0, "moved": False}
 
+        self.sat_win: tk.Toplevel | None = None
+        self._sat_hovered = False
+        self._sat_show_job: str | None = None
+        self._sat_hide_job: str | None = None
+
         self.pill_win: tk.Toplevel | None = None
         self._pill_hide_job: str | None = None
         self.capture_win: tk.Toplevel | None = None
@@ -546,28 +551,133 @@ class TickNeoOverlayApp:
                     except Exception:
                         pass
         else:
+            self._hide_satellite()
             if self.bubble_win and self.bubble_win.winfo_exists():
                 self.bubble_win.withdraw()
 
     def _on_bubble_enter(self, _ev=None) -> None:
         self._bubble_hovered = True
+        self._cancel_sat_hide()
         if self.bubble_win and self.bubble_win.winfo_exists():
             try:
                 self.bubble_win.attributes("-alpha", 1.0)
             except Exception:
                 pass
+        if not self._drag_start.get("moved"):
+            self._cancel_sat_show()
+            try:
+                self._sat_show_job = self.root.after(220, self._show_satellite)
+            except Exception:
+                pass
 
     def _on_bubble_leave(self, _ev=None) -> None:
         self._bubble_hovered = False
+        self._cancel_sat_show()
+        self._schedule_sat_hide()
         if self.bubble_win and self.bubble_win.winfo_exists():
             try:
                 self.bubble_win.attributes("-alpha", float(self.settings.get("bubble_opacity", 0.48) or 0.48))
             except Exception:
                 pass
 
+    def _cancel_sat_show(self) -> None:
+        if self._sat_show_job:
+            try:
+                self.root.after_cancel(self._sat_show_job)
+            except Exception:
+                pass
+            self._sat_show_job = None
+
+    def _cancel_sat_hide(self) -> None:
+        if self._sat_hide_job:
+            try:
+                self.root.after_cancel(self._sat_hide_job)
+            except Exception:
+                pass
+            self._sat_hide_job = None
+
+    def _schedule_sat_hide(self) -> None:
+        self._cancel_sat_hide()
+        try:
+            self._sat_hide_job = self.root.after(320, self._maybe_hide_satellite)
+        except Exception:
+            pass
+
+    def _maybe_hide_satellite(self) -> None:
+        self._sat_hide_job = None
+        if not self._bubble_hovered and not self._sat_hovered:
+            self._hide_satellite()
+
+    def _hide_satellite(self) -> None:
+        self._cancel_sat_show()
+        self._cancel_sat_hide()
+        self._sat_hovered = False
+        if self.sat_win is not None:
+            try:
+                if self.sat_win.winfo_exists():
+                    self.sat_win.destroy()
+            except Exception:
+                pass
+            self.sat_win = None
+
+    def _show_satellite(self) -> None:
+        self._sat_show_job = None
+        if not self._bubble_hovered or not self.bubble_win or not self.bubble_win.winfo_exists():
+            return
+        if self.sat_win is not None and self.sat_win.winfo_exists():
+            return
+
+        sw = self.root.winfo_screenwidth()
+        bx = self.bubble_win.winfo_x()
+        by = self.bubble_win.winfo_y()
+        sat_w, sat_h = 38, 38
+        if (bx + BUBBLE_SIZE // 2) > (sw // 2):
+            sx = max(4, bx - sat_w - 6)
+        else:
+            sx = min(sw - sat_w - 4, bx + BUBBLE_SIZE + 6)
+        sy = by + (BUBBLE_SIZE - sat_h) // 2
+
+        w = tk.Toplevel(self.root)
+        w.title("TickNeo Quick Satellite")
+        w.overrideredirect(True)
+        w.attributes("-topmost", True)
+        if IS_WIN:
+            w.configure(bg=CHROMA)
+            w.attributes("-transparentcolor", CHROMA)
+        else:
+            w.configure(bg="#0f172a")
+        w.geometry(f"{sat_w}x{sat_h}+{sx}+{sy}")
+
+        c = tk.Canvas(w, width=sat_w, height=sat_h, bg=CHROMA if IS_WIN else "#0f172a", highlightthickness=0, cursor="hand2")
+        c.pack()
+        oval = c.create_oval(2, 2, sat_w - 2, sat_h - 2, fill="#141b2d", outline="#f5c96b", width=2)
+        txt = c.create_text(sat_w // 2, sat_h // 2, text="⚡", fill="#f5c96b", font=("Segoe UI", 13, "bold"))
+
+        def on_enter(_e=None):
+            self._sat_hovered = True
+            self._cancel_sat_hide()
+            c.itemconfig(oval, fill="#f5c96b", outline="#fde68a")
+            c.itemconfig(txt, fill="#14100d")
+
+        def on_leave(_e=None):
+            self._sat_hovered = False
+            c.itemconfig(oval, fill="#141b2d", outline="#f5c96b")
+            c.itemconfig(txt, fill="#f5c96b")
+            self._schedule_sat_hide()
+
+        def on_click(_e=None):
+            self._hide_satellite()
+            self.open_quick_capture(self._read_clipboard())
+
+        c.bind("<Enter>", on_enter)
+        c.bind("<Leave>", on_leave)
+        c.bind("<Button-1>", on_click)
+        self.sat_win = w
+
     def _on_bubble_press(self, ev) -> None:
         if not self.bubble_win:
             return
+        self._cancel_sat_show()
         self._drag_start = {
             "x": ev.x_root - self.bubble_win.winfo_x(),
             "y": ev.y_root - self.bubble_win.winfo_y(),
@@ -581,6 +691,7 @@ class TickNeoOverlayApp:
             return
         if abs(ev.x_root - self._drag_start["ox"]) > 4 or abs(ev.y_root - self._drag_start["oy"]) > 4:
             self._drag_start["moved"] = True
+            self._hide_satellite()
         nx = ev.x_root - self._drag_start["x"]
         ny = ev.y_root - self._drag_start["y"]
         self.bubble_win.geometry(f"+{nx}+{ny}")
@@ -603,14 +714,16 @@ class TickNeoOverlayApp:
                 daemon=True,
             ).start()
         else:
-            # Click trái 1 chạm -> mở ngay Quick Capture lấy sẵn Clipboard
-            self.open_quick_capture(self._read_clipboard())
+            # Click trái 1 chạm -> bật/tắt cửa sổ TickNeo (chế độ Gọn nổi hoặc Đầy đủ theo Cài đặt)
+            self._hide_satellite()
+            self._toggle_main_window()
 
     def _on_bubble_right_click(self, ev) -> None:
+        self._hide_satellite()
         menu = tk.Menu(self.root, tearoff=0, bg="#141926", fg="#f8fafc", activebackground="#d99b26", activeforeground="#111", font=("Segoe UI", 9))
         hk = self.settings.get("quick_hotkey", "Ctrl+Alt+T") or "Tắt"
+        menu.add_command(label="🪟 Bật / Ẩn cửa sổ TickNeo", command=self._toggle_main_window)
         menu.add_command(label=f"⚡ Thêm nhanh từ Clipboard ({hk})", command=lambda: self.open_quick_capture(self._read_clipboard()))
-        menu.add_command(label="🪟 Mở cửa sổ TickNeo", command=self._show_main_window)
         menu.add_command(label="🔄 Đồng bộ Cloud ngay", command=self._trigger_cloud_sync)
         menu.add_separator()
         menu.add_command(label="🙈 Tạm ẩn bong bóng nổi", command=self._disable_bubble)
@@ -619,6 +732,15 @@ class TickNeoOverlayApp:
             menu.tk_popup(ev.x_root, ev.y_root)
         finally:
             menu.grab_release()
+
+    def _toggle_main_window(self) -> None:
+        bx = self.bubble_win.winfo_x() if (self.bubble_win and self.bubble_win.winfo_exists()) else None
+        by = self.bubble_win.winfo_y() if (self.bubble_win and self.bubble_win.winfo_exists()) else None
+        payload: dict = {}
+        if bx is not None and by is not None:
+            payload["bubble_x"] = int(bx)
+            payload["bubble_y"] = int(by)
+        threading.Thread(target=lambda: _api_call(self.base_url, "/api/window/toggle", payload), daemon=True).start()
 
     def _show_main_window(self) -> None:
         threading.Thread(target=lambda: _api_call(self.base_url, "/api/window/show", {}), daemon=True).start()

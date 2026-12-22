@@ -385,6 +385,7 @@
     }
 
     table { width: 100%; border-collapse: collapse; }
+    .project-card table td:nth-child(4) { min-width: 240px; }
     th, td {
       text-align: left;
       padding: 10px 12px;
@@ -1026,9 +1027,83 @@
     .alarm-stat-num { font-size: 20px; font-weight: 800; }
     .alarm-stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
+    .pin-btn.pinned {
+      background: var(--gold) !important;
+      color: #14100d !important;
+      border-color: var(--gold) !important;
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      /* Dưới 980px luôn dùng dạng thẻ dọc để cột hướng dẫn chi tiết không bao giờ bị bóp dọc */
+      .project-head { flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+      .project-head h2 { font-size: 14.5px; }
+      .project-card table thead { display: none; }
+      .project-card table,
+      .project-card table tbody { display: block; width: 100%; }
+      .project-card table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .project-card table tbody tr:last-child { border-bottom: none; }
+      .project-card table tbody tr td {
+        display: block;
+        border: none;
+        padding: 0;
+        width: auto;
+        min-width: 0 !important;
+      }
+      .project-card table tbody tr td:nth-child(1) { order: 1; }
+      .project-card table tbody tr td:nth-child(2) { order: 2; }
+      .project-card table tbody tr td:nth-child(5) { order: 3; }
+      .project-card table tbody tr td:nth-child(6) { order: 4; margin-left: auto; }
+      .project-card table tbody tr td:nth-child(3) {
+        order: 5;
+        flex: 0 0 100%;
+        width: 100%;
+        font-size: 13.5px;
+        margin-top: 2px;
+      }
+      .project-card table tbody tr td:nth-child(4) {
+        order: 6;
+        flex: 0 0 100%;
+        width: 100%;
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+    }
+
     @media (max-width: 780px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .wrap { padding: 0 12px 48px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 10px 42px; }
+      .sticky-top { padding-top: 8px; padding-bottom: 8px; margin-bottom: 10px; }
+      header { gap: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+      .brand-row { width: 100%; gap: 8px; }
+      .brand h1 { font-size: 17px; }
+      .brand .meta { font-size: 11px; }
+      .main-tabs { width: 100%; justify-content: space-between; padding: 3px; gap: 3px; }
+      .main-tab { flex: 1; justify-content: center; padding: 6px 5px; font-size: 12px; gap: 4px; }
+      .header-right { width: 100%; justify-content: space-between; gap: 6px; }
+      .actions { gap: 5px; }
+      .actions button { padding: 6px 9px; font-size: 12px; }
+      .modal { max-width: 96vw; padding: 14px; }
+      .today-banner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .seg-grid { grid-template-columns: 1fr; }
+      .voice-box { padding: 10px 12px 12px; }
+      .voice-head { flex-wrap: wrap; gap: 6px; }
+      .daily-quick-add { padding: 10px 12px; }
+      .daily-title-input { min-width: 0; width: 100%; }
+      .daily-quick-row input, .daily-quick-row select { font-size: 12px; padding: 6px 8px; }
+      .filters { padding: 10px 12px; }
+      .search-box { min-width: 0; width: 100%; }
     }
   </style>
 </head>
@@ -1058,6 +1133,8 @@
           <div class="actions" id="globalActions">
             <button id="btnQuickSync" title="Đồng bộ 2 chiều ngay trên mọi thiết bị &amp; tải lại file">☁️ Đồng bộ</button>
             <button id="btnCloudSync" title="Kết nối mọi thiết bị (Điện thoại, Tablet, macOS, Windows / Mã QR)">🌐 Kết nối</button>
+            <button id="btnPinCompact" class="pin-btn" style="display:none;" title="Ghim cửa sổ gọn đứng yên (hiện tại: bấm ra ngoài tự ẩn)">📌</button>
+            <button id="btnWindowMode" title="Thu gọn dạng bong bóng nổi / Phóng to cửa sổ đầy đủ">⤡</button>
             <button id="btnSettings" title="Cài đặt &amp; Thiết lập AI">⚙️</button>
           </div>
 
@@ -1354,7 +1431,7 @@
       <div class="form-row">
         <label>Phiên bản phần mềm</label>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span id="appVersionInfo" style="font-weight:600;">v2.2.0</span>
+          <span id="appVersionInfo" style="font-weight:600;">v2.2.1</span>
           <button id="btnCheckUpdate">🔍 Kiểm tra cập nhật</button>
         </div>
         <div id="updateStatus" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
@@ -1405,9 +1482,23 @@
           <span style="font-size:13px;">Hiện Bong bóng nổi trên màn hình</span>
           <input type="checkbox" id="cfgBubble" class="chk" />
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+          <span style="font-size:13px;">Khi bấm vào Bong bóng nổi</span>
+          <select id="cfgBubbleClickMode" style="width:auto;min-width:190px;">
+            <option value="compact">🪟 Mở dạng gọn nổi cạnh bong bóng</option>
+            <option value="full">🖥️ Mở cửa sổ TickNeo đầy đủ</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+          <span style="font-size:13px;">Ghim nổi trên cùng khi mở dạng gọn</span>
+          <input type="checkbox" id="cfgBubbleCompactTopmost" class="chk" />
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
           <span style="font-size:13px;">Tự ẩn bong bóng khi xem toàn màn hình</span>
           <input type="checkbox" id="cfgAutoHideFs" class="chk" />
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);padding:2px 0 4px;">
+          💡 Rê chuột vào bong bóng sẽ thò ra nút <b>⚡ Thêm nhanh</b> (hoặc dùng <b>Ctrl+C ×2</b> / phím tắt bên dưới).
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
           <span style="font-size:13px;">Phím tắt thêm nhanh toàn cục</span>
@@ -3238,6 +3329,8 @@
         document.getElementById("cfgBriefTime").value = appInfo.settings.morning_briefing_time || "08:30";
         document.getElementById("cfgSyncJs").checked = appInfo.settings.auto_sync_js !== false;
         document.getElementById("cfgBubble").checked = appInfo.settings.floating_bubble_enabled !== false;
+        document.getElementById("cfgBubbleClickMode").value = appInfo.settings.bubble_click_mode || "compact";
+        document.getElementById("cfgBubbleCompactTopmost").checked = appInfo.settings.bubble_compact_topmost !== false;
         document.getElementById("cfgAutoHideFs").checked = appInfo.settings.bubble_auto_hide_fullscreen !== false;
         document.getElementById("cfgHotkey").value = appInfo.settings.quick_hotkey || "Ctrl+Alt+T";
         document.getElementById("cfgClipMode").value = appInfo.settings.clipboard_mode || "double";
@@ -3253,6 +3346,103 @@
 
     document.getElementById("btnSettings").onclick = openSettingsModal;
     document.getElementById("btnCloseSettings").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+
+    let currentWindowMode = window.innerWidth <= 600 ? "compact" : "full";
+    let compactPinned = false;
+    function updateWindowModeBtn() {
+      const btn = document.getElementById("btnWindowMode");
+      const pinBtn = document.getElementById("btnPinCompact");
+      const isCompact = currentWindowMode === "compact";
+      if (btn) {
+        btn.textContent = isCompact ? "⤢" : "⤡";
+        btn.title = isCompact ? "Phóng to cửa sổ TickNeo đầy đủ" : "Thu gọn dạng bong bóng nổi cạnh màn hình";
+      }
+      if (pinBtn) {
+        pinBtn.style.display = isCompact ? "inline-flex" : "none";
+        pinBtn.classList.toggle("pinned", compactPinned);
+        pinBtn.title = compactPinned
+          ? "Đang ghim đứng yên — bấm để về chế độ bấm ra ngoài tự ẩn"
+          : "Ghim cửa sổ gọn đứng yên (hiện tại: bấm ra ngoài tự ẩn)";
+      }
+    }
+    async function syncWindowStateFromBackend() {
+      try {
+        const res = await fetch("/api/window/state");
+        if (res.ok) {
+          const st = await res.json();
+          if (st.mode === "compact" || st.mode === "full") currentWindowMode = st.mode;
+          if (typeof st.pinned === "boolean") compactPinned = st.pinned;
+          updateWindowModeBtn();
+        }
+      } catch {}
+    }
+    syncWindowStateFromBackend();
+    const btnWinModeEl = document.getElementById("btnWindowMode");
+    if (btnWinModeEl) {
+      btnWinModeEl.onclick = async () => {
+        const nextMode = currentWindowMode === "compact" ? "full" : "compact";
+        try {
+          const res = await fetch("/api/window/mode", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: nextMode }),
+          });
+          if (res.ok) {
+            const st = await res.json();
+            currentWindowMode = st.mode || nextMode;
+          } else {
+            currentWindowMode = nextMode;
+          }
+          updateWindowModeBtn();
+        } catch {}
+      };
+    }
+    const btnPinCompactEl = document.getElementById("btnPinCompact");
+    if (btnPinCompactEl) {
+      btnPinCompactEl.onclick = async () => {
+        compactPinned = !compactPinned;
+        updateWindowModeBtn();
+        try {
+          await fetch("/api/window/pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pinned: compactPinned }),
+          });
+          showToast(compactPinned ? "📌 Đã ghim cửa sổ đứng yên" : "🫧 Đã bật tự ẩn khi bấm ra ngoài");
+        } catch {}
+      };
+    }
+    // Tự ẩn cửa sổ gọn khi bấm sang vùng khác trên màn hình (trừ khi đã bấm Ghim 📌)
+    let _blurHideTimer = null;
+    window.addEventListener("blur", () => {
+      if (currentWindowMode !== "compact" || compactPinned) return;
+      clearTimeout(_blurHideTimer);
+      _blurHideTimer = setTimeout(() => {
+        if (!document.hasFocus() && currentWindowMode === "compact" && !compactPinned) {
+          fetch("/api/window/hide", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ only_if_compact: true }),
+          }).catch(() => {});
+        }
+      }, 180);
+    });
+    window.addEventListener("focus", () => {
+      clearTimeout(_blurHideTimer);
+      syncWindowStateFromBackend();
+    });
+    // Phím Esc trong chế độ gọn (khi không mở modal) -> ẩn nhanh về bong bóng
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (currentWindowMode === "compact") {
+        fetch("/api/window/hide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ only_if_compact: true }),
+        }).catch(() => {});
+      }
+    });
 
     document.getElementById("btnBrowseMd").onclick = async () => {
       if (window.pywebview?.api?.choose_md_file) {
@@ -3288,6 +3478,8 @@
       const morning_briefing_time = document.getElementById("cfgBriefTime").value || "08:30";
       const minimize_to_tray = document.getElementById("cfgMinimizeTray").checked;
       const floating_bubble_enabled = document.getElementById("cfgBubble").checked;
+      const bubble_click_mode = document.getElementById("cfgBubbleClickMode").value || "compact";
+      const bubble_compact_topmost = document.getElementById("cfgBubbleCompactTopmost").checked;
       const bubble_auto_hide_fullscreen = document.getElementById("cfgAutoHideFs").checked;
       const quick_hotkey = document.getElementById("cfgHotkey").value;
       const clipboard_mode = document.getElementById("cfgClipMode").value;
@@ -3303,6 +3495,8 @@
           morning_briefing_time,
           minimize_to_tray,
           floating_bubble_enabled,
+          bubble_click_mode,
+          bubble_compact_topmost,
           bubble_auto_hide_fullscreen,
           quick_hotkey,
           clipboard_mode,
