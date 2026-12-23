@@ -1755,6 +1755,24 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    (function () {
+      const tokenMeta = document.querySelector('meta[name="tickneo-token"]');
+      const localToken = tokenMeta ? tokenMeta.getAttribute("content") : "";
+      if (!localToken) return;
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        if (url.startsWith("/api/") || url.startsWith(location.origin + "/api/")) {
+          const nextInit = Object.assign({}, init || {});
+          const hdrs = new Headers(nextInit.headers || (typeof input !== "string" && input && input.headers) || {});
+          if (!hdrs.has("X-TickNeo-Token")) hdrs.set("X-TickNeo-Token", localToken);
+          nextInit.headers = hdrs;
+          return origFetch(input, nextInit);
+        }
+        return origFetch(input, init);
+      };
+    })();
+
     let appData = null;
     let appInfo = null;
     let dailyTasks = [];
@@ -3677,7 +3695,24 @@
       const res = await fetch("/api/check-update");
       const d = await res.json();
       if (d.has_update) {
-        st.innerHTML = `Có bản mới <strong>v${escapeHtml(d.latest)}</strong>! <button class="quick-btn" onclick="fetch('/api/open-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'${d.release_url}'})})">⬇️ Tải bản mới</button>`;
+        st.textContent = "";
+        const txt = document.createElement("span");
+        txt.innerHTML = `Có bản mới <strong>v${escapeHtml(d.latest)}</strong>! `;
+        const btn = document.createElement("button");
+        btn.className = "quick-btn";
+        btn.textContent = "⬇️ Tải bản mới";
+        const safeUrl = typeof d.release_url === "string" && d.release_url.startsWith("https://github.com/cuongneo/TickNeo/")
+          ? d.release_url
+          : "https://github.com/cuongneo/TickNeo/releases";
+        btn.addEventListener("click", () => {
+          fetch("/api/open-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: safeUrl }),
+          });
+        });
+        st.appendChild(txt);
+        st.appendChild(btn);
       } else {
         st.textContent = `Đang dùng bản mới nhất (v${d.current}).`;
       }

@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from app.config import get_md_path, load_history, load_settings, save_history
+from app.config import APPDATA_DIR, atomic_write_text, get_md_path, load_history, load_settings, save_history
 
 SKIP_DIRS = {
     ".git",
@@ -288,7 +288,7 @@ def sync_viec_data_js(md_path: Path, data: dict) -> None:
             "// File tự động sinh — KHÔNG sửa tay.\n"
             f"window.VIEC_DATA = {json.dumps(data, ensure_ascii=False, indent=2)};\n"
         )
-        js_path.write_text(payload, encoding="utf-8")
+        atomic_write_text(js_path, payload)
     except Exception:
         pass
 
@@ -450,7 +450,7 @@ def complete_tasks(task_ids: list[str], action: str = "done") -> dict:
 
         if file_changed:
             new_lines = _update_timestamp_header(new_lines)
-            fpath.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+            atomic_write_text(fpath, "\n".join(new_lines) + "\n")
             if str(fpath) == str(get_md_path()):
                 parsed_main = parse_markdown("\n".join(new_lines), source_file=str(fpath))
                 sync_viec_data_js(fpath, parsed_main)
@@ -517,12 +517,12 @@ def restore_history_item(uid: str) -> dict:
             new_text = text.replace(checked_line, raw_line, 1)
         else:
             new_text = text.rstrip() + "\n" + raw_line + "\n"
-        src_path.write_text(new_text, encoding="utf-8")
+        atomic_write_text(src_path, new_text)
     else:
         text = src_path.read_text(encoding="utf-8")
         new_row = f"| {target['id']} | {target['type']} | {target['title']} | {target['guide']} | {target['priority']} |"
         new_text = _insert_row_into_project(text, target["project"], new_row)
-        src_path.write_text(new_text, encoding="utf-8")
+        atomic_write_text(src_path, new_text)
         if str(src_path) == str(get_md_path()):
             sync_viec_data_js(src_path, parse_markdown(new_text, source_file=str(src_path)))
 
@@ -572,7 +572,7 @@ def add_task(project_name: str, task_type: str, title: str, guide: str, priority
             text.rstrip()
             + f"\n\n## {project_name}\n\n| ID | Loại | Việc cần làm | Hướng dẫn / Chi tiết | Ưu tiên |\n| :--- | :--- | :--- | :--- | :--- |\n{new_row}\n"
         )
-    md_path.write_text(new_text, encoding="utf-8")
+    atomic_write_text(md_path, new_text)
     sync_viec_data_js(md_path, parse_markdown(new_text, source_file=str(md_path)))
     return {"ok": True, "id": new_id, "data": load_tasks("all")}
 
@@ -603,7 +603,7 @@ def update_task(task_id: str, task_type: str, title: str, guide: str, priority: 
 
     new_lines = _update_timestamp_header(new_lines)
     new_text = "\n".join(new_lines) + "\n"
-    md_path.write_text(new_text, encoding="utf-8")
+    atomic_write_text(md_path, new_text)
     sync_viec_data_js(md_path, parse_markdown(new_text, source_file=str(md_path)))
     return {"ok": True, "id": task_id, "data": load_tasks("all")}
 
@@ -629,8 +629,35 @@ def resolve_local_path(raw_path: str, project_name: str = "") -> Path:
     return candidate
 
 
+def _is_path_within_allowed_roots(target: Path) -> bool:
+    """Chỉ cho phép mở đường dẫn nằm trong các thư mục Workspace/md_path/AppData đã cấu hình."""
+    try:
+        resolved = target.resolve()
+    except OSError:
+        return False
+    roots: list[Path] = [APPDATA_DIR]
+    md_parent = get_md_path().parent
+    roots.append(md_parent)
+    if md_parent.parent != md_parent:
+        roots.append(md_parent.parent)
+    settings = load_settings()
+    for ws in settings.get("workspaces") or []:
+        if ws.get("folder"):
+            roots.append(Path(ws["folder"]))
+        for fstr in ws.get("files") or []:
+            roots.append(Path(fstr).parent)
+    for root in roots:
+        try:
+            r_res = root.resolve()
+            if resolved == r_res or r_res in resolved.parents:
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def open_in_explorer(raw_path: str, project_name: str = "") -> dict:
-    """Mở thư mục hoặc file bằng Windows Explorer."""
+    """Mở thư mục hoặc chọn file trong Trình quản lý tệp (không tự thực thi file)."""
     target = resolve_local_path(raw_path, project_name)
     if not target.exists():
         parent = target.parent
@@ -639,13 +666,17 @@ def open_in_explorer(raw_path: str, project_name: str = "") -> dict:
         else:
             return {"ok": False, "error": f"Không tìm thấy đường dẫn: {target}"}
 
+    if not _is_path_within_allowed_roots(target):
+        return {"ok": False, "error": "Đường dẫn nằm ngoài thư mục Workspace được cấp phép."}
+
+    resolved = target.resolve()
     if sys.platform == "win32":
-        if target.is_file():
-            subprocess.Popen(["explorer", f"/select,{target}"])
+        if resolved.is_file():
+            subprocess.Popen(["explorer", f"/select,{resolved}"])
         else:
-            os.startfile(str(target))
+            subprocess.Popen(["explorer", str(resolved)])
     elif sys.platform == "darwin":
-        subprocess.Popen(["open", "-R", str(target)] if target.is_file() else ["open", str(target)])
+        subprocess.Popen(["open", "-R", str(resolved)] if resolved.is_file() else ["open", str(resolved)])
     else:
-        subprocess.Popen(["xdg-open", str(target)])
-    return {"ok": True, "path": str(target)}
+        subprocess.Popen(["xdg-open", str(resolved if resolved.is_dir() else resolved.parent)])
+    return {"ok": True, "path": str(resolved)}

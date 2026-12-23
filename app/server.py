@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import sys
 import urllib.request
 import uuid
@@ -10,7 +11,7 @@ import webbrowser
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -88,9 +89,23 @@ def _safe_settings(settings: dict) -> dict:
     return clean
 
 
+_LOCAL_API_TOKEN = secrets.token_hex(24)
+_PUBLIC_API_PATHS = {"/api/info", "/api/window/show"}
+
+
+def set_local_api_token(token: str) -> None:
+    global _LOCAL_API_TOKEN
+    if token:
+        _LOCAL_API_TOKEN = token
+
+
+def get_local_api_token() -> str:
+    return _LOCAL_API_TOKEN
+
+
 @api.middleware("http")
 async def _local_origin_guard(request: Request, call_next):
-    """Chặn DNS rebinding và request CSRF chéo miền từ web bên ngoài gọi vào API localhost."""
+    """Chặn DNS rebinding, CSRF chéo miền và xác thực khóa phiên cục bộ cho mọi API nhạy cảm."""
     host = (request.headers.get("host") or "").lower().split(":")[0]
     if host and host not in ("127.0.0.1", "localhost"):
         return JSONResponse({"detail": "Forbidden host"}, status_code=403)
@@ -101,6 +116,11 @@ async def _local_origin_guard(request: Request, call_next):
         or origin in ("http://127.0.0.1", "http://localhost")
     ):
         return JSONResponse({"detail": "Forbidden origin"}, status_code=403)
+    path = request.url.path
+    if path.startswith("/api/") and path not in _PUBLIC_API_PATHS:
+        supplied = request.headers.get("x-tickneo-token") or ""
+        if not supplied or not secrets.compare_digest(supplied, _LOCAL_API_TOKEN):
+            return JSONResponse({"detail": "Unauthorized local request"}, status_code=401)
     return await call_next(request)
 
 start_reminder_loop()
@@ -337,7 +357,11 @@ def _set_startup_enabled(enable: bool) -> bool:
 
 @api.get("/")
 def serve_index():
-    return FileResponse(str(STATIC_DIR / "index.html"))
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    meta_tag = f'<meta name="tickneo-token" content="{_LOCAL_API_TOKEN}" />'
+    if "</head>" in html:
+        html = html.replace("</head>", f"  {meta_tag}\n</head>", 1)
+    return HTMLResponse(content=html, headers={"Cache-Control": "no-store"})
 
 
 @api.get("/api/info")
@@ -405,7 +429,7 @@ def api_save_onboarding(req: OnboardingSaveRequest):
     if req.files:
         patch["md_path"] = req.files[0]
     updated = save_settings(patch)
-    return {"ok": True, "settings": updated, "data": load_tasks("all")}
+    return {"ok": True, "settings": _safe_settings(updated), "data": load_tasks("all")}
 
 
 @api.get("/api/tasks")
@@ -881,12 +905,18 @@ def api_check_update():
             payload = json.loads(resp.read().decode("utf-8"))
         latest_tag = str(payload.get("tag_name", "")).lstrip("v")
         has_update = bool(latest_tag and latest_tag != APP_VERSION)
+        raw_url = str(payload.get("html_url") or "")
+        safe_release_url = (
+            raw_url
+            if raw_url.startswith("https://github.com/cuongneo/TickNeo/")
+            else "https://github.com/cuongneo/TickNeo/releases"
+        )
         return {
             "ok": True,
             "current": APP_VERSION,
             "latest": latest_tag or APP_VERSION,
             "has_update": has_update,
-            "release_url": payload.get("html_url", "https://github.com/cuongneo/TickNeo/releases"),
+            "release_url": safe_release_url,
         }
     except Exception:
         return {

@@ -17,13 +17,25 @@ import time
 import urllib.error
 import urllib.request
 
-from app.config import get_md_path, load_history, load_settings, save_history, save_settings
+from app.config import (
+    DAILY_FILE,
+    DAILY_FOLDERS_FILE,
+    atomic_write_text,
+    backup_before_overwrite,
+    get_md_path,
+    load_history,
+    load_settings,
+    save_history,
+    save_settings,
+)
 from app.daily_store import load_daily_folders, load_daily_tasks, save_daily_folders, save_daily_tasks
 from app.md_store import parse_markdown, sync_viec_data_js
 
 DEFAULT_GIST_ID = ""
 DEFAULT_PWA_URL = "https://tickneo.cuongthethoi.com/app.html"
 _DPAPI_PREFIX = "dpapi:"
+_KEYCHAIN_PREFIX = "keychain:"
+_KEYCHAIN_SERVICE = "com.neoc.tickneo"
 _E2E_PREFIX = "TICKNEO_E2E_V1:"
 _E2E_PBKDF2_ITERS = 120000
 
@@ -37,11 +49,24 @@ class _DATA_BLOB(ctypes.Structure):
     _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
 
 
-def _protect_secret(plain: str) -> str:
-    """Mã hóa chuỗi bí mật bằng Windows DPAPI (gắn chặt tài khoản Windows hiện tại)."""
+def _protect_secret(plain: str, account: str = "cloud_token") -> str:
+    """Mã hóa chuỗi bí mật bằng Windows DPAPI hoặc macOS Keychain."""
     if not plain:
         return ""
-    if plain.startswith(_DPAPI_PREFIX):
+    if plain.startswith(_DPAPI_PREFIX) or plain.startswith(_KEYCHAIN_PREFIX):
+        return plain
+    if sys.platform == "darwin":
+        try:
+            proc = subprocess.run(
+                ["security", "add-generic-password", "-U", "-a", account, "-s", _KEYCHAIN_SERVICE, "-w", plain],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if proc.returncode == 0:
+                return f"{_KEYCHAIN_PREFIX}{account}"
+        except Exception:
+            pass
         return plain
     if sys.platform != "win32":
         return plain
@@ -63,9 +88,25 @@ def _protect_secret(plain: str) -> str:
     return plain
 
 
-def _unprotect_secret(stored: str) -> str:
-    """Giải mã chuỗi bí mật đã mã hóa bằng Windows DPAPI (tương thích ngược bản cũ)."""
+def _unprotect_secret(stored: str, account: str = "cloud_token") -> str:
+    """Giải mã chuỗi bí mật từ Windows DPAPI hoặc macOS Keychain (tương thích ngược bản cũ)."""
     if not stored:
+        return ""
+    if stored.startswith(_KEYCHAIN_PREFIX):
+        if sys.platform != "darwin":
+            return ""
+        acc = stored[len(_KEYCHAIN_PREFIX):].strip() or account
+        try:
+            proc = subprocess.run(
+                ["security", "find-generic-password", "-a", acc, "-s", _KEYCHAIN_SERVICE, "-w"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if proc.returncode == 0:
+                return proc.stdout.strip()
+        except Exception:
+            pass
         return ""
     if not stored.startswith(_DPAPI_PREFIX):
         return stored
@@ -88,16 +129,30 @@ def _unprotect_secret(stored: str) -> str:
     return ""
 
 
+def _delete_keychain_secret(account: str) -> None:
+    if sys.platform != "darwin":
+        return
+    try:
+        subprocess.run(
+            ["security", "delete-generic-password", "-a", account, "-s", _KEYCHAIN_SERVICE],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        pass
+
+
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def get_e2e_key() -> str:
-    """Đọc mật khẩu mã hóa đầu cuối E2E (được bảo vệ bằng DPAPI trên Windows)."""
+    """Đọc mật khẩu mã hóa đầu cuối E2E (bảo vệ bằng DPAPI trên Windows / Keychain trên macOS)."""
     raw = (load_settings().get("cloud_e2e_key") or "").strip()
-    key = _unprotect_secret(raw).strip()
-    if raw and key and sys.platform == "win32" and not raw.startswith(_DPAPI_PREFIX):
-        save_settings({"cloud_e2e_key": _protect_secret(key)})
+    key = _unprotect_secret(raw, account="cloud_e2e_key").strip()
+    if raw and key and sys.platform in ("win32", "darwin") and not (raw.startswith(_DPAPI_PREFIX) or raw.startswith(_KEYCHAIN_PREFIX)):
+        save_settings({"cloud_e2e_key": _protect_secret(key, account="cloud_e2e_key")})
     return key
 
 
@@ -106,7 +161,9 @@ def save_e2e_key(passphrase: str) -> dict:
     p = (passphrase or "").strip()
     if p and len(p) < 4:
         return {"ok": False, "error": "Mật khẩu mã hóa E2E nên có ít nhất 4 ký tự."}
-    save_settings({"cloud_e2e_key": _protect_secret(p) if p else ""})
+    if not p:
+        _delete_keychain_secret("cloud_e2e_key")
+    save_settings({"cloud_e2e_key": _protect_secret(p, account="cloud_e2e_key") if p else ""})
     # Đẩy lại lên Cloud ngay theo trạng thái mới nếu đã kết nối
     gist_id, token, _ = get_cloud_credentials()
     sync_res = None
@@ -178,13 +235,13 @@ def get_cloud_credentials() -> tuple[str, str, str]:
     if pwa_url in ("https://cuongneo.github.io/viec-can-lam/", "https://vieccanlam.cuongthethoi.com/app.html"):
         pwa_url = DEFAULT_PWA_URL
     raw_token = (settings.get("cloud_token") or "").strip()
-    token = _unprotect_secret(raw_token).strip()
-    if raw_token and token and sys.platform == "win32" and not raw_token.startswith(_DPAPI_PREFIX):
-        save_settings({"cloud_token": _protect_secret(token)})
+    token = _unprotect_secret(raw_token, account="cloud_token").strip()
+    if raw_token and token and sys.platform in ("win32", "darwin") and not (raw_token.startswith(_DPAPI_PREFIX) or raw_token.startswith(_KEYCHAIN_PREFIX)):
+        save_settings({"cloud_token": _protect_secret(token, account="cloud_token")})
     if not token:
         token = _detect_gh_token()
         if token:
-            save_settings({"cloud_token": _protect_secret(token), "cloud_gist_id": gist_id, "cloud_pwa_url": pwa_url})
+            save_settings({"cloud_token": _protect_secret(token, account="cloud_token"), "cloud_gist_id": gist_id, "cloud_pwa_url": pwa_url})
     return gist_id, token, pwa_url
 
 
@@ -333,7 +390,10 @@ def sync_with_cloud(force_push: bool = False) -> dict:
                 action = "pushed"
             save_settings({"cloud_last_hash": local_hash, "cloud_last_gist_at": gist_at})
         elif gist_at != last_gist_at and remote_md and remote_hash != local_hash:
-            md_path.write_text(remote_md, encoding="utf-8")
+            backup_before_overwrite(md_path)
+            backup_before_overwrite(DAILY_FILE)
+            backup_before_overwrite(DAILY_FOLDERS_FILE)
+            atomic_write_text(md_path, remote_md)
             parsed = parse_markdown(remote_md, source_file=str(md_path))
             sync_viec_data_js(md_path, parsed)
             try:

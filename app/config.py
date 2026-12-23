@@ -6,11 +6,13 @@ import json
 import os
 import shutil
 import sys
+import uuid
+from datetime import datetime
 from pathlib import Path
 
 APP_NAME = "TickNeo"
 APP_TITLE = "TickNeo — Nhắc Việc AI & Hằng Ngày"
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.3.1"
 APP_AUTHOR = "NeoC (cuongthethoi.com)"
 
 if sys.platform == "win32":
@@ -122,17 +124,58 @@ def load_settings() -> dict:
     return defaults
 
 
+def atomic_write_text(path: Path, text: str, chmod_600: bool = False) -> None:
+    """Ghi file nguyên tử qua file tạm + os.replace để tránh hỏng/mất dữ liệu khi tắt máy đột ngột."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        if chmod_600 and sys.platform != "win32":
+            try:
+                os.chmod(tmp_path, 0o600)
+            except OSError:
+                pass
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def backup_before_overwrite(path: Path, max_keep: int = 5) -> None:
+    """Lưu bản dự phòng trước khi Cloud ghi đè để tránh mất dữ liệu khi xung đột."""
+    try:
+        if not path.exists() or path.stat().st_size == 0:
+            return
+        bdir = APPDATA_DIR / "backups"
+        bdir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        dst = bdir / f"{path.stem}_{stamp}{path.suffix}.bak"
+        shutil.copy2(path, dst)
+        pattern = f"{path.stem}_*{path.suffix}.bak"
+        old = sorted(bdir.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
+        for extra in old[max_keep:]:
+            try:
+                extra.unlink()
+            except OSError:
+                pass
+    except Exception:
+        pass
+
+
 def save_settings(new_data: dict) -> dict:
     """Lưu cấu hình người dùng."""
     current = load_settings()
     current.update(new_data)
-    APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
-    if sys.platform != "win32":
-        try:
-            os.chmod(SETTINGS_FILE, 0o600)
-        except OSError:
-            pass
+    atomic_write_text(SETTINGS_FILE, json.dumps(current, ensure_ascii=False, indent=2), chmod_600=True)
     return current
 
 
@@ -156,6 +199,5 @@ def load_history() -> list[dict]:
 def save_history(items: list[dict]) -> list[dict]:
     """Lưu lịch sử (giữ tối đa 50 mục mới nhất)."""
     trimmed = items[:50]
-    APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-    HISTORY_FILE.write_text(json.dumps(trimmed, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(HISTORY_FILE, json.dumps(trimmed, ensure_ascii=False, indent=2))
     return trimmed

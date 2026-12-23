@@ -2072,7 +2072,7 @@ function jumpPwaQs(idx) {
 }
 function exportPwaBackup() {
   const payload = {
-    app: "TickNeo", version: "2.3.0", exported_at: new Date().toISOString(),
+    app: "TickNeo", version: "2.3.1", exported_at: new Date().toISOString(),
     daily_tasks: state.daily || [], daily_folders: state.dailyFolders || [], history: state.history || []
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -2179,6 +2179,7 @@ function forceLogoutFromLock() {
   if (!confirm("Đăng xuất và xóa token khỏi thiết bị này? Bạn sẽ cần đăng nhập lại.")) return;
   localStorage.removeItem(STORAGE_GIST);
   localStorage.removeItem(STORAGE_TOKEN);
+  localStorage.removeItem(STORAGE_E2E_KEY);
   localStorage.removeItem(STORAGE_PIN_HASH);
   sessionStorage.removeItem("tickneo_pin_unlocked");
   location.reload();

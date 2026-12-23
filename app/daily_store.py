@@ -11,7 +11,7 @@ import threading
 import time
 import uuid
 
-from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, NOTIFICATIONS_FILE, load_settings, save_settings
+from app.config import APPDATA_DIR, DAILY_FILE, DAILY_FOLDERS_FILE, NOTIFICATIONS_FILE, atomic_write_text, load_settings, save_settings
 
 DEFAULT_DAILY_FOLDERS = ["Công ty", "Cá nhân"]
 
@@ -45,8 +45,7 @@ def load_notifications() -> list[dict]:
 def save_notifications(items: list[dict]) -> list[dict]:
     trimmed = items[:80]
     with _NOTIF_LOCK:
-        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-        NOTIFICATIONS_FILE.write_text(json.dumps(trimmed, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(NOTIFICATIONS_FILE, json.dumps(trimmed, ensure_ascii=False, indent=2))
         return trimmed
 
 
@@ -147,8 +146,7 @@ def load_daily_tasks() -> list[dict]:
 
 def save_daily_tasks(items: list[dict]) -> list[dict]:
     with _DAILY_LOCK:
-        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-        DAILY_FILE.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(DAILY_FILE, json.dumps(items, ensure_ascii=False, indent=2))
         return items
 
 
@@ -176,8 +174,7 @@ def save_daily_folders(folders: list[str]) -> list[str]:
             s = str(x or "").strip()
             if s and s not in cleaned:
                 cleaned.append(s)
-        APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-        DAILY_FOLDERS_FILE.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(DAILY_FOLDERS_FILE, json.dumps(cleaned, ensure_ascii=False, indent=2))
         return cleaned
 
 
@@ -411,21 +408,23 @@ def snooze_daily_task(task_id: str, minutes: int = 10) -> dict:
 
 
 def _send_os_notification(title: str, message: str) -> None:
+    safe_t = str(title or "").replace("\r", " ").replace("\n", " ").strip()[:80]
+    safe_m = str(message or "").replace("\r", " ").replace("\n", " ").strip()[:180]
     if os.name == "nt":
         try:
-            safe_t = title.replace("'", "''").replace("\n", " ")[:80]
-            safe_m = message.replace("'", "''").replace("\n", " ")[:180]
             ps = (
                 "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
                 "$tpl = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
-                f"$tpl.GetElementsByTagName('text').Item(0).AppendChild($tpl.CreateTextNode('{safe_t}')) | Out-Null;"
-                f"$tpl.GetElementsByTagName('text').Item(1).AppendChild($tpl.CreateTextNode('{safe_m}')) | Out-Null;"
+                "$tpl.GetElementsByTagName('text').Item(0).AppendChild($tpl.CreateTextNode($env:TN_TITLE)) | Out-Null;"
+                "$tpl.GetElementsByTagName('text').Item(1).AppendChild($tpl.CreateTextNode($env:TN_MSG)) | Out-Null;"
                 "$toast = [Windows.UI.Notifications.ToastNotification]::new($tpl);"
                 "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TickNeo').Show($toast);"
             )
+            env = {**os.environ, "TN_TITLE": safe_t, "TN_MSG": safe_m}
             subprocess.Popen(
                 ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
                 creationflags=subprocess.CREATE_NO_WINDOW,
+                env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
@@ -433,10 +432,22 @@ def _send_os_notification(title: str, message: str) -> None:
             pass
     elif sys.platform == "darwin":
         try:
-            safe_t = title.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:80]
-            safe_m = message.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:180]
-            script = f'display notification "{safe_m}" with title "{safe_t}" sound name "Glass"'
-            subprocess.Popen(["osascript", "-e", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(
+                [
+                    "osascript",
+                    "-e",
+                    "on run argv",
+                    "-e",
+                    'display notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"',
+                    "-e",
+                    "end run",
+                    "--",
+                    safe_t,
+                    safe_m,
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
         except Exception:
             pass
 

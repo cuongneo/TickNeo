@@ -60,15 +60,18 @@ HOTKEY_MAP = {
 
 
 _LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_API_TOKEN = os.environ.get("TICKNEO_API_TOKEN", "")
 
 
 def _api_call(base_url: str, path: str, payload: dict | None = None, timeout: float = 6.0) -> dict:
     url = f"{base_url}{path}"
+    headers = {"X-TickNeo-Token": _API_TOKEN} if _API_TOKEN else {}
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+        headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     else:
-        req = urllib.request.Request(url, method="GET")
+        req = urllib.request.Request(url, headers=headers, method="GET")
     with _LOCAL_OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from app.server import (
     register_show_window_callback,
     register_toggle_window_callback,
     register_window_mode_callbacks,
+    set_local_api_token,
 )
 
 
@@ -144,14 +146,14 @@ class WindowBridge:
             self.dialog_open = False
 
 
-def _spawn_overlay(port: int) -> subprocess.Popen | None:
+def _spawn_overlay(port: int, api_token: str) -> subprocess.Popen | None:
     base_url = f"http://127.0.0.1:{port}"
     try:
         if getattr(sys, "frozen", False):
             cmd = [sys.executable, "--overlay", base_url]
         else:
             cmd = [sys.executable, "-m", "app.main", "--overlay", base_url]
-        kwargs: dict = {}
+        kwargs: dict = {"env": {**os.environ, "TICKNEO_API_TOKEN": api_token}}
         if sys.platform == "win32":
             kwargs["creationflags"] = 0x08000000
         return subprocess.Popen(cmd, **kwargs)
@@ -185,7 +187,7 @@ def _notify_existing_instance(show_window: bool) -> bool:
         return False
 
 
-def _start_system_tray(port: int, on_show, on_quit):
+def _start_system_tray(port: int, api_token: str, on_show, on_quit):
     """Tạo biểu tượng TickNeo ở khay hệ thống (System Tray) để mở lại hoặc thoát hẳn."""
     try:
         import pystray
@@ -202,7 +204,12 @@ def _start_system_tray(port: int, on_show, on_quit):
     def _sync_cloud(_icon, _item):
         def worker():
             try:
-                req = urllib.request.Request(f"http://127.0.0.1:{port}/api/cloud/sync", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/cloud/sync",
+                    data=b"{}",
+                    headers={"Content-Type": "application/json", "X-TickNeo-Token": api_token},
+                    method="POST",
+                )
                 _LOCAL_OPENER.open(req, timeout=10.0)
             except Exception:
                 pass
@@ -236,6 +243,9 @@ def main() -> None:
     if _notify_existing_instance(show_window=not start_minimized):
         return
 
+    api_token = secrets.token_hex(24)
+    set_local_api_token(api_token)
+
     port = _find_free_port()
     try:
         APPDATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -267,7 +277,7 @@ def main() -> None:
 
     force_quit = [False]
     tray_ref = [None]
-    overlay_ref: list[subprocess.Popen | None] = [_spawn_overlay(port)]
+    overlay_ref: list[subprocess.Popen | None] = [_spawn_overlay(port, api_token)]
     win_state = {
         "visible": not start_minimized,
         "mode": "full",
@@ -439,7 +449,7 @@ def main() -> None:
                 break
             proc = overlay_ref[0]
             if proc is None or proc.poll() is not None:
-                overlay_ref[0] = _spawn_overlay(port)
+                overlay_ref[0] = _spawn_overlay(port, api_token)
 
     threading.Thread(target=_overlay_watchdog, daemon=True).start()
 
@@ -546,7 +556,7 @@ def main() -> None:
     register_toggle_window_callback(_toggle_window)
     register_window_mode_callbacks(_set_window_mode, _get_window_state, _hide_window, _set_window_pin)
     register_quit_app_callback(_quit_app)
-    tray_ref[0] = _start_system_tray(port, _bring_to_front, _quit_app)
+    tray_ref[0] = _start_system_tray(port, api_token, _bring_to_front, _quit_app)
 
     try:
         webview.start()
