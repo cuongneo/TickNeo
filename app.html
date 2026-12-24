@@ -2072,7 +2072,7 @@ function jumpPwaQs(idx) {
 }
 function exportPwaBackup() {
   const payload = {
-    app: "TickNeo", version: "2.3.1", exported_at: new Date().toISOString(),
+    app: "TickNeo", version: "2.3.2", exported_at: new Date().toISOString(),
     daily_tasks: state.daily || [], daily_folders: state.dailyFolders || [], history: state.history || []
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });

@@ -12,7 +12,7 @@ from pathlib import Path
 
 APP_NAME = "TickNeo"
 APP_TITLE = "TickNeo — Nhắc Việc AI & Hằng Ngày"
-APP_VERSION = "2.3.1"
+APP_VERSION = "2.3.2"
 APP_AUTHOR = "NeoC (cuongthethoi.com)"
 
 if sys.platform == "win32":

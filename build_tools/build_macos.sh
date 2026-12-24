@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_NAME="TickNeo"
-APP_VERSION="2.3.1"
+APP_VERSION="2.3.2"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJ_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"

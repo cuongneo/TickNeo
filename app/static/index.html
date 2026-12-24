@@ -2442,7 +2442,7 @@
               <h2>${isCollapsed ? "▸" : "▾"} ${escapeHtml(stripTicks(proj.name))}</h2>
               <div style="display:flex;align-items:center;gap:8px;">
                 ${aiTag}
-                <button class="quick-btn" data-open-path="." data-proj="${escapeHtml(proj.name)}">📂 Mở thư mục</button>
+                <button class="quick-btn" data-open-path="." data-proj="${encodeURIComponent(proj.name || "")}">📂 Mở thư mục</button>
                 <span class="count-badge">${tasks.length} mục</span>
               </div>
             </div>

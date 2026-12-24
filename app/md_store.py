@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 
 from app.config import APPDATA_DIR, atomic_write_text, get_md_path, load_history, load_settings, save_history
 
@@ -608,9 +609,92 @@ def update_task(task_id: str, task_type: str, title: str, guide: str, priority: 
     return {"ok": True, "id": task_id, "data": load_tasks("all")}
 
 
+def _strip_accents(text: str) -> str:
+    """Chuẩn hóa chuỗi không dấu, chữ thường để khớp tên thư mục dự án."""
+    text = text.replace("đ", "d").replace("Đ", "D")
+    nfd = unicodedata.normalize("NFD", text)
+    no_marks = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+    return re.sub(r"\s+", " ", no_marks).strip().lower()
+
+
+def _get_search_roots() -> list[Path]:
+    """Lấy danh sách các thư mục gốc hợp lệ từ md_path và workspaces đã cấu hình."""
+    candidates: list[Path] = []
+    md_parent = get_md_path().parent
+    candidates.append(md_parent)
+    if md_parent.parent != md_parent:
+        candidates.append(md_parent.parent)
+    settings = load_settings()
+    for ws in settings.get("workspaces") or []:
+        if ws.get("folder"):
+            candidates.append(Path(ws["folder"]))
+        for fstr in ws.get("files") or []:
+            candidates.append(Path(fstr).parent)
+    seen: set[str] = set()
+    roots: list[Path] = []
+    for c in candidates:
+        try:
+            if not c.exists() or not c.is_dir():
+                continue
+            key = str(c.resolve()).lower()
+            if key not in seen:
+                seen.add(key)
+                roots.append(c)
+        except OSError:
+            continue
+    return roots
+
+
+def _iter_first_level_dirs(search_roots: list[Path]) -> list[Path]:
+    """Liệt kê các thư mục con cấp 1 của search_roots (bỏ qua SKIP_DIRS)."""
+    seen: set[str] = set()
+    dirs: list[Path] = []
+    for root in search_roots:
+        try:
+            for sub in root.iterdir():
+                if not sub.is_dir() or sub.name in SKIP_DIRS or sub.name.startswith("."):
+                    continue
+                key = str(sub.resolve()).lower()
+                if key not in seen:
+                    seen.add(key)
+                    dirs.append(sub)
+        except OSError:
+            continue
+    return dirs
+
+
+def _find_project_dir(project_name: str, search_roots: list[Path]) -> Path | None:
+    """Tìm thư mục dự án khớp với tên nhóm (không cứng tên riêng)."""
+    if not project_name:
+        return None
+    clean = re.sub(r"`+", "", project_name)
+    clean = re.sub(r"\s*\([^)]*\)\s*", " ", clean).strip()
+    clean_norm = _strip_accents(clean)
+    if len(clean_norm) < 2:
+        return None
+    clean_compact = re.sub(r"[^a-z0-9]+", "", clean_norm)
+
+    best_score = 0
+    best_dir: Path | None = None
+    for sub in _iter_first_level_dirs(search_roots):
+        sub_norm = _strip_accents(sub.name)
+        sub_compact = re.sub(r"[^a-z0-9]+", "", sub_norm)
+        score = 0
+        if sub_norm == clean_norm:
+            score = 100
+        elif clean_norm in sub_norm:
+            score = 90
+        elif len(clean_compact) >= 4 and clean_compact in sub_compact:
+            score = 85
+        if score > best_score:
+            best_score = score
+            best_dir = sub
+    return best_dir
+
+
 def resolve_local_path(raw_path: str, project_name: str = "") -> Path:
-    """Chuẩn hóa đường dẫn tương đối theo dự án thành đường dẫn thật trên máy."""
-    cleaned = raw_path.strip().strip("`")
+    """Chuẩn hóa đường dẫn tương đối theo dự án, file nguồn và các thư mục Workspace."""
+    cleaned = raw_path.strip().strip("`'\"")
     p = Path(cleaned)
     if p.is_absolute():
         return p
@@ -618,15 +702,42 @@ def resolve_local_path(raw_path: str, project_name: str = "") -> Path:
     norm = cleaned.replace("\\", "/").lstrip("/")
     md_parent = get_md_path().parent
     base = md_parent if md_parent.exists() else (Path.home() / "Documents")
+    search_roots = _get_search_roots()
+    proj_dir = _find_project_dir(project_name, search_roots)
 
     if norm in ("", "."):
-        return base
-    candidate = base / norm
-    if candidate.exists():
-        return candidate
-    if base.parent.exists() and (base.parent / norm).exists():
-        return base.parent / norm
-    return candidate
+        return proj_dir if proj_dir is not None else base
+
+    # 1. Ưu tiên đường dẫn tồn tại trực tiếp: thư mục dự án -> search_roots -> thư mục con cấp 1
+    if proj_dir is not None:
+        cand = proj_dir / norm
+        if cand.exists():
+            return cand
+    for root in search_roots:
+        cand = root / norm
+        if cand.exists():
+            return cand
+    sub_dirs = _iter_first_level_dirs(search_roots)
+    for sub in sub_dirs:
+        cand = sub / norm
+        if cand.exists():
+            return cand
+
+    # 2. Fallback khi thư mục con cuối chưa tạo (vd: Video 25\thu-am\) nhưng thư mục cha đã tồn tại
+    if proj_dir is not None:
+        cand = proj_dir / norm
+        if cand.parent.exists():
+            return cand
+    for root in search_roots:
+        cand = root / norm
+        if cand.parent.exists():
+            return cand
+    for sub in sub_dirs:
+        cand = sub / norm
+        if cand.parent.exists():
+            return cand
+
+    return (proj_dir / norm) if proj_dir is not None else (base / norm)
 
 
 def _is_path_within_allowed_roots(target: Path) -> bool:
@@ -671,10 +782,11 @@ def open_in_explorer(raw_path: str, project_name: str = "") -> dict:
 
     resolved = target.resolve()
     if sys.platform == "win32":
+        norm_win = os.path.normpath(str(resolved))
         if resolved.is_file():
-            subprocess.Popen(["explorer", f"/select,{resolved}"])
+            subprocess.Popen(["explorer.exe", "/select,", norm_win])
         else:
-            subprocess.Popen(["explorer", str(resolved)])
+            subprocess.Popen(["explorer.exe", norm_win])
     elif sys.platform == "darwin":
         subprocess.Popen(["open", "-R", str(resolved)] if resolved.is_file() else ["open", str(resolved)])
     else:
