@@ -11,9 +11,12 @@
 - Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.3.3
 
 ## Official Downloads (v2.3.3)
-- Windows 10/11 x64 (Inno Setup 6): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_Setup_v2.3.3.exe
-- macOS Apple Silicon (M1–M4): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_AppleSilicon.dmg
-- macOS Intel (x86_64): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_Intel.dmg
+- **Windows 10/11 64-bit (`TickNeo_Setup_v2.3.3.exe`, Inno Setup 6, `33.30 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_Setup_v2.3.3.exe
+  - SHA-256: `F07E289561D4B46FD847A2D11F12911F0D5F4AB5A56DAE9DD92CC4DD1700CB78`
+- **macOS Apple Silicon M1–M4 (`TickNeo_v2.3.3_macOS_AppleSilicon.dmg`, `31.30 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_AppleSilicon.dmg
+  - SHA-256: `0B1037E7DA6C776EE22E279DB82DC6CE010011E351306F819526FD0D43D6CF6C`
+- **macOS Intel x86_64 (`TickNeo_v2.3.3_macOS_Intel.dmg`, `31.54 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_Intel.dmg
+  - SHA-256: `1D01262C50508411D93A059577C5BE179F183E161D853B3E28C4326E2ECE8D99`
 
 ## Key Features
 - **TickAI (Tab 1):** Auto-scans Markdown task files (tables and `- [ ]` checklists) from Antigravity, Claude / Claude Code, ChatGPT / Codex, and Cursor with zero AI token cost. 1-click AI rule snippets and session-grouped completion reports.
