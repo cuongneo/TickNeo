@@ -1,0 +1,30 @@
+# TickNeo
+
+> Free, ad-free 2-in-1 AI Assistant Task Bridge (`TickAI`) and Daily Task Manager (`TickDaily`) for Windows 10/11, macOS (Apple Silicon & Intel), and iPhone/iPad PWA — built by NeoC (cuongthethoi.com).
+
+## Current Release
+- Version: `v2.3.3` (2026-12-26)
+- Website: https://tickneo.cuongthethoi.com/
+- Web App PWA: https://tickneo.cuongthethoi.com/app.html
+- Privacy Policy: https://tickneo.cuongthethoi.com/privacy.html
+- Security Policy: https://github.com/cuongneo/TickNeo/blob/main/SECURITY.md
+- Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.3.3
+
+## Official Downloads (v2.3.3)
+- Windows 10/11 x64 (Inno Setup 6): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_Setup_v2.3.3.exe
+- macOS Apple Silicon (M1–M4): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_AppleSilicon.dmg
+- macOS Intel (x86_64): https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_Intel.dmg
+
+## Key Features
+- **TickAI (Tab 1):** Auto-scans Markdown task files (tables and `- [ ]` checklists) from Antigravity, Claude / Claude Code, ChatGPT / Codex, and Cursor with zero AI token cost. 1-click AI rule snippets and session-grouped completion reports.
+- **Daily Tasks / TickDaily (Tab 2):** Today / Upcoming / Inbox / Done views, custom folders, drag-and-drop sorting & folder assignment, native Windows Toast & macOS Notifications, recurring tasks, subtasks, and morning briefings.
+- **Floating Bubble & Quick Capture:** Always-on-top compact toggle, auto-dim idle opacity, satellite quick-capture button, `Ctrl+Alt+T` global hotkey, `Ctrl+C x2` clipboard parser (Vietnamese & English date/time), and clean parent-PID exit watchdog.
+- **Global Quick Search (`Ctrl+K`) & Privacy Blur (`Ctrl+Shift+P`):** Instant search across TickAI and Daily Tasks; one-click screen blur for sharing/presentations.
+- **Security & Local-First Privacy:** Zero ads, zero telemetry. Per-session `X-TickNeo-Token`, DNS Rebinding/CSRF/Sec-Fetch-Site guards, Swagger/OpenAPI disabled, Windows ACL / POSIX `0700`/`0600` data directories, Windows DPAPI / macOS Keychain secret encryption, atomic writes with 5 automatic backups, optional client-side `AES-256-GCM` E2E encryption (PBKDF2 120,000 iterations), and Cloudflare Worker custom-domain auth.
+
+## NeoC Software Ecosystem
+- **KeepDriveNeo v3.3.8** — Crash-safe Google Drive & Multi-Cloud desktop manager (Rclone core, Windows & macOS): https://keepdriveneo.cuongthethoi.com/
+- **SweepNeo v1.2.3** — Safe PC & Mac junk cleaner (moves to Trash by default, Floating Broom): https://sweepneo.cuongthethoi.com/
+- **TickNeo v2.3.3** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
+- **FrameNeo v2.1.0** — Google Photos smart digital frame for Android & iPhone/iPad PWA: https://frameneo.cuongthethoi.com/
+- Author Hub: https://www.cuongthethoi.com/ · Bio: https://bio.cuongthethoi.com/

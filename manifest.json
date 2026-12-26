@@ -1,0 +1,25 @@
+{
+  "name": "TickNeo — Nhắc Việc AI & Hằng Ngày",
+  "short_name": "TickNeo",
+  "description": "Nhắc việc thông minh cho quy trình làm việc với AI (Antigravity, Claude, ChatGPT, Cursor) & Quản lý việc hằng ngày, đồng bộ 2 chiều đa thiết bị.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#111113",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

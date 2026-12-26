@@ -1,0 +1,13 @@
+app/
+build_tools/
+.github/
+worker/
+__pycache__/
+*.pyc
+*.py
+*.exe
+*.dmg
+.venv_mac/
+build_mac/
+dist_mac/
+release/

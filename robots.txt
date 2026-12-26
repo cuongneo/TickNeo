@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /privacy.html
+Disallow: /app.html
+Sitemap: https://tickneo.cuongthethoi.com/sitemap.xml

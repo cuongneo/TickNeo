@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://tickneo-auth.cuongthethoi.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TickNeo">
+<meta name="theme-color" content="#111113">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>TickNeo — Nhắc Việc AI &amp; Hằng Ngày</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111113; --card: #19191d; --card-2: #222228; --border: #2c2c34;
+    --text: #f3f3f5; --muted: #a1a1aa; --accent: #eab308; --accent-soft: rgba(234,179,8,.15);
+    --red: #ef4444; --red-soft: rgba(239,68,68,.16);
+    --blue: #3b82f6; --blue-soft: rgba(59,130,246,.16);
+    --purple: #a855f7; --purple-soft: rgba(168,85,247,.16);
+    --amber: #f59e0b; --amber-soft: rgba(245,158,11,.16);
+    --green: #22c55e; --green-soft: rgba(34,197,94,.16);
+    --shadow: 0 10px 28px rgba(0,0,0,.38);
+  }
+  body.light {
+    color-scheme: light;
+    --bg: #f4f4f6; --card: #ffffff; --card-2: #f8f8fa; --border: #e4e4e7;
+    --text: #18181b; --muted: #52525b; --accent: #ca8a04; --accent-soft: rgba(202,138,4,.13);
+    --shadow: 0 10px 26px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { max-width: 100%; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sticky-top {
+    position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 40;
+    background: rgba(17,17,19,.95); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top);
+  }
+  #appShell { padding-top: var(--sticky-h, 152px); }
+  .main { overflow-x: hidden; }
+  body.light .sticky-top { background: rgba(244,244,246,.94); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .title-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .title-meta { min-width: 0; flex: 1; }
+  .title-block img { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
+  h1 { margin: 0; font-size: 18px; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ver-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: .15s; min-height: 36px;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.green { background: var(--green); color: #052e16; border-color: var(--green); }
+  button.danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,.35); }
+  button.icon-btn { padding: 6px 9px; font-size: 12px; min-height: 32px; }
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    cursor: pointer; transition: .15s; text-align: left;
+  }
+  .stat:hover { border-color: var(--accent); }
+  .stat.active { border-color: var(--accent); background: var(--accent-soft); }
+  .stat .num { font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  input[type="search"], input[type="text"], input[type="password"], select, textarea {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 11px; border-radius: 9px; font-size: 13px; outline: none; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input[type="search"] { flex: 1; min-width: 180px; }
+  .report-panel {
+    margin-top: 8px; background: var(--card); border: 1px solid var(--green);
+    border-radius: 12px; padding: 8px 12px; box-shadow: var(--shadow); display: none;
+  }
+  .report-panel.show { display: block; }
+  .report-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
+  .report-panel.expanded .report-head { margin-bottom: 6px; }
+  .report-title { font-weight: 700; color: var(--green); font-size: 13px; }
+  #reportList { display: none; max-height: 36vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+  .report-panel.expanded #reportList { display: block; }
+  .report-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; margin-top: 6px; flex-wrap: wrap;
+  }
+  .report-meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .report-meta b { color: var(--accent); }
+  .report-cmd { font-family: Consolas, monospace; font-size: 12px; color: var(--text); word-break: break-word; }
+  .main { max-width: 1200px; margin: 0 auto; padding: 14px 16px 60px; }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .project-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 11px 14px; background: var(--card-2); border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none; flex-wrap: wrap;
+  }
+  .project-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; white-space: nowrap; }
+  .b-count { background: var(--accent-soft); color: var(--accent); }
+  .b-thu { background: var(--purple-soft); color: var(--purple); }
+  .b-quay { background: var(--blue-soft); color: var(--blue); }
+  .b-duyet { background: var(--amber-soft); color: var(--amber); }
+  .b-ngay { background: var(--red-soft); color: var(--red); }
+  .b-tuan { background: var(--amber-soft); color: var(--amber); }
+  .b-tien { background: rgba(161,161,170,.16); color: var(--muted); }
+  .project-card.collapsed .project-body { display: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+  tr:last-child td { border-bottom: none; }
+  tr.checked { background: rgba(34,197,94,.08); }
+  .chk { width: 20px; height: 20px; accent-color: var(--green); cursor: pointer; }
+  .row-actions { display: flex; gap: 5px; justify-content: flex-end; }
+  .guide { color: var(--muted); font-size: 13px; }
+  .guide code, .title-cell code {
+    background: var(--card-2); border: 1px solid var(--border); padding: 1px 5px;
+    border-radius: 5px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  .voice-box { padding: 12px 14px; border-top: 1px dashed var(--border); background: rgba(168,85,247,.05); }
+  .voice-head { font-weight: 700; color: var(--purple); font-size: 13px; margin-bottom: 8px; }
+  .voice-seg { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .voice-seg-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .voice-seg pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--text); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.68); z-index: 90;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow);
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+  .form-row { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .form-row label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 120;
+    background: #18181b; color: #fff; border: 1px solid var(--accent);
+    padding: 9px 14px; border-radius: 10px; font-size: 13px; display: none; box-shadow: var(--shadow);
+  }
+  .toast.show { display: block; }
+  .auth-card {
+    max-width: 460px; margin: 32px auto; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; box-shadow: var(--shadow);
+  }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+    margin-bottom: 14px;
+  }
+  .auth-tab {
+    border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700;
+    padding: 7px 8px; border-radius: 8px; min-height: 34px; justify-content: center;
+  }
+  .auth-tab.active { background: var(--accent); color: #111; }
+  .auth-note {
+    margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: var(--card-2); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--muted); line-height: 1.45;
+  }
+  .auth-err {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px; display: none;
+    background: var(--red-soft); border: 1px solid rgba(239,68,68,.35);
+    color: var(--red); font-size: 12.5px; font-weight: 600;
+  }
+  .auth-err.show { display: block; }
+  .mobile-actions { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+  .more-wrap { position: relative; }
+  .more-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 185px; z-index: 80;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px; box-shadow: var(--shadow); display: none; flex-direction: column; gap: 4px;
+  }
+  .more-menu.open { display: flex; }
+  .more-menu button {
+    width: 100%; justify-content: flex-start; border: none; background: transparent;
+    padding: 8px 10px; font-size: 13px; border-radius: 8px; min-height: 36px;
+  }
+  .more-menu button:hover { background: var(--card-2); }
+  .stats-wrap { padding-top: 10px; padding-bottom: 0; }
+  .stats-wrap .stats { margin-top: 0; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .mobile-filter-toggle { display: none; }
+  .filter-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+  .task-mobile-top { display: none; }
+  .pwa-tabs {
+    display: inline-flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; gap: 3px; margin-top: 8px;
+  }
+  .pwa-tab {
+    padding: 6px 12px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 700; min-height: 32px;
+  }
+  .pwa-tab.active { background: var(--accent); color: #111; }
+  .pwa-tab .tbadge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.22); margin-left: 4px; }
+  .tab-short { display: none; }
+  .today-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(234,179,8,.13), rgba(59,130,246,.08));
+    border: 1px solid rgba(234,179,8,.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .today-sec-title {
+    font-size: 13.5px; font-weight: 700; color: var(--accent); margin: 14px 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .today-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .today-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; min-height: 28px;
+    border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted);
+    background: rgba(255,255,255,.04); border: 1px solid var(--border); cursor: pointer; transition: .15s;
+  }
+  body.light .today-pill { background: rgba(0,0,0,.03); }
+  .today-pill:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+  .today-pill.active { color: #111; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .today-pill.active b { color: #111; }
+  .today-pill-clear {
+    font-size: 11.5px; color: var(--accent); background: transparent;
+    border: 1px dashed rgba(234,179,8,.5);
+  }
+  .daily-quick {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .daily-qrow { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .daily-qrow input, .daily-qrow select { font-size: 13px; padding: 7px 9px; }
+  .daily-views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .daily-folders { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .daily-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; min-height: 30px; }
+  .daily-pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .daily-pill.folder-add { border-style: dashed; color: var(--accent); border-color: rgba(234,179,8,.45); background: transparent; }
+  .daily-pill.folder-act { padding: 5px 9px; font-size: 11.5px; }
+  .daily-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; margin-bottom: 9px;
+  }
+  .daily-card.done { opacity: .62; }
+  .daily-card.done .dc-title { text-decoration: line-through; color: var(--muted); }
+  .daily-card.overdue { border-color: var(--red); }
+  .dc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .dc-left { display: flex; align-items: flex-start; gap: 9px; flex: 1; min-width: 0; }
+  .dc-title { font-weight: 700; font-size: 14px; word-break: break-word; }
+  .dc-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+  .dc-note { font-size: 12.5px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
+  /* Mobile responsive: tối ưu cực gọn cho iPhone */
+  @media (max-width: 768px) {
+    input[type="search"], input[type="text"], input[type="password"], select, textarea { font-size: 16px; }
+    .wrap { padding: 8px 12px; }
+    .main { padding: 8px 12px 72px; }
+    .stats-wrap { padding: 8px 12px 0; }
+    header { flex-wrap: nowrap; gap: 8px; }
+    .title-block { flex: 1; min-width: 0; gap: 8px; overflow: hidden; }
+    .title-meta { flex: 1; min-width: 0; overflow: hidden; }
+    .title-block img { width: 30px; height: 30px; flex-shrink: 0; }
+    h1 { font-size: 15.5px; gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+    .ver-badge { font-size: 10px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
+    .sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .sub-extra { display: none; }
+    .actions { display: none; }
+    .mobile-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .mobile-actions > button, .mobile-actions .more-wrap > button {
+      padding: 5px 7px; min-height: 32px; min-width: 32px; justify-content: center; font-size: 13px;
+    }
+    .pwa-tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-top: 8px;
+    }
+    .pwa-tab { justify-content: center; padding: 7px 4px; font-size: 11.5px; gap: 3px; white-space: nowrap; }
+    .pwa-tab .tbadge { margin-left: 2px; padding: 1px 5px; font-size: 10px; }
+    .tab-full { display: none; }
+    .tab-short { display: inline; }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px; margin-top: 0;
+    }
+    .stat { padding: 7px 8px; border-radius: 10px; }
+    .stat .num { font-size: 16px; }
+    .stat .lbl { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .filters { margin-top: 8px; gap: 6px; }
+    .filters input[type="search"] { min-width: 0; flex: 1; padding: 7px 10px; font-size: 16px; }
+    .mobile-filter-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; min-height: 36px; flex-shrink: 0; }
+    .filter-selects { display: none; width: 100%; flex-direction: column; gap: 6px; }
+    .filter-selects.open { display: flex; }
+    .filter-selects select { width: 100%; max-width: 100%; font-size: 16px; }
+    .project-title { font-size: 14px; flex-wrap: wrap; min-width: 0; }
+    .report-head .actions { display: flex; width: 100%; flex-wrap: wrap; gap: 6px; }
+    table, thead, tbody, th, td, tr { display: block; width: 100%; }
+    thead { display: none; }
+    tr { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { border: none; padding: 2px 0; }
+    td.td-chk, td.td-badges, td.td-actions { display: none; }
+    .task-mobile-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .task-mobile-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chk { width: 22px; height: 22px; margin: 0; }
+    .title-cell { font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .guide { font-size: 12.5px; line-height: 1.45; margin-top: 3px; word-break: break-word; overflow-wrap: anywhere; }
+    .guide code, .title-cell code { word-break: break-all; }
+    .report-panel { padding: 7px 10px; }
+    .report-head .actions { display: flex; width: 100%; flex-wrap: wrap; gap: 5px; }
+    .report-head .actions button { padding: 5px 8px; font-size: 12px; min-height: 30px; }
+    #reportList { max-height: 32vh; }
+    .report-item { padding: 7px 8px; }
+  }
+  /* v2.3.0: Privacy Blur (C1) */
+  body.privacy-blur .title-cell,
+  body.privacy-blur .guide,
+  body.privacy-blur .dc-title,
+  body.privacy-blur .dc-note,
+  body.privacy-blur .today-title {
+    filter: blur(5.5px);
+    transition: filter 0.16s ease;
+    user-select: none;
+  }
+  body.privacy-blur .title-cell:hover,
+  body.privacy-blur .guide:hover,
+  body.privacy-blur .dc-title:hover,
+  body.privacy-blur .dc-note:hover,
+  body.privacy-blur .today-title:hover {
+    filter: none;
+  }
+  /* v2.3.0: Drag & Drop Daily (A3) */
+  .drag-handle { cursor: grab; color: var(--muted); font-size: 13px; padding: 2px 4px 2px 0; user-select: none; opacity: 0.65; }
+  .daily-card.dragging { opacity: 0.45; border-style: dashed; border-color: var(--accent); }
+  .daily-card.drag-over { border-color: var(--accent); box-shadow: 0 -2px 0 0 var(--accent); }
+  .daily-pill.drop-target { border-color: var(--accent) !important; background: rgba(212,168,95,.24) !important; color: var(--accent) !important; transform: scale(1.04); }
+  /* v2.3.0: Quick Search (A1) */
+  .qs-list { max-height: 55vh; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .qs-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card-2); cursor: pointer; text-align: left; width: 100%;
+  }
+  .qs-item:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="authView" class="main" style="display:none;">
+  <div class="auth-card">
+    <div class="title-block" style="margin-bottom:14px;">
+      <img src="icon-192.png" alt="Logo">
+      <div>
+        <h2 style="margin:0;color:var(--accent);font-size:17px;">Đăng nhập TickNeo Cloud</h2>
+        <div class="sub">Đồng bộ 2 chiều cả TickAI &amp; Việc Hằng Ngày</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabOwner" onclick="switchAuthTab('owner')">🔐 Tài khoản Cloud</button>
+      <button class="auth-tab" id="authTabToken" onclick="switchAuthTab('token')">🔗 Gist / Token riêng</button>
+    </div>
+
+    <div id="authPaneOwner">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Dành cho tài khoản Cloud đã được cấp riêng. Bắt buộc nhập đủ <b>ID và Mật khẩu</b>.</p>
+      <div class="form-row">
+        <label>ID tài khoản</label>
+        <input id="inUser" type="text" autocomplete="username" placeholder="Nhập ID tài khoản..." onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+      </div>
+      <div class="form-row">
+        <label>Mật khẩu</label>
+        <input id="inPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')loginWithIdPass()">
+      </div>
+      <div class="auth-err" id="authErrBox"></div>
+      <button class="primary" id="btnLoginId" style="width:100%;justify-content:center;margin-top:10px;" onclick="loginWithIdPass()">🔓 Đăng nhập</button>
+      <div class="auth-note">🛡️ Xác thực trực tiếp trên Cloudflare Worker (không lưu mật khẩu/token trong mã nguồn web). Tự động khóa IP 15 phút nếu nhập sai quá 5 lần.</div>
+    </div>
+
+    <div id="authPaneToken" style="display:none;">
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Kết nối trực tiếp bằng <b>GitHub Secret Gist</b> cá nhân của bạn (hoặc quét <b>mã QR</b> trong ứng dụng TickNeo trên Windows / macOS).</p>
+      <div class="form-row">
+        <label>Gist ID cá nhân</label>
+        <input id="inGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6...">
+      </div>
+      <div class="form-row">
+        <label>GitHub Token (chỉ cần quyền gist)</label>
+        <input id="inToken" type="password" placeholder="ghp_... hoặc github_pat_...">
+      </div>
+      <button class="primary" style="width:100%;justify-content:center;margin-top:6px;" onclick="saveManualAuth()">🔗 Kết nối kho Gist cá nhân</button>
+      <div class="auth-note">🛡️ Token chỉ lưu cục bộ trong trình duyệt máy này và gọi thẳng GitHub API — không đi qua bất kỳ máy chủ trung gian nào.</div>
+    </div>
+
+    <a href="./" style="display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none;">← Quay lại trang giới thiệu TickNeo</a>
+  </div>
+</div>
+
+<div id="appShell" style="display:none;">
+  <div class="sticky-top">
+    <div class="wrap">
+      <header>
+        <div class="title-block">
+          <img src="icon-192.png" alt="Logo">
+          <div class="title-meta">
+            <h1>TickNeo <span class="ver-badge">v2.3.3</span></h1>
+            <div class="sub" id="subInfo">Đang tải...</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="btnAddTop" onclick="openAddModal()">➕ Thêm việc</button>
+          <button id="btnHistTop" onclick="openHistoryModal()">📜 Lịch sử</button>
+          <button id="btnToggleAll" onclick="toggleSelectAll()">☑️ Chọn tất cả</button>
+          <button id="btnDeleteSelected" class="danger" onclick="deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+          <button onclick="openPwaQuickSearch()" title="Tìm nhanh toàn bộ việc (Ctrl+K)">🔍</button>
+          <button id="btnPwaPrivacy" onclick="togglePwaPrivacy()" title="Chế độ riêng tư — làm mờ nội dung việc (Ctrl+Shift+P)">👁️</button>
+          <button onclick="syncFromCloud(true)">🔄 Đồng bộ</button>
+          <button onclick="toggleTheme()">🌓 Giao diện</button>
+          <button onclick="openSecModal()" title="Khóa PIN &amp; tự đăng xuất">🛡️ Bảo mật</button>
+          <button onclick="location.href='./'" title="Về trang chủ giới thiệu">🏠 Trang chủ</button>
+          <button onclick="disconnectDevice()" title="Xóa token khỏi thiết bị này">🔒 Thoát</button>
+        </div>
+        <div class="mobile-actions">
+          <button class="primary" id="btnAddMob" onclick="openAddModal()" title="Thêm việc">➕</button>
+          <button onclick="openPwaQuickSearch()" title="Tìm nhanh">🔍</button>
+          <button onclick="syncFromCloud(true)" title="Đồng bộ Cloud">🔄</button>
+          <button id="btnHistMob" onclick="openHistoryModal()" title="Lịch sử">📜</button>
+          <div class="more-wrap">
+            <button id="btnMoreMob" onclick="toggleMoreMenu(event)" title="Tùy chọn khác">⋯</button>
+            <div class="more-menu" id="moreMenu">
+              <button id="mMenuToggleAll" onclick="closeMoreMenu();toggleSelectAll()">☑️ Chọn tất cả</button>
+              <button id="mMenuDeleteSel" class="danger" onclick="closeMoreMenu();deleteSelected()" style="display:none;">🗑️ Xóa đã chọn</button>
+              <button onclick="closeMoreMenu();togglePwaPrivacy()">👁️ Chế độ riêng tư (Làm mờ)</button>
+              <button onclick="closeMoreMenu();toggleTheme()">🌓 Giao diện Sáng / Tối</button>
+              <button onclick="closeMoreMenu();openSecModal()">🛡️ Bảo mật &amp; Khóa PIN</button>
+              <button onclick="closeMoreMenu();location.href='./'">🏠 Về trang chủ</button>
+              <button onclick="closeMoreMenu();disconnectDevice()">🔒 Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="pwa-tabs">
+        <button class="pwa-tab active" id="pwaTabToday" onclick="switchPwaTab('today')">🎯 Hôm nay <span class="tbadge" id="pwaBadgeToday">0</span></button>
+        <button class="pwa-tab" id="pwaTabAI" onclick="switchPwaTab('ai')">🤖 TickAI <span class="tbadge" id="pwaBadgeAI">0</span></button>
+        <button class="pwa-tab" id="pwaTabDaily" onclick="switchPwaTab('daily')">📅 <span class="tab-full">Việc Hằng Ngày</span><span class="tab-short">Hằng ngày</span> <span class="tbadge" id="pwaBadgeDaily">0</span></button>
+      </div>
+
+      <div id="aiHeaderExtra">
+      <div class="filters">
+        <input id="searchBox" type="search" placeholder="Tìm tên việc, dự án, hướng dẫn..." oninput="render()">
+        <button class="mobile-filter-toggle" onclick="document.getElementById('filterSelects').classList.toggle('open')">🎛️ Lọc</button>
+        <div class="filter-selects" id="filterSelects">
+          <select id="filterProject" onchange="render()"><option value="ALL">Tất cả dự án</option></select>
+          <select id="filterType" onchange="render()">
+            <option value="ALL">Tất cả loại</option>
+            <option value="Thu âm">Thu âm</option>
+            <option value="Quay">Quay</option>
+            <option value="Duyệt / Làm tay">Duyệt / Làm tay</option>
+          </select>
+          <select id="filterPriority" onchange="render()">
+            <option value="ALL">Tất cả ưu tiên</option>
+            <option value="NGAY">🔴 Làm ngay</option>
+            <option value="TUAN">🟡 Tuần này</option>
+            <option value="TIEN">⚪ Tiện tay</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="report-panel" id="reportPanel">
+        <div class="report-head">
+          <div class="report-title" id="reportTitle">✅ Đã tick 0 việc</div>
+          <div class="actions">
+            <button id="btnToggleReport" onclick="toggleReportExpand()">▼ Xem lệnh</button>
+            <button onclick="copyAllReports()">📋 Copy tất cả</button>
+            <button class="green" id="btnConfirmDone" onclick="confirmDone()">✅ Xong &amp; Lưu</button>
+            <button onclick="clearSelection()">🧹 Bỏ chọn</button>
+          </div>
+        </div>
+        <div id="reportList"></div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main" id="todayArea" style="display:none;">
+    <div class="today-banner" id="todayBanner"></div>
+    <div id="todayContent"></div>
+  </div>
+  <div class="main stats-wrap" id="statsWrap">
+    <div class="stats" id="statsBar"></div>
+  </div>
+  <div class="main" id="contentArea"></div>
+  <div class="main" id="dailyArea" style="display:none;">
+    <div class="daily-folders" id="dailyFoldersPwa"></div>
+    <div class="daily-quick">
+      <div class="daily-qrow">
+        <input id="dqTitle" type="text" placeholder="➕ Nhập việc hằng ngày rồi bấm Thêm..." style="flex:1;min-width:180px;" onkeydown="if(event.key==='Enter')addDailyPwa()">
+        <button class="primary" onclick="addDailyPwa()">➕ Thêm</button>
+      </div>
+      <div class="daily-qrow">
+        <select id="dqFolder" title="Chọn thư mục"></select>
+        <input id="dqDate" type="date">
+        <input id="dqTime" type="time">
+        <select id="dqRepeat">
+          <option value="none">Không lặp</option>
+          <option value="daily">Hằng ngày</option>
+          <option value="weekly">Hằng tuần</option>
+          <option value="monthly">Hằng tháng</option>
+        </select>
+        <select id="dqPrio">
+          <option value="high">🔴 Cao</option>
+          <option value="medium" selected>🟡 Trung bình</option>
+          <option value="low">⚪ Thấp</option>
+        </select>
+      </div>
+    </div>
+    <div class="daily-views" id="dailyViewsPwa"></div>
+    <div id="dailyListPwa"></div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa -->
+<div class="modal-bg" id="taskModal">
+  <div class="modal">
+    <h2 id="taskModalTitle">➕ Thêm việc mới</h2>
+    <div class="form-row" id="projSelectRow">
+      <label>Dự án / Kênh</label>
+      <select id="mProject"></select>
+    </div>
+    <div class="form-row">
+      <label>Loại việc</label>
+      <select id="mType">
+        <option value="Thu âm">Thu âm</option>
+        <option value="Quay">Quay</option>
+        <option value="Duyệt / Làm tay">Duyệt / Làm tay</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Tên việc</label>
+      <input id="mTitle" type="text" placeholder="Ví dụ: Video #11 Test micro...">
+    </div>
+    <div class="form-row">
+      <label>Hướng dẫn / Chi tiết</label>
+      <textarea id="mGuide" rows="3" placeholder="Ghi ngắn gọn cảnh cần quay hoặc lời thu..."></textarea>
+    </div>
+    <div class="form-row">
+      <label>Mức ưu tiên</label>
+      <select id="mPriority">
+        <option value="Làm ngay">🔴 Làm ngay</option>
+        <option value="Tuần này">🟡 Tuần này</option>
+        <option value="Tiện tay">⚪ Tiện tay</option>
+      </select>
+    </div>
+    <div class="form-row" id="modelRow">
+      <label>Model AI đề xuất (tạo câu lệnh mở chat mới)</label>
+      <select id="mModel">
+        <option value="Gemini 4 Hydrogen Medium">Gemini 4 Hydrogen Medium (Hỏi/đáp, kịch bản)</option>
+        <option value="Gemini 4 Neon High">Gemini 4 Neon High (Dựng video, code nặng)</option>
+        <option value="Gemini 4 Carbon Medium">Gemini 4 Carbon Medium (Dựng lặp theo mẫu)</option>
+        <option value="Claude Opus 5.5 Medium">Claude Opus 5.5 Medium (Viết hook tự nhiên)</option>
+        <option value="Claude Sonnet 5.5">Claude Sonnet 5.5 (Dự phòng nhanh)</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button id="btnCopyNewChat" onclick="copyNewChatCmd()">📋 Copy lệnh mở chat mới</button>
+      <button onclick="closeModal('taskModal')">Đóng</button>
+      <button class="primary" onclick="saveTaskModal()">💾 Lưu & Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lịch sử -->
+<div class="modal-bg" id="historyModal">
+  <div class="modal">
+    <h2>📜 Lịch sử đã xong / đã xóa (50 mục gần nhất)</h2>
+    <div id="historyList"></div>
+    <div class="modal-foot">
+      <button class="danger" onclick="clearHistory()">🧹 Xóa lịch sử</button>
+      <button onclick="closeModal('historyModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Bảo mật thiết bị (PIN 4 số & Tự khóa/đăng xuất) -->
+<div class="modal-bg" id="secModal">
+  <div class="modal" style="max-width:440px;">
+    <h2>🛡️ Bảo mật thiết bị (WebApp)</h2>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+      Bảo vệ bảng việc khi mở trên máy tính dùng chung hoặc điện thoại. Cài đặt chỉ áp dụng riêng cho trình duyệt này.
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔐 Khóa nhanh bằng mã PIN 4 số</div>
+      <div id="secPinStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Chưa đặt mã PIN.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="password" id="inSecPin" inputmode="numeric" maxlength="4" placeholder="Nhập 4 số (VD: 2804)" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;letter-spacing:4px;" />
+        <button class="primary" onclick="saveSecPin()">💾 Lưu PIN</button>
+        <button id="btnClearSecPin" class="danger" onclick="clearSecPin()" style="display:none;">🗑️ Tắt PIN</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">⏱ Tự động bảo vệ khi không thao tác</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="selIdleMinutes" onchange="saveSecIdle()" style="flex:1;min-width:130px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;">
+          <option value="0">Tắt tự động</option>
+          <option value="5">Sau 5 phút</option>
+          <option value="15">Sau 15 phút</option>
+          <option value="30">Sau 30 phút</option>
+          <option value="60">Sau 60 phút</option>
+        </select>
+        <select id="selIdleAction" onchange="saveSecIdle()" style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;">
+          <option value="lock">Khóa màn hình (cần PIN)</option>
+          <option value="logout">Tự đăng xuất (xóa token)</option>
+        </select>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Mẹo: Nếu dùng máy tính công ty/máy lạ, chọn <b>Sau 15 phút → Tự đăng xuất</b>.</div>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">🔑 Mã hóa đầu cuối E2E (AES-256-GCM)</div>
+      <div id="secE2eStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Chưa bật mã hóa E2E.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input type="password" id="inSecE2e" placeholder="Nhập mật khẩu E2E trùng với máy tính..." style="flex:1;min-width:150px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;" />
+        <button class="primary" onclick="saveSecE2e()">🔐 Lưu E2E</button>
+        <button id="btnClearSecE2e" class="danger" onclick="clearSecE2e()" style="display:none;">🔓 Tắt</button>
+      </div>
+    </div>
+    <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-2);margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">💾 Sao lưu &amp; Khôi phục (JSON)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="exportPwaBackup()">📥 Xuất JSON</button>
+        <button onclick="document.getElementById('pwaBackupFile').click()">📤 Nhập JSON</button>
+        <input type="file" id="pwaBackupFile" accept=".json" style="display:none;" onchange="importPwaBackup(this)" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnLockNow" onclick="lockScreenNow()" style="display:none;">🔒 Khóa ngay</button>
+      <button onclick="closeModal('secModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Màn hình khóa PIN -->
+<div id="pinLockOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:340px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);">
+    <img src="icon-192.png" alt="TickNeo" style="width:52px;height:52px;border-radius:12px;margin-bottom:10px;" />
+    <div style="font-size:17px;font-weight:800;margin-bottom:4px;">TickNeo đang khóa</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Nhập mã PIN 4 số để tiếp tục làm việc</div>
+    <input type="password" id="inUnlockPin" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')unlockWithPin()" style="width:100%;box-sizing:border-box;text-align:center;font-size:24px;letter-spacing:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:10px;" />
+    <div id="pinUnlockErr" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:10px;"></div>
+    <button class="primary" onclick="unlockWithPin()" style="width:100%;padding:10px;font-size:14px;margin-bottom:8px;">🔓 Mở khóa</button>
+    <button onclick="forceLogoutFromLock()" style="width:100%;padding:8px;font-size:12.5px;color:var(--muted);">Quên PIN? Đăng xuất (xóa token)</button>
+  </div>
+</div>
+
+<!-- Modal Tìm kiếm toàn cục (Ctrl+K) -->
+<div class="modal-bg" id="pwaQuickSearchModal">
+  <div class="modal" style="max-width:560px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:15px;">🔍 Tìm nhanh toàn bộ việc</h2>
+      <button onclick="closeModal('pwaQuickSearchModal')" style="padding:4px 8px;font-size:12px;">Esc</button>
+    </div>
+    <input type="search" id="pwaQsInput" placeholder="Gõ tên việc, thư mục, kênh, ghi chú..." oninput="renderPwaQuickSearch(this.value)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--bg);color:var(--text);font-size:14px;" />
+    <div class="qs-list" id="pwaQsList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_GIST = "vcl_gist_id";
+const STORAGE_TOKEN = "vcl_gh_token";
+const STORAGE_THEME = "vcl_theme";
+const STORAGE_E2E_KEY = "tickneo_pwa_e2e_key_v1";
+const STORAGE_PRIVACY = "tickneo_pwa_privacy_v1";
+const E2E_PREFIX = "TICKNEO_E2E_V1:";
+const E2E_PBKDF2_ITERS = 120000;
+
+function _b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function _bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function _deriveE2eCryptoKey(passphrase, saltBytes) {
+  const baseKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations: E2E_PBKDF2_ITERS, hash: "SHA-256" },
+    baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+async function e2eEncrypt(plaintext, passphrase) {
+  if (!passphrase || !window.crypto?.subtle) return plaintext;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await _deriveE2eCryptoKey(passphrase, salt);
+  const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plaintext));
+  const env = { s: _bytesToB64(salt), iv: _bytesToB64(iv), ct: _bytesToB64(new Uint8Array(ctBuf)) };
+  return E2E_PREFIX + JSON.stringify(env);
+}
+async function e2eDecrypt(content, passphrase) {
+  if (typeof content !== "string" || !content.startsWith(E2E_PREFIX)) return content;
+  if (!passphrase) throw new Error("E2E_KEY_REQUIRED");
+  const env = JSON.parse(content.slice(E2E_PREFIX.length));
+  const key = await _deriveE2eCryptoKey(passphrase, _b64ToBytes(env.s));
+  const ptBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: _b64ToBytes(env.iv) }, key, _b64ToBytes(env.ct));
+  return new TextDecoder().decode(ptBuf);
+}
+const STORAGE_COLLAPSED = "vcl_collapsed";
+const STORAGE_DAILY_FOLDERS = "tickneo_daily_folders_v1";
+const STORAGE_PIN_HASH = "tickneo_pwa_pin_hash_v1";
+const STORAGE_IDLE_MIN = "tickneo_pwa_idle_min_v1";
+const STORAGE_IDLE_ACT = "tickneo_pwa_idle_act_v1";
+const DEFAULT_DAILY_FOLDERS = ["Công việc công ty", "Việc cá nhân", "Gia đình", "Xây kênh"];
+
+let state = {
+  mdText: "",
+  history: [],
+  daily: [],
+  dailyFolders: null,
+  activeTab: localStorage.getItem("tickneo_pwa_tab") || "today",
+  todayFilter: "all",
+  dailyView: "today",
+  dailyFolder: "ALL",
+  data: { updatedAt: "", projects: [] },
+  selectedIds: new Set(),
+  reportExpanded: false,
+  statMode: "ALL",
+  editingTaskId: null,
+  gistUpdatedAt: "",
+  isSyncing: false
+};
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function stripTicks(s) {
+  return String(s || "").replace(/`/g, "").trim();
+}
+
+function inferChat(projName, taskId) {
+  const map = (state.data && state.data.chatMap) || {};
+  if (taskId && map[taskId]) return stripTicks(map[taskId]);
+  const proj = (state.data && state.data.projects || []).find(p => p.name === projName);
+  if (proj && proj.chatName) return stripTicks(proj.chatName);
+  return stripTicks(projName) || "Phiên chat AI";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function esc(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function isValidGistId(gid) {
+  return /^[a-f0-9]{8,64}$/i.test(String(gid || "").trim());
+}
+
+function fmtMdInline(s) {
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function parseMarkdown(mdText) {
+  const projects = [];
+  const chatMap = {};
+  let currentProject = null, currentVoice = null, segTitle = null, inCode = false, codeLines = [];
+  let updatedAt = "";
+  const m = mdText.match(/\*\*Cập nhật:\*\*\s*([^\n·]+)/);
+  if (m) updatedAt = m[1].trim();
+
+  for (const raw of mdText.split(/\r?\n/)) {
+    const line = raw.replace(/\s+$/, "");
+    if (inCode) {
+      if (line.startsWith("```")) {
+        if (currentVoice) currentVoice.segments.push({ label: segTitle || "Đoạn đọc", text: codeLines.join("\n").trim() });
+        inCode = false; codeLines = []; segTitle = null;
+      } else { codeLines.push(line); }
+      continue;
+    }
+    const cm = line.match(/^<!--\s*chat:\s*(.+?)\s*-->$/i);
+    if (cm) {
+      for (const pair of cm[1].split("|")) {
+        const idx = pair.indexOf("=");
+        if (idx > 0) {
+          const k = pair.slice(0, idx).trim();
+          const v = pair.slice(idx + 1).trim();
+          if (k && v) chatMap[k] = v;
+        }
+      }
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      currentProject = { name: line.slice(3).trim(), chatName: "", tasks: [], voiceovers: [] };
+      projects.push(currentProject); currentVoice = null; segTitle = null; continue;
+    }
+    if (!currentProject) continue;
+    const pc = line.match(/^>\s*\*\*Phiên chat:\*\*\s*(.+)$/i);
+    if (pc) { currentProject.chatName = pc[1].trim(); continue; }
+    if (line.startsWith("### ")) {
+      currentVoice = { title: line.slice(4).trim(), segments: [] };
+      currentProject.voiceovers.push(currentVoice); segTitle = null; continue;
+    }
+    if (line.startsWith("#### ")) { segTitle = line.slice(5).trim(); continue; }
+    if (line.startsWith("```")) { inCode = true; codeLines = []; continue; }
+    if (line.startsWith("|")) {
+      const cells = line.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5) {
+        const first = cells[0];
+        if (!first || first === "ID" || /^[:\-]+$/.test(first)) continue;
+        currentProject.tasks.push({ id: cells[0], type: cells[1], title: cells[2], guide: cells[3], priority: cells[4] });
+      }
+    }
+  }
+  return { updatedAt, projects, chatMap };
+}
+
+function nowStamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} (${p(d.getHours())}:${p(d.getMinutes())})`;
+}
+
+function updateMdHeaderTimestamp(mdText) {
+  const stamp = nowStamp();
+  let done = false;
+  return mdText.split(/\r?\n/).map(line => {
+    if (!done && line.startsWith("> **Cập nhật:**")) {
+      done = true;
+      const idx = line.indexOf("·");
+      const suffix = idx !== -1 ? " " + line.slice(idx) : "";
+      return `> **Cập nhật:** ${stamp}${suffix}`;
+    }
+    return line;
+  }).join("\n");
+}
+
+function cleanCell(s) { return String(s || "").replace(/\|/g, "/").replace(/\s+/g, " ").trim(); }
+
+function removeTasksFromMd(mdText, idSet) {
+  const lines = mdText.split(/\r?\n/);
+  const out = [];
+  for (const line of lines) {
+    if (line.trim().startsWith("|")) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5 && idSet.has(cells[0])) continue;
+    }
+    out.push(line);
+  }
+  return updateMdHeaderTimestamp(out.join("\n"));
+}
+
+function updateTaskInMd(mdText, taskId, type, title, guide, priority) {
+  const lines = mdText.split(/\r?\n/);
+  const out = lines.map(line => {
+    if (line.trim().startsWith("|")) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (cells.length >= 5 && cells[0] === taskId) {
+        return `| ${taskId} | ${cleanCell(type)} | ${cleanCell(title)} | ${cleanCell(guide) || "—"} | ${cleanCell(priority)} |`;
+      }
+    }
+    return line;
+  });
+  return updateMdHeaderTimestamp(out.join("\n"));
+}
+
+function insertTaskInMd(mdText, projectName, rowLine) {
+  const lines = mdText.split(/\r?\n/);
+  const targetH = `## ${projectName}`;
+  let inTarget = false, lastTableIdx = -1, projHeaderIdx = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (s.startsWith("## ")) {
+      if (inTarget) break;
+      if (s === targetH) { inTarget = true; projHeaderIdx = i; }
+    } else if (inTarget && s.startsWith("|")) {
+      lastTableIdx = i;
+    }
+  }
+  if (lastTableIdx !== -1) {
+    lines.splice(lastTableIdx + 1, 0, rowLine);
+  } else if (projHeaderIdx !== -1) {
+    lines.splice(projHeaderIdx + 1, 0, "", "| ID | Loại | Việc cần làm | Hướng dẫn / Chi tiết | Ưu tiên |", "| :--- | :--- | :--- | :--- | :--- |", rowLine);
+  } else {
+    lines.push("", targetH, "", "| ID | Loại | Việc cần làm | Hướng dẫn / Chi tiết | Ưu tiên |", "| :--- | :--- | :--- | :--- | :--- |", rowLine);
+  }
+  return updateMdHeaderTimestamp(lines.join("\n"));
+}
+
+function nextIdForProject(projectName) {
+  const prefixes = [
+    [/cường thếthôi/i, "CT"], [/bàn tròn/i, "BT"], [/vietnam road/i, "VR"],
+    [/trangvi/i, "TV"], [/tạp hóa/i, "TH"], [/web|bio/i, "WB"], [/dược/i, "DV"]
+  ];
+  let prefix = "NV";
+  for (const [rx, p] of prefixes) if (rx.test(projectName)) { prefix = p; break; }
+  const nums = [];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) {
+      const m = t.id.match(new RegExp(`^${prefix}-(\\d+)$`));
+      if (m) nums.push(parseInt(m[1], 10));
+    }
+  }
+  const n = nums.length ? Math.max(...nums) + 1 : 1;
+  return `${prefix}-${String(n).padStart(2, "0")}`;
+}
+
+async function gistApi(method, bodyObj) {
+  const gistId = (localStorage.getItem(STORAGE_GIST) || "").trim();
+  const token = localStorage.getItem(STORAGE_TOKEN);
+  if (!gistId || !token) throw new Error("Chưa cấu hình kết nối");
+  if (!isValidGistId(gistId)) throw new Error("Gist ID không hợp lệ");
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    method,
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: bodyObj ? JSON.stringify(bodyObj) : undefined,
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  return res.json();
+}
+
+async function syncFromCloud(manual = false) {
+  if (state.isSyncing) return;
+  state.isSyncing = true;
+  try {
+    const g = await gistApi("GET");
+    if (!manual && g.updated_at === state.gistUpdatedAt) return;
+    state.gistUpdatedAt = g.updated_at;
+    const mdFile = g.files["VIEC-ANH-CAN-LAM.md"];
+    const histFile = g.files["viec-history.json"];
+    const dailyFile = g.files["tickneo-daily.json"];
+    const foldersFile = g.files["tickneo-folders.json"];
+    const e2eKey = localStorage.getItem(STORAGE_E2E_KEY) || "";
+    try {
+      if (mdFile && typeof mdFile.content === "string") {
+        state.mdText = await e2eDecrypt(mdFile.content, e2eKey);
+        state.data = parseMarkdown(state.mdText);
+      }
+      if (histFile && typeof histFile.content === "string") {
+        try { state.history = JSON.parse(await e2eDecrypt(histFile.content, e2eKey)); } catch {}
+      }
+      if (dailyFile && typeof dailyFile.content === "string") {
+        try {
+          const parsedDaily = JSON.parse(await e2eDecrypt(dailyFile.content, e2eKey));
+          state.daily = Array.isArray(parsedDaily) ? parsedDaily : [];
+        } catch {}
+      }
+      if (foldersFile && typeof foldersFile.content === "string") {
+        try {
+          const parsedFolders = JSON.parse(await e2eDecrypt(foldersFile.content, e2eKey));
+          if (Array.isArray(parsedFolders)) {
+            state.dailyFolders = [...new Set(parsedFolders.map(x => String(x || "").trim()).filter(Boolean))];
+            localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(state.dailyFolders));
+          }
+        } catch {}
+      }
+    } catch (decErr) {
+      showToast("🔐 Dữ liệu đang mã hóa E2E — mở 🛡️ Bảo mật để nhập đúng mật khẩu E2E!");
+      return;
+    }
+    populateProjectSelects();
+    render();
+    renderDailyPwa();
+    renderTodayPwa();
+    if (manual) showToast("☁️ Đã đồng bộ mới nhất từ Cloud!");
+  } catch (e) {
+    if (manual) showToast("⚠️ Lỗi đồng bộ: " + e.message);
+  } finally {
+    state.isSyncing = false;
+  }
+}
+
+async function pushToCloud(newMd, newHistory, newDaily = null, newFolders = null) {
+  const e2eKey = localStorage.getItem(STORAGE_E2E_KEY) || "";
+  const enc = async (s) => e2eKey ? await e2eEncrypt(s, e2eKey) : s;
+  const files = {
+    "VIEC-ANH-CAN-LAM.md": { content: await enc(newMd) },
+    "viec-history.json": { content: await enc(JSON.stringify(newHistory.slice(0, 50), null, 2)) },
+    "tickneo-daily.json": { content: await enc(JSON.stringify(newDaily !== null ? newDaily : state.daily, null, 2)) }
+  };
+  if (newFolders !== null) {
+    files["tickneo-folders.json"] = { content: await enc(JSON.stringify(newFolders, null, 2)) };
+  }
+  const g = await gistApi("PATCH", { files });
+  state.gistUpdatedAt = g.updated_at;
+  state.mdText = newMd;
+  state.history = newHistory.slice(0, 50);
+  if (newDaily !== null) state.daily = newDaily;
+  if (newFolders !== null) {
+    state.dailyFolders = newFolders;
+    localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(newFolders));
+  }
+  state.data = parseMarkdown(newMd);
+  populateProjectSelects();
+  render();
+  renderDailyPwa();
+  renderTodayPwa();
+}
+
+function getTodayFocusData() {
+  const today = todayISO();
+  const daily = state.daily || [];
+  const overdue = daily.filter(t => !t.done && t.due_date && t.due_date < today);
+  const dueToday = daily.filter(t => !t.done && t.due_date && t.due_date === today);
+  const aiUrgent = getAllTasks().filter(t => priLevel(t.priority) === "NGAY");
+  return { overdue, dueToday, aiUrgent };
+}
+
+function updatePwaBadges() {
+  const { overdue, dueToday, aiUrgent } = getTodayFocusData();
+  const todayN = overdue.length + dueToday.length + aiUrgent.length;
+  const aiN = getAllTasks().length;
+  const dN = (state.daily || []).filter(t => !t.done).length;
+  const b0 = document.getElementById("pwaBadgeToday");
+  const b1 = document.getElementById("pwaBadgeAI");
+  const b2 = document.getElementById("pwaBadgeDaily");
+  if (b0) b0.textContent = todayN;
+  if (b1) b1.textContent = aiN;
+  if (b2) b2.textContent = dN;
+}
+
+function switchPwaTab(tab) {
+  if (!["today", "ai", "daily"].includes(tab)) tab = "today";
+  state.activeTab = tab;
+  localStorage.setItem("tickneo_pwa_tab", tab);
+  const tToday = document.getElementById("pwaTabToday");
+  if (tToday) tToday.classList.toggle("active", tab === "today");
+  document.getElementById("pwaTabAI").classList.toggle("active", tab === "ai");
+  document.getElementById("pwaTabDaily").classList.toggle("active", tab === "daily");
+  const todayArea = document.getElementById("todayArea");
+  if (todayArea) todayArea.style.display = tab === "today" ? "block" : "none";
+  document.getElementById("aiHeaderExtra").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("statsWrap").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("contentArea").style.display = tab === "ai" ? "block" : "none";
+  document.getElementById("dailyArea").style.display = tab === "daily" ? "block" : "none";
+  document.getElementById("btnAddTop").style.display = tab === "ai" ? "inline-flex" : "none";
+  document.getElementById("btnHistTop").style.display = tab === "ai" ? "inline-flex" : "none";
+  document.getElementById("btnToggleAll").style.display = tab === "ai" ? "inline-flex" : "none";
+  const addMob = document.getElementById("btnAddMob");
+  const histMob = document.getElementById("btnHistMob");
+  const mToggle = document.getElementById("mMenuToggleAll");
+  if (addMob) addMob.style.display = tab === "ai" ? "inline-flex" : "none";
+  if (histMob) histMob.style.display = tab === "ai" ? "inline-flex" : "none";
+  if (mToggle) mToggle.style.display = tab === "ai" ? "inline-flex" : "none";
+  if (tab === "today") renderTodayPwa();
+  else if (tab === "daily") renderDailyPwa();
+  else render();
+  syncStickyOffset();
+}
+
+function setTodayFilter(val) {
+  state.todayFilter = (val === "all" || state.todayFilter === val) ? "all" : val;
+  renderTodayPwa();
+}
+
+function openTodayAddDaily() {
+  switchPwaTab("daily");
+  const inp = document.getElementById("dqTitle");
+  if (inp) inp.focus();
+}
+
+function openAiTaskFromToday(taskId) {
+  switchPwaTab("ai");
+  state.statMode = "ALL";
+  const fp = document.getElementById("filterProject");
+  const ft = document.getElementById("filterType");
+  const fpri = document.getElementById("filterPriority");
+  const sb = document.getElementById("searchBox");
+  if (fp) fp.value = "ALL";
+  if (ft) ft.value = "ALL";
+  if (fpri) fpri.value = "ALL";
+  if (sb) sb.value = taskId;
+  render();
+}
+
+function renderTodayPwa() {
+  updatePwaBadges();
+  const banner = document.getElementById("todayBanner");
+  const box = document.getElementById("todayContent");
+  if (!banner || !box) return;
+  const { overdue, dueToday, aiUrgent } = getTodayFocusData();
+  const nowD = new Date();
+  const dStr = `${String(nowD.getDate()).padStart(2, "0")}/${String(nowD.getMonth() + 1).padStart(2, "0")}/${nowD.getFullYear()}`;
+  const f = state.todayFilter || "all";
+
+  banner.innerHTML = `
+    <div style="flex:1;min-width:220px;">
+      <div style="font-size:15px;font-weight:700;color:var(--text);">🎯 Tập trung Hôm nay — ${dStr}</div>
+      <div class="today-filter-bar">
+        <button type="button" class="today-pill${f === "overdue" ? " active" : ""}" onclick="setTodayFilter('overdue')">🔴 <b>${overdue.length}</b> quá hạn</button>
+        <button type="button" class="today-pill${f === "dueToday" ? " active" : ""}" onclick="setTodayFilter('dueToday')">📅 <b>${dueToday.length}</b> đến hạn hôm nay</button>
+        <button type="button" class="today-pill${f === "aiUrgent" ? " active" : ""}" onclick="setTodayFilter('aiUrgent')">🤖 <b>${aiUrgent.length}</b> TickAI cần làm ngay</button>
+        ${f !== "all" ? `<button type="button" class="today-pill today-pill-clear" onclick="setTodayFilter('all')">✕ Xem tất cả</button>` : ""}
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openTodayAddDaily()">➕ Thêm việc hôm nay</button>
+  `;
+
+  const combinedDaily = f === "overdue"
+    ? overdue
+    : f === "dueToday"
+      ? dueToday
+      : f === "aiUrgent"
+        ? []
+        : [...overdue, ...dueToday];
+  const shownAiUrgent = (f === "all" || f === "aiUrgent") ? aiUrgent : [];
+
+  if (!combinedDaily.length && !shownAiUrgent.length) {
+    const emptyMsg = f === "overdue"
+      ? "✅ Không có việc nào bị quá hạn."
+      : f === "dueToday"
+        ? "✅ Không có việc hằng ngày nào đến hạn hôm nay."
+        : f === "aiUrgent"
+          ? "✅ Không có việc TickAI nào đang ở mức Cần làm ngay."
+          : "🎉 Tuyệt vời! Hôm nay không còn việc quá hạn hay khẩn cấp nào.";
+    box.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+    return;
+  }
+
+  let html = "";
+  const today = todayISO();
+  if (combinedDaily.length) {
+    const dailySecTitle = f === "overdue"
+      ? `🔴 Việc Hằng Ngày quá hạn (${combinedDaily.length})`
+      : f === "dueToday"
+        ? `📅 Việc Hằng Ngày đến hạn hôm nay (${combinedDaily.length})`
+        : `📅 Việc Hằng Ngày cần xử lý (${combinedDaily.length})`;
+    html += `<div class="today-sec-title">${dailySecTitle}</div>`;
+    html += combinedDaily.map(t => {
+      const isOver = t.due_date && t.due_date < today;
+      const dueBadge = isOver
+        ? `<span class="badge b-ngay">⚠️ Quá hạn ${esc(t.due_date)}${t.due_time ? " " + esc(t.due_time) : ""}</span>`
+        : `<span class="badge b-quay">⏰ ${t.due_time ? esc(t.due_time) : "Hôm nay"}</span>`;
+      const fldBadge = t.folder ? `<span class="badge b-count">📁 ${esc(t.folder)}</span>` : "";
+      return `<div class="daily-card ${isOver ? "overdue" : ""}">
+        <div class="dc-top">
+          <div class="dc-left">
+            <input type="checkbox" class="chk" ${t.done ? "checked" : ""} onchange="toggleDailyPwa('${esc(t.id)}', this.checked)">
+            <div style="flex:1;min-width:0;">
+              <div class="dc-title">${esc(t.title)}</div>
+              <div class="dc-meta">${dueBadge} ${fldBadge}</div>
+              ${t.note ? `<div class="dc-note">${esc(t.note)}</div>` : ""}
+            </div>
+          </div>
+          <button class="icon-btn" onclick="switchPwaTab('daily')">↗ Chi tiết</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  if (shownAiUrgent.length) {
+    html += `<div class="today-sec-title">🤖 TickAI — Ưu tiên Làm ngay (${shownAiUrgent.length})</div>`;
+    html += shownAiUrgent.map(t => `
+      <div class="daily-card">
+        <div class="dc-top">
+          <div class="dc-left">
+            <div style="flex:1;min-width:0;">
+              <div class="dc-title"><span class="badge b-ngay">${esc(t.id)}</span> ${fmtMdInline(t.title)}</div>
+              <div class="dc-meta">
+                <span class="badge b-duyet">${esc(t.project || "")}</span>
+                <span class="badge ${badgeClass(t.type || "")}">${esc(t.type || "")}</span>
+              </div>
+              ${t.guide ? `<div class="dc-note">${fmtMdInline(t.guide.slice(0, 180))}${t.guide.length > 180 ? "..." : ""}</div>` : ""}
+            </div>
+          </div>
+          <button class="icon-btn" style="white-space:nowrap;" onclick="openAiTaskFromToday('${esc(t.id)}')">↗ Mở ở TickAI</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  box.innerHTML = html;
+}
+
+function toggleMoreMenu(e) {
+  e.stopPropagation();
+  document.getElementById("moreMenu").classList.toggle("open");
+}
+function closeMoreMenu() {
+  const m = document.getElementById("moreMenu");
+  if (m) m.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".more-wrap");
+  if (wrap && !wrap.contains(e.target)) closeMoreMenu();
+});
+
+function getDailyFolders() {
+  let saved;
+  if (Array.isArray(state.dailyFolders)) {
+    saved = state.dailyFolders;
+  } else {
+    const raw = localStorage.getItem(STORAGE_DAILY_FOLDERS);
+    if (raw === null) {
+      saved = [...DEFAULT_DAILY_FOLDERS];
+      localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(saved));
+    } else {
+      try { saved = JSON.parse(raw); } catch { saved = []; }
+      if (!Array.isArray(saved)) saved = [];
+    }
+  }
+  const set = new Set(saved.map(x => String(x || "").trim()).filter(Boolean));
+  for (const t of (state.daily || [])) {
+    if (t && t.folder && String(t.folder).trim()) set.add(String(t.folder).trim());
+  }
+  return [...set];
+}
+
+function saveDailyFoldersLocal(list) {
+  const clean = [...new Set(list.map(x => String(x || "").trim()).filter(Boolean))];
+  state.dailyFolders = clean;
+  localStorage.setItem(STORAGE_DAILY_FOLDERS, JSON.stringify(clean));
+  return clean;
+}
+
+async function addDailyFolder() {
+  const raw = prompt("Nhập tên thư mục mới (VD: Công việc công ty, Dự án riêng, Tài chính...):");
+  const name = (raw || "").trim();
+  if (!name) return;
+  const folders = getDailyFolders();
+  const nextFolders = folders.includes(name) ? folders : saveDailyFoldersLocal([...folders, name]);
+  state.dailyFolder = name;
+  renderDailyPwa();
+  try {
+    await pushToCloud(state.mdText, state.history, state.daily, nextFolders);
+    showToast(`📁 Đã tạo thư mục "${name}" & đồng bộ Cloud!`);
+  } catch (e) {
+    showToast("⚠️ Đã tạo cục bộ nhưng lỗi Cloud: " + e.message);
+  }
+}
+
+async function renameDailyFolder() {
+  const oldName = state.dailyFolder;
+  if (!oldName || oldName === "ALL") return;
+  const raw = prompt(`Đổi tên thư mục "${oldName}" thành:`, oldName);
+  const newName = (raw || "").trim();
+  if (!newName || newName === oldName) return;
+  const folders = getDailyFolders();
+  const nextFolders = saveDailyFoldersLocal(folders.map(f => f === oldName ? newName : f));
+  state.dailyFolder = newName;
+  const nextDaily = (state.daily || []).map(t => (t.folder || "") === oldName ? { ...t, folder: newName, updated_at: nowStamp() } : t);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily, nextFolders);
+    showToast(`✏️ Đã đổi tên thành "${newName}" & đồng bộ Cloud!`);
+  } catch (e) {
+    renderDailyPwa();
+    showToast("⚠️ Đổi tên cục bộ xong nhưng lỗi Cloud: " + e.message);
+  }
+}
+
+async function deleteDailyFolder() {
+  const target = state.dailyFolder;
+  if (!target || target === "ALL") return;
+  const affected = (state.daily || []).filter(t => (t.folder || "") === target).length;
+  const msg = affected > 0
+    ? `Xóa thư mục "${target}"?\n(${affected} việc bên trong vẫn được giữ nguyên và chuyển về "Chưa phân loại")`
+    : `Xóa thư mục "${target}"?`;
+  if (!confirm(msg)) return;
+
+  const nextFolders = saveDailyFoldersLocal(getDailyFolders().filter(f => f !== target));
+  state.dailyFolder = "ALL";
+  const nextDaily = affected > 0
+    ? (state.daily || []).map(t => (t.folder || "") === target ? { ...t, folder: "", updated_at: nowStamp() } : t)
+    : state.daily;
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily, nextFolders);
+    showToast(`🗑️ Đã xóa thư mục "${target}" & đồng bộ Cloud!`);
+  } catch (e) {
+    renderDailyPwa();
+    showToast("⚠️ Xóa thư mục cục bộ xong nhưng lỗi Cloud: " + e.message);
+  }
+}
+
+function selectDailyFolder(folder) {
+  state.dailyFolder = folder;
+  renderDailyPwa();
+}
+
+function renderDailyPwa() {
+  updatePwaBadges();
+  const today = todayISO();
+  const dInp = document.getElementById("dqDate");
+  if (dInp && !dInp.value) dInp.value = today;
+
+  const folders = getDailyFolders();
+  if (state.dailyFolder !== "ALL" && !folders.includes(state.dailyFolder)) state.dailyFolder = "ALL";
+  const allList = state.daily || [];
+
+  // Thanh thư mục
+  const foldersBox = document.getElementById("dailyFoldersPwa");
+  if (foldersBox) {
+    const openAll = allList.filter(t => !t.done).length;
+    const pills = [
+      `<button class="daily-pill ${state.dailyFolder === "ALL" ? "active" : ""}" onclick="selectDailyFolder('ALL')">📁 Tất cả (${openAll})</button>`
+    ];
+    for (const f of folders) {
+      const cnt = allList.filter(t => !t.done && (t.folder || "") === f).length;
+      pills.push(`<button class="daily-pill ${state.dailyFolder === f ? "active" : ""}" data-folder="${esc(f)}" onclick="selectDailyFolder(this.dataset.folder)">📂 ${esc(f)} (${cnt})</button>`);
+    }
+    pills.push(`<button class="daily-pill folder-add" onclick="addDailyFolder()">➕ Thêm thư mục</button>`);
+    if (state.dailyFolder !== "ALL") {
+      pills.push(`<button class="daily-pill folder-act" onclick="renameDailyFolder()" title="Đổi tên thư mục đang chọn">✏️ Đổi tên</button>`);
+      pills.push(`<button class="daily-pill folder-act danger" onclick="deleteDailyFolder()" title="Xóa thư mục đang chọn">🗑️ Xóa mục</button>`);
+    }
+    foldersBox.innerHTML = pills.join("");
+    foldersBox.querySelectorAll("[data-folder]").forEach(btn => {
+      btn.addEventListener("dragover", e => {
+        if (!window._pwaDragDailyId) return;
+        e.preventDefault();
+        btn.classList.add("drop-target");
+      });
+      btn.addEventListener("dragleave", () => btn.classList.remove("drop-target"));
+      btn.addEventListener("drop", async e => {
+        e.preventDefault();
+        btn.classList.remove("drop-target");
+        const did = window._pwaDragDailyId || e.dataTransfer?.getData("text/plain");
+        window._pwaDragDailyId = null;
+        if (!did) return;
+        const targetFolder = btn.dataset.folder || "";
+        const nextDaily = state.daily.map(x => x.id === did ? { ...x, folder: targetFolder, updated_at: nowStamp() } : x);
+        try {
+          await pushToCloud(state.mdText, state.history, nextDaily);
+          showToast(`📁 Đã chuyển vào "${targetFolder}"!`);
+        } catch (err) { showToast("❌ Lỗi: " + err.message); }
+      });
+    });
+  }
+
+  // Dropdown chọn thư mục khi thêm việc
+  const fSel = document.getElementById("dqFolder");
+  if (fSel) {
+    const prev = fSel.value;
+    fSel.innerHTML = folders.map(f => `<option value="${esc(f)}">📁 ${esc(f)}</option>`).join("")
+      + `<option value="">📁 Chưa phân loại</option>`;
+    if (state.dailyFolder !== "ALL" && folders.includes(state.dailyFolder)) {
+      fSel.value = state.dailyFolder;
+    } else if (prev && folders.includes(prev)) {
+      fSel.value = prev;
+    } else if (folders.length) {
+      fSel.value = folders[0];
+    } else {
+      fSel.value = "";
+    }
+  }
+
+  const list = state.dailyFolder === "ALL"
+    ? allList
+    : allList.filter(t => (t.folder || "") === state.dailyFolder);
+
+  const counts = {
+    today: list.filter(t => !t.done && t.due_date && t.due_date <= today).length,
+    upcoming: list.filter(t => !t.done && t.due_date && t.due_date > today).length,
+    inbox: list.filter(t => !t.done && !t.due_date).length,
+    done: list.filter(t => t.done).length
+  };
+  const views = [
+    ["today", `☀️ Hôm nay (${counts.today})`],
+    ["upcoming", `📆 Sắp tới (${counts.upcoming})`],
+    ["inbox", `📥 Hộp thư (${counts.inbox})`],
+    ["done", `✅ Đã xong (${counts.done})`]
+  ];
+  document.getElementById("dailyViewsPwa").innerHTML = views.map(([k, lbl]) =>
+    `<button class="daily-pill ${state.dailyView === k ? "active" : ""}" onclick="state.dailyView='${k}';renderDailyPwa()">${lbl}</button>`
+  ).join("");
+
+  let filtered = list.filter(t => {
+    if (state.dailyView === "today") return !t.done && t.due_date && t.due_date <= today;
+    if (state.dailyView === "upcoming") return !t.done && t.due_date && t.due_date > today;
+    if (state.dailyView === "inbox") return !t.done && !t.due_date;
+    return !!t.done;
+  });
+
+  const box = document.getElementById("dailyListPwa");
+  if (!filtered.length) {
+    box.innerHTML = `<div class="empty">Chưa có việc nào${state.dailyFolder !== "ALL" ? ` trong thư mục "${esc(state.dailyFolder)}"` : ""} ở mục này. Thêm nhanh ở ô trên!</div>`;
+    return;
+  }
+  const repMap = { daily: "🔁 Hằng ngày", weekly: "🔁 Hằng tuần", monthly: "🔁 Hằng tháng" };
+  box.innerHTML = filtered.map(t => {
+    const overdue = !t.done && t.due_date && t.due_date < today;
+    const priCls = t.priority === "high" ? "b-ngay" : t.priority === "low" ? "b-tien" : "b-tuan";
+    const priTxt = t.priority === "high" ? "🔴 Cao" : t.priority === "low" ? "⚪ Thấp" : "🟡 Trung bình";
+    const folderName = (t.folder || "").trim();
+    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}" draggable="true" data-pwa-dcard="${esc(t.id)}">
+      <div class="dc-top">
+        <div class="dc-left">
+          <span class="drag-handle" title="Kéo để sắp xếp hoặc thả vào thư mục">⋮⋮</span>
+          <input type="checkbox" class="chk" ${t.done ? "checked" : ""} onchange="toggleDailyPwa('${esc(t.id)}', this.checked)">
+          <div style="flex:1;min-width:0;">
+            <div class="dc-title">${esc(t.title)}</div>
+            <div class="dc-meta">
+              ${folderName ? `<span class="badge b-count">📁 ${esc(folderName)}</span>` : `<span class="badge b-tien">📁 Chưa phân loại</span>`}
+              <span class="badge ${priCls}">${priTxt}</span>
+              ${t.due_date ? `<span class="badge ${overdue ? "b-ngay" : "b-quay"}">📅 ${esc(t.due_date)}${t.due_time ? " " + esc(t.due_time) : ""}</span>` : ""}
+              ${t.repeat && t.repeat !== "none" ? `<span class="badge b-thu">${repMap[t.repeat] || t.repeat}</span>` : ""}
+              ${t.source_ai ? `<span class="badge b-count">🤖 ${esc(t.source_ai)}</span>` : ""}
+            </div>
+            ${t.note ? `<div class="dc-note">${esc(t.note)}</div>` : ""}
+          </div>
+        </div>
+        <button class="icon-btn danger" onclick="deleteDailyPwa('${esc(t.id)}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-pwa-dcard]").forEach(card => {
+    card.addEventListener("dragstart", e => {
+      window._pwaDragDailyId = card.dataset.pwaDcard;
+      card.classList.add("dragging");
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", card.dataset.pwaDcard); }
+    });
+    card.addEventListener("dragend", () => {
+      card.classList.remove("dragging");
+      box.querySelectorAll(".drag-over").forEach(x => x.classList.remove("drag-over"));
+      document.querySelectorAll(".drop-target").forEach(x => x.classList.remove("drop-target"));
+    });
+    card.addEventListener("dragover", e => {
+      if (!window._pwaDragDailyId || window._pwaDragDailyId === card.dataset.pwaDcard) return;
+      e.preventDefault();
+      card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+    card.addEventListener("drop", async e => {
+      e.preventDefault();
+      card.classList.remove("drag-over");
+      const fromId = window._pwaDragDailyId || e.dataTransfer?.getData("text/plain");
+      const toId = card.dataset.pwaDcard;
+      window._pwaDragDailyId = null;
+      if (!fromId || !toId || fromId === toId) return;
+      const arr = [...state.daily];
+      const fi = arr.findIndex(x => x.id === fromId);
+      const ti = arr.findIndex(x => x.id === toId);
+      if (fi < 0 || ti < 0) return;
+      const [moved] = arr.splice(fi, 1);
+      arr.splice(ti, 0, moved);
+      try { await pushToCloud(state.mdText, state.history, arr); } catch (err) { showToast("❌ Lỗi: " + err.message); }
+    });
+  });
+}
+
+async function addDailyPwa() {
+  const titleEl = document.getElementById("dqTitle");
+  const title = titleEl.value.trim();
+  if (!title) return showToast("⚠️ Nhập tên việc trước đã anh!");
+  const folder = document.getElementById("dqFolder") ? document.getElementById("dqFolder").value : "";
+  const due_date = document.getElementById("dqDate").value;
+  const due_time = document.getElementById("dqTime").value;
+  const repeat = document.getElementById("dqRepeat").value;
+  const priority = document.getElementById("dqPrio").value;
+  const item = {
+    id: `D-${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+    title, folder, note: "", due_date, due_time, repeat, priority,
+    tags: [], subtasks: [], done: false, notified: false,
+    source_ai: "", created_at: nowStamp(), updated_at: nowStamp()
+  };
+  const nextDaily = [item, ...state.daily];
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    titleEl.value = "";
+    document.getElementById("dqTime").value = "";
+    showToast("✅ Đã thêm & đồng bộ Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function toggleDailyPwa(id, done) {
+  const nextDaily = state.daily.map(t => t.id === id ? { ...t, done, updated_at: nowStamp() } : t);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    if (done) showToast("✅ Đã hoàn thành!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function deleteDailyPwa(id) {
+  if (!confirm("Xóa việc hằng ngày này?")) return;
+  const nextDaily = state.daily.filter(t => t.id !== id);
+  try {
+    await pushToCloud(state.mdText, state.history, nextDaily);
+    showToast("🗑️ Đã xóa việc!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function getAllTasks() {
+  const out = [];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) out.push({ ...t, project: p.name });
+  }
+  return out;
+}
+
+function priLevel(p) {
+  const s = String(p || "").toLowerCase();
+  if (s.includes("đỏ") || s.includes("làm ngay") || s.includes("gấp")) return "NGAY";
+  if (s.includes("vàng") || s.includes("tuần")) return "TUAN";
+  return "TIEN";
+}
+function priLabel(p) {
+  const lv = priLevel(p);
+  if (lv === "NGAY") return "🔴 Làm ngay";
+  if (lv === "TUAN") return "🟡 Tuần này";
+  return "⚪ Tiện tay";
+}
+
+function getFilteredTasks(p) {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const fp = document.getElementById("filterProject").value;
+  const ft = document.getElementById("filterType").value;
+  const fpri = document.getElementById("filterPriority").value;
+  if (fp !== "ALL" && p.name !== fp) return [];
+  return p.tasks.filter(t => {
+    if (state.statMode === "NGAY" && priLevel(t.priority) !== "NGAY") return false;
+    if (state.statMode === "THU" && !t.type.includes("Thu âm")) return false;
+    if (state.statMode === "QUAY" && !t.type.includes("Quay")) return false;
+    if (state.statMode === "DUYET" && !t.type.includes("Duyệt")) return false;
+    if (state.statMode === "TICKED" && !state.selectedIds.has(t.id)) return false;
+    if (ft !== "ALL" && !t.type.includes(ft)) return false;
+    if (fpri !== "ALL" && priLevel(t.priority) !== fpri) return false;
+    if (q) {
+      const hay = `${t.id} ${t.type} ${t.title} ${t.guide} ${p.name}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderStats() {
+  const all = getAllTasks();
+  const items = [
+    { key: "ALL", num: all.length, lbl: "Việc còn lại", color: "var(--accent)" },
+    { key: "NGAY", num: all.filter(t => priLevel(t.priority) === "NGAY").length, lbl: "Cần làm ngay", color: "var(--red)" },
+    { key: "THU", num: all.filter(t => t.type.includes("Thu âm")).length, lbl: "Chưa thu âm", color: "var(--purple)" },
+    { key: "QUAY", num: all.filter(t => t.type.includes("Quay")).length, lbl: "Chưa quay", color: "var(--blue)" },
+    { key: "DUYET", num: all.filter(t => t.type.includes("Duyệt")).length, lbl: "Duyệt / Làm tay", color: "var(--amber)" },
+    { key: "TICKED", num: state.selectedIds.size, lbl: "Đã tick xong", color: "var(--green)" }
+  ];
+  document.getElementById("statsBar").innerHTML = items.map(it =>
+    `<button class="stat ${state.statMode === it.key ? "active" : ""}" onclick="setStatMode('${it.key}')">
+      <div class="num" style="color:${it.color}">${it.num}</div>
+      <div class="lbl">${it.lbl}</div>
+    </button>`
+  ).join("");
+}
+
+function setStatMode(k) { state.statMode = k; render(); }
+
+function toggleReportExpand() {
+  state.reportExpanded = !state.reportExpanded;
+  renderReportPanel();
+}
+
+function renderReportPanel() {
+  const panel = document.getElementById("reportPanel");
+  const delBtn = document.getElementById("btnDeleteSelected");
+  const mDelBtn = document.getElementById("mMenuDeleteSel");
+  const mToggle = document.getElementById("mMenuToggleAll");
+  const togBtn = document.getElementById("btnToggleReport");
+  const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
+  if (!all.length) {
+    state.reportExpanded = false;
+    panel.classList.remove("show", "expanded");
+    delBtn.style.display = "none";
+    if (mDelBtn) mDelBtn.style.display = "none";
+    document.getElementById("btnToggleAll").textContent = "☑️ Chọn tất cả";
+    if (mToggle) mToggle.textContent = "☑️ Chọn tất cả";
+    syncStickyOffset();
+    return;
+  }
+  panel.classList.add("show");
+  panel.classList.toggle("expanded", !!state.reportExpanded);
+  delBtn.style.display = "inline-flex";
+  if (mDelBtn) mDelBtn.style.display = "inline-flex";
+  document.getElementById("btnToggleAll").textContent = "🧹 Bỏ chọn tất cả";
+  if (mToggle) mToggle.textContent = "🧹 Bỏ chọn tất cả";
+  document.getElementById("reportTitle").textContent = `✅ Đã tick ${all.length} việc`;
+  if (togBtn) togBtn.textContent = state.reportExpanded ? "▲ Thu gọn" : `▼ Xem lệnh (${all.length})`;
+  document.getElementById("reportList").innerHTML = all.map(t => {
+    const chat = inferChat(t.project, t.id);
+    const cmd = `Đã xong việc [${t.id}] ${stripTicks(t.title)} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`;
+    return `<div class="report-item">
+      <div style="flex:1;min-width:220px;">
+        <div class="report-meta">Dán vào phiên: <b>${esc(chat)}</b></div>
+        <div class="report-cmd">${esc(cmd)}</div>
+      </div>
+      <button class="icon-btn" data-copy="${esc(cmd)}" onclick="copyText(this.dataset.copy)">📋 Copy</button>
+    </div>`;
+  }).join("");
+  syncStickyOffset();
+}
+
+function badgeClass(type) {
+  if (type.includes("Thu âm")) return "b-thu";
+  if (type.includes("Quay")) return "b-quay";
+  return "b-duyet";
+}
+function priClass(p) {
+  const lv = priLevel(p);
+  if (lv === "NGAY") return "b-ngay";
+  if (lv === "TUAN") return "b-tuan";
+  return "b-tien";
+}
+
+function getCollapsedSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_COLLAPSED) || "[]")); } catch { return new Set(); }
+}
+function toggleProject(name) {
+  const s = getCollapsedSet();
+  if (s.has(name)) s.delete(name); else s.add(name);
+  localStorage.setItem(STORAGE_COLLAPSED, JSON.stringify([...s]));
+  render();
+}
+
+function render() {
+  updatePwaBadges();
+  document.getElementById("subInfo").innerHTML = `Cập nhật: ${esc(state.data.updatedAt || "—")}<span class="sub-extra"> · Cloud Sync 2 chiều</span>`;
+  renderStats();
+  renderReportPanel();
+  const collapsed = getCollapsedSet();
+  const blocks = [];
+  for (const p of state.data.projects) {
+    const tasks = getFilteredTasks(p);
+    if (!tasks.length && !(p.voiceovers && p.voiceovers.length && document.getElementById("filterProject").value === p.name)) continue;
+    if (!tasks.length) continue;
+    const isCol = collapsed.has(p.name);
+    const rows = tasks.map(t => {
+      const chk = state.selectedIds.has(t.id);
+      return `<tr class="${chk ? "checked" : ""}">
+        <td class="td-chk"><input type="checkbox" class="chk" ${chk ? "checked" : ""} onchange="toggleCheck('${esc(t.id)}')"></td>
+        <td class="td-badges"><span class="badge ${badgeClass(t.type)}">${esc(t.type)}</span> <span class="badge ${priClass(t.priority)}">${priLabel(t.priority)}</span></td>
+        <td class="title-cell">
+          <div class="task-mobile-top">
+            <div class="task-mobile-left">
+              <input type="checkbox" class="chk" ${chk ? "checked" : ""} onchange="toggleCheck('${esc(t.id)}')">
+              <span class="badge ${badgeClass(t.type)}">${esc(t.type)}</span>
+              <span class="badge ${priClass(t.priority)}">${priLabel(t.priority)}</span>
+            </div>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="openEditModal('${esc(t.id)}')">✏️</button>
+              <button class="icon-btn danger" onclick="deleteOne('${esc(t.id)}')">🗑️</button>
+            </div>
+          </div>
+          <b>${esc(t.id)}</b> ${esc(stripTicks(t.title))}
+        </td>
+        <td class="guide">${fmtMdInline(t.guide)}</td>
+        <td class="td-actions"><div class="row-actions">
+          <button class="icon-btn" onclick="openEditModal('${esc(t.id)}')">✏️</button>
+          <button class="icon-btn danger" onclick="deleteOne('${esc(t.id)}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join("");
+
+    let voiceHtml = "";
+    if (p.voiceovers && p.voiceovers.length) {
+      voiceHtml = p.voiceovers.map(v => `<div class="voice-box">
+        <div class="voice-head">🎙️ ${esc(v.title)}</div>
+        ${v.segments.map(seg => `<div class="voice-seg">
+          <div class="voice-seg-top"><span>${esc(seg.label)}</span><button class="icon-btn" data-copy="${esc(seg.text)}" onclick="copyText(this.dataset.copy)">📋 Copy lời</button></div>
+          <pre>${esc(seg.text)}</pre>
+        </div>`).join("")}
+      </div>`).join("");
+    }
+
+    blocks.push(`<div class="project-card ${isCol ? "collapsed" : ""}">
+      <div class="project-head" data-project="${esc(p.name)}" onclick="toggleProject(this.dataset.project)">
+        <div class="project-title">${isCol ? "▶" : "▼"} ${esc(stripTicks(p.name))} <span class="badge b-count">${tasks.length} việc</span></div>
+      </div>
+      <div class="project-body">
+        <table>
+          <thead><tr><th style="width:42px;">Xong</th><th style="width:160px;">Loại / Ưu tiên</th><th style="width:26%;">Việc cần làm</th><th>Hướng dẫn / Chi tiết</th><th style="width:92px;">Sửa/Xóa</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${voiceHtml}
+      </div>
+    </div>`);
+  }
+  document.getElementById("contentArea").innerHTML = blocks.length ? blocks.join("") : `<div class="empty">🎉 Không có việc nào khớp bộ lọc!</div>`;
+}
+
+function toggleCheck(id) {
+  if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+  else state.selectedIds.add(id);
+  render();
+}
+function clearSelection() { state.selectedIds.clear(); render(); }
+function toggleSelectAll() {
+  if (state.selectedIds.size > 0) { state.selectedIds.clear(); render(); return; }
+  for (const p of state.data.projects) for (const t of getFilteredTasks(p)) state.selectedIds.add(t.id);
+  render();
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => showToast("📋 Đã copy!"));
+}
+function copyAllReports() {
+  const all = getAllTasks().filter(t => state.selectedIds.has(t.id));
+  if (!all.length) return;
+  const lines = all.map(t => `[${inferChat(t.project, t.id)}] Đã xong việc [${t.id}] ${stripTicks(t.title)} (${t.type}) — em kiểm tra và làm tiếp bước sau nhé.`);
+  copyText(lines.join("\n"));
+}
+
+async function commitRemoval(idSet, actionName) {
+  const stamp = nowStamp();
+  const newHist = [...state.history];
+  for (const p of state.data.projects) {
+    for (const t of p.tasks) {
+      if (idSet.has(t.id)) {
+        newHist.unshift({
+          uid: `${t.id}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+          action: actionName,
+          at: stamp,
+          project: p.name,
+          task: t
+        });
+      }
+    }
+  }
+  const newMd = removeTasksFromMd(state.mdText, idSet);
+  await pushToCloud(newMd, newHist);
+  for (const id of idSet) state.selectedIds.delete(id);
+  render();
+}
+
+async function confirmDone() {
+  if (!state.selectedIds.size) return;
+  const btn = document.getElementById("btnConfirmDone");
+  btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+  try {
+    await commitRemoval(new Set(state.selectedIds), "done");
+    showToast("✅ Đã lưu hoàn thành lên Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+  finally { btn.disabled = false; btn.textContent = "✅ Xong & Lưu Cloud"; }
+}
+
+async function deleteSelected() {
+  if (!state.selectedIds.size) return;
+  if (!confirm(`Xóa ${state.selectedIds.size} việc đã chọn? (Có thể khôi phục trong Lịch sử)`)) return;
+  try {
+    await commitRemoval(new Set(state.selectedIds), "deleted");
+    showToast("🗑️ Đã xóa và lưu vào Lịch sử!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function deleteOne(id) {
+  if (!confirm(`Xóa việc ${id}? (Có thể khôi phục trong Lịch sử)`)) return;
+  try {
+    await commitRemoval(new Set([id]), "deleted");
+    showToast(`🗑️ Đã xóa ${id}!`);
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function populateProjectSelects() {
+  const names = state.data.projects.map(p => p.name);
+  const fp = document.getElementById("filterProject");
+  const cur = fp.value;
+  fp.innerHTML = `<option value="ALL">Tất cả dự án</option>` + names.map(n => `<option value="${esc(n)}">${esc(stripTicks(n))}</option>`).join("");
+  if (names.includes(cur)) fp.value = cur;
+  document.getElementById("mProject").innerHTML = names.map(n => `<option value="${esc(n)}">${esc(stripTicks(n))}</option>`).join("");
+}
+
+function openAddModal() {
+  state.editingTaskId = null;
+  document.getElementById("taskModalTitle").textContent = "➕ Thêm việc mới";
+  document.getElementById("projSelectRow").style.display = "flex";
+  document.getElementById("modelRow").style.display = "flex";
+  document.getElementById("btnCopyNewChat").style.display = "inline-flex";
+  document.getElementById("mTitle").value = "";
+  document.getElementById("mGuide").value = "";
+  document.getElementById("taskModal").classList.add("show");
+}
+
+function openEditModal(id) {
+  const t = getAllTasks().find(x => x.id === id);
+  if (!t) return;
+  state.editingTaskId = id;
+  document.getElementById("taskModalTitle").textContent = `✏️ Sửa việc ${id}`;
+  document.getElementById("projSelectRow").style.display = "none";
+  document.getElementById("modelRow").style.display = "none";
+  document.getElementById("btnCopyNewChat").style.display = "none";
+  document.getElementById("mType").value = t.type;
+  document.getElementById("mTitle").value = t.title;
+  document.getElementById("mGuide").value = t.guide;
+  document.getElementById("mPriority").value = t.priority;
+  document.getElementById("taskModal").classList.add("show");
+}
+
+async function saveTaskModal() {
+  const type = document.getElementById("mType").value;
+  const title = document.getElementById("mTitle").value.trim();
+  const guide = document.getElementById("mGuide").value.trim() || "—";
+  const priority = document.getElementById("mPriority").value;
+  if (!title) return showToast("⚠️ Nhập tên việc trước đã anh!");
+  try {
+    let newMd;
+    if (state.editingTaskId) {
+      newMd = updateTaskInMd(state.mdText, state.editingTaskId, type, title, guide, priority);
+    } else {
+      const proj = document.getElementById("mProject").value;
+      const nid = nextIdForProject(proj);
+      const row = `| ${nid} | ${cleanCell(type)} | ${cleanCell(title)} | ${cleanCell(guide)} | ${cleanCell(priority)} |`;
+      newMd = insertTaskInMd(state.mdText, proj, row);
+    }
+    await pushToCloud(newMd, state.history);
+    closeModal("taskModal");
+    showToast("💾 Đã lưu lên Cloud!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function copyNewChatCmd() {
+  const proj = document.getElementById("mProject").value;
+  const title = document.getElementById("mTitle").value.trim() || "việc mới";
+  const model = document.getElementById("mModel").value;
+  const cmd = `[Mở phiên mới — chọn Model: ${model}]\nĐọc HANDOFF.md và cấu hình ${proj}, triển khai việc: ${title}`;
+  copyText(cmd);
+}
+
+function openHistoryModal() {
+  const box = document.getElementById("historyList");
+  if (!state.history.length) {
+    box.innerHTML = `<div class="empty" style="padding:18px;">Chưa có lịch sử.</div>`;
+  } else {
+    box.innerHTML = state.history.map(h => `<div class="report-item">
+      <div style="flex:1;min-width:200px;">
+        <div class="report-meta">${h.action === "deleted" ? "🗑️ Đã xóa" : "✅ Đã xong"} · ${esc(h.at)} · <b>${esc(h.project)}</b></div>
+        <div><b>${esc(h.task.id)}</b> ${esc(h.task.title)}</div>
+      </div>
+      <button class="icon-btn" onclick="restoreHistory('${esc(h.uid)}')">↩️ Khôi phục</button>
+    </div>`).join("");
+  }
+  document.getElementById("historyModal").classList.add("show");
+}
+
+async function restoreHistory(uid) {
+  const idx = state.history.findIndex(h => h.uid === uid);
+  if (idx === -1) return;
+  const item = state.history[idx];
+  const t = item.task;
+  const row = `| ${t.id} | ${cleanCell(t.type)} | ${cleanCell(t.title)} | ${cleanCell(t.guide)} | ${cleanCell(t.priority)} |`;
+  const newMd = insertTaskInMd(state.mdText, item.project, row);
+  const newHist = state.history.filter((_, i) => i !== idx);
+  try {
+    await pushToCloud(newMd, newHist);
+    openHistoryModal();
+    showToast(`↩️ Đã khôi phục ${t.id}!`);
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+async function clearHistory() {
+  if (!confirm("Xóa toàn bộ lịch sử trên Cloud?")) return;
+  try {
+    await pushToCloud(state.mdText, []);
+    openHistoryModal();
+    showToast("🧹 Đã xóa lịch sử!");
+  } catch (e) { showToast("❌ Lỗi: " + e.message); }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
+}
+const AUTH_WORKER_URL = "https://tickneo-auth.cuongthethoi.com/login";
+
+function switchAuthTab(tab) {
+  document.getElementById("authTabOwner").classList.toggle("active", tab === "owner");
+  document.getElementById("authTabToken").classList.toggle("active", tab === "token");
+  document.getElementById("authPaneOwner").style.display = tab === "owner" ? "block" : "none";
+  document.getElementById("authPaneToken").style.display = tab === "token" ? "block" : "none";
+}
+
+function showAuthErr(msg) {
+  const box = document.getElementById("authErrBox");
+  if (!box) return;
+  if (!msg) { box.textContent = ""; box.classList.remove("show"); return; }
+  box.textContent = msg;
+  box.classList.add("show");
+}
+
+async function loginWithIdPass() {
+  const u = document.getElementById("inUser").value.trim().toLowerCase();
+  const p = document.getElementById("inPass").value.trim();
+  showAuthErr("");
+  if (!u || !p) return showAuthErr("⚠️ Vui lòng nhập đầy đủ ID và Mật khẩu!");
+  const btn = document.getElementById("btnLoginId");
+  btn.disabled = true; btn.textContent = "⏳ Đang xác thực...";
+  try {
+    const res = await fetch(AUTH_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: u, pass: p }),
+      cache: "no-store"
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.gist || !data.token) {
+      const msg = data.error || `Không đăng nhập được (HTTP ${res.status}).`;
+      showAuthErr(msg);
+      showToast("❌ " + msg);
+      return;
+    }
+    localStorage.setItem(STORAGE_GIST, data.gist);
+    localStorage.setItem(STORAGE_TOKEN, data.token);
+    document.getElementById("inPass").value = "";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.scrollTo(0, 0);
+    await bootApp();
+    showToast("✅ Đăng nhập thành công!");
+  } catch (e) {
+    const msg = "Không kết nối được máy chủ xác thực. Kiểm tra mạng hoặc dùng tab Gist / Token riêng.";
+    showAuthErr(msg);
+    showToast("⚠️ Lỗi kết nối máy chủ xác thực!");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔓 Đăng nhập";
+  }
+}
+
+function saveManualAuth() {
+  const g = document.getElementById("inGistId").value.trim();
+  const t = document.getElementById("inToken").value.trim();
+  if (!g || !t) return showToast("⚠️ Nhập đủ Gist ID và Token!");
+  if (!isValidGistId(g)) return showToast("⚠️ Gist ID không hợp lệ (chỉ gồm 8–64 ký tự hex)!");
+  localStorage.setItem(STORAGE_GIST, g);
+  localStorage.setItem(STORAGE_TOKEN, t);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.scrollTo(0, 0);
+  bootApp();
+}
+function disconnectDevice() {
+  if (!confirm("Ngắt kết nối thiết bị này? (Xóa token khỏi trình duyệt)")) return;
+  localStorage.removeItem(STORAGE_GIST);
+  localStorage.removeItem(STORAGE_TOKEN);
+  localStorage.removeItem(STORAGE_E2E_KEY);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  location.reload();
+}
+
+// --- Bao mat thiet bi: Khoa PIN 4 so & Tu khoa / Tu dang xuat ---
+let _lastActivityTs = Date.now();
+let _isPinLocked = false;
+
+async function _hashPin(pin) {
+  const raw = "TickNeoPin::" + String(pin || "").trim();
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fnv_" + (h >>> 0).toString(16);
+}
+
+function openSecModal() {
+  const hasPin = !!localStorage.getItem(STORAGE_PIN_HASH);
+  const st = document.getElementById("secPinStatus");
+  if (st) st.textContent = hasPin ? "✅ Đã bật mã PIN 4 số bảo vệ trình duyệt này." : "Chưa đặt mã PIN.";
+  const btnClr = document.getElementById("btnClearSecPin");
+  const btnLock = document.getElementById("btnLockNow");
+  if (btnClr) btnClr.style.display = hasPin ? "inline-flex" : "none";
+  if (btnLock) btnLock.style.display = hasPin ? "inline-flex" : "none";
+  const inPin = document.getElementById("inSecPin");
+  if (inPin) inPin.value = "";
+  const selMin = document.getElementById("selIdleMinutes");
+  const selAct = document.getElementById("selIdleAction");
+  if (selMin) selMin.value = localStorage.getItem(STORAGE_IDLE_MIN) || "0";
+  if (selAct) selAct.value = localStorage.getItem(STORAGE_IDLE_ACT) || (hasPin ? "lock" : "logout");
+  const hasE2e = !!localStorage.getItem(STORAGE_E2E_KEY);
+  const e2eSt = document.getElementById("secE2eStatus");
+  const btnClrE2e = document.getElementById("btnClearSecE2e");
+  const inE2e = document.getElementById("inSecE2e");
+  if (e2eSt) e2eSt.textContent = hasE2e ? "✅ Đang BẬT mã hóa E2E AES-256-GCM trên trình duyệt này." : "Chưa bật mã hóa E2E.";
+  if (btnClrE2e) btnClrE2e.style.display = hasE2e ? "inline-flex" : "none";
+  if (inE2e) inE2e.value = "";
+  document.getElementById("secModal").classList.add("show");
+}
+
+async function saveSecE2e() {
+  const val = (document.getElementById("inSecE2e")?.value || "").trim();
+  if (val.length < 6) return showToast("⚠️ Mật khẩu E2E cần tối thiểu 6 ký tự!");
+  localStorage.setItem(STORAGE_E2E_KEY, val);
+  openSecModal();
+  showToast("🔐 Đã lưu mật khẩu E2E! Đang đồng bộ lại...");
+  await syncFromCloud(true);
+}
+function clearSecE2e() {
+  if (!confirm("Tắt khóa E2E trên trình duyệt này?")) return;
+  localStorage.removeItem(STORAGE_E2E_KEY);
+  openSecModal();
+  showToast("🔓 Đã tắt khóa E2E trên trình duyệt này.");
+}
+function applyPwaPrivacy(on) {
+  document.body.classList.toggle("privacy-blur", !!on);
+  localStorage.setItem(STORAGE_PRIVACY, on ? "1" : "0");
+  const b = document.getElementById("btnPwaPrivacy");
+  if (b) b.textContent = on ? "🙈" : "👁️";
+}
+function togglePwaPrivacy() {
+  applyPwaPrivacy(!document.body.classList.contains("privacy-blur"));
+}
+function openPwaQuickSearch() {
+  const m = document.getElementById("pwaQuickSearchModal");
+  const inp = document.getElementById("pwaQsInput");
+  if (!m || !inp) return;
+  m.classList.add("show");
+  inp.value = "";
+  renderPwaQuickSearch("");
+  setTimeout(() => inp.focus(), 40);
+}
+function renderPwaQuickSearch(q) {
+  const box = document.getElementById("pwaQsList");
+  if (!box) return;
+  const kw = (q || "").trim().toLowerCase();
+  const hits = [];
+  getAllTasks().forEach(t => {
+    const hay = `${t.id || ""} ${t.title || ""} ${t.project || ""} ${t.guide || ""}`.toLowerCase();
+    if (!kw || hay.includes(kw)) {
+      hits.push({ kind: "ai", id: t.id, title: `${t.id ? t.id + " · " : ""}${t.title}`, sub: `🤖 TickAI · ${t.project || ""}` });
+    }
+  });
+  (state.daily || []).forEach(t => {
+    const hay = `${t.title || ""} ${t.folder || ""} ${t.note || ""}`.toLowerCase();
+    if (!kw || hay.includes(kw)) {
+      hits.push({ kind: "daily", id: t.id, done: !!t.done, due_date: t.due_date || "", title: (t.done ? "✅ " : "") + t.title, sub: `📅 Hằng ngày · ${t.folder || "Chưa phân loại"}${t.due_date ? " · " + t.due_date : ""}` });
+    }
+  });
+  const shown = hits.slice(0, 30);
+  if (!shown.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">Không tìm thấy việc nào.</div>`;
+    return;
+  }
+  box.innerHTML = shown.map((h, i) => `
+    <button type="button" class="qs-item" onclick="jumpPwaQs(${i})">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(h.title)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(h.sub)}</div>
+      </div>
+      <span style="font-size:11px;color:var(--accent);">Mở →</span>
+    </button>
+  `).join("");
+  window._pwaQsHits = shown;
+}
+function jumpPwaQs(idx) {
+  const item = (window._pwaQsHits || [])[idx];
+  closeModal("pwaQuickSearchModal");
+  if (!item) return;
+  if (item.kind === "ai") {
+    switchPwaTab("ai");
+    const sb = document.getElementById("searchBox");
+    if (sb) { sb.value = item.id || ""; render(); }
+  } else {
+    state.dailyFolder = "ALL";
+    const today = todayISO();
+    if (item.done) state.dailyView = "done";
+    else if (item.due_date && item.due_date > today) state.dailyView = "upcoming";
+    else if (item.due_date) state.dailyView = "today";
+    else state.dailyView = "inbox";
+    switchPwaTab("daily");
+  }
+}
+function exportPwaBackup() {
+  const payload = {
+    app: "TickNeo", version: "2.3.3", exported_at: new Date().toISOString(),
+    daily_tasks: state.daily || [], daily_folders: state.dailyFolders || [], history: state.history || []
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tickneo-backup-${new Date().toISOString().slice(0,10).replace(/-/g,"")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("📥 Đã xuất file sao lưu JSON!");
+}
+async function importPwaBackup(inp) {
+  const f = inp.files?.[0];
+  inp.value = "";
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.daily_tasks)) throw new Error("Thiếu danh sách daily_tasks");
+    if (!confirm(`Khôi phục ${data.daily_tasks.length} việc hằng ngày từ "${f.name}"?`)) return;
+    const folders = Array.isArray(data.daily_folders) ? data.daily_folders : state.dailyFolders;
+    const hist = Array.isArray(data.history) ? data.history : state.history;
+    await pushToCloud(state.mdText, hist, data.daily_tasks, folders);
+    showToast(`📤 Đã khôi phục ${data.daily_tasks.length} việc & đồng bộ Cloud!`);
+  } catch (e) { showToast("❌ Lỗi nhập sao lưu: " + e.message); }
+}
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openPwaQuickSearch();
+  } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
+    e.preventDefault();
+    togglePwaPrivacy();
+  } else if (e.key === "Escape") {
+    closeModal("pwaQuickSearchModal");
+  }
+});
+
+async function saveSecPin() {
+  const val = (document.getElementById("inSecPin")?.value || "").trim();
+  if (!/^\d{4}$/.test(val)) return showToast("⚠️ Mã PIN phải gồm đúng 4 chữ số!");
+  const h = await _hashPin(val);
+  localStorage.setItem(STORAGE_PIN_HASH, h);
+  sessionStorage.setItem("tickneo_pin_unlocked", "1");
+  openSecModal();
+  showToast("🔐 Đã lưu mã PIN 4 số!");
+}
+
+function clearSecPin() {
+  if (!confirm("Tắt khóa mã PIN trên trình duyệt này?")) return;
+  localStorage.removeItem(STORAGE_PIN_HASH);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  openSecModal();
+  showToast("🔓 Đã tắt mã PIN.");
+}
+
+function saveSecIdle() {
+  const mins = document.getElementById("selIdleMinutes")?.value || "0";
+  const act = document.getElementById("selIdleAction")?.value || "logout";
+  if (act === "lock" && mins !== "0" && !localStorage.getItem(STORAGE_PIN_HASH)) {
+    showToast("⚠️ Hãy đặt mã PIN 4 số trước, hoặc chọn Tự đăng xuất.");
+  }
+  localStorage.setItem(STORAGE_IDLE_MIN, mins);
+  localStorage.setItem(STORAGE_IDLE_ACT, act);
+  _lastActivityTs = Date.now();
+  showToast("✅ Đã lưu cài đặt tự động bảo vệ!");
+}
+
+function lockScreenNow() {
+  if (!localStorage.getItem(STORAGE_PIN_HASH)) return;
+  closeModal("secModal");
+  _isPinLocked = true;
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  const ov = document.getElementById("pinLockOverlay");
+  const err = document.getElementById("pinUnlockErr");
+  const inp = document.getElementById("inUnlockPin");
+  if (err) err.textContent = "";
+  if (inp) inp.value = "";
+  if (ov) ov.style.display = "flex";
+  setTimeout(() => { if (inp) inp.focus(); }, 60);
+}
+
+async function unlockWithPin() {
+  const inp = document.getElementById("inUnlockPin");
+  const err = document.getElementById("pinUnlockErr");
+  const val = (inp?.value || "").trim();
+  const saved = localStorage.getItem(STORAGE_PIN_HASH) || "";
+  if (!saved) {
+    _isPinLocked = false;
+    document.getElementById("pinLockOverlay").style.display = "none";
+    return;
+  }
+  const h = await _hashPin(val);
+  if (h !== saved) {
+    if (err) err.textContent = "❌ Sai mã PIN. Vui lòng thử lại.";
+    if (inp) { inp.value = ""; inp.focus(); }
+    return;
+  }
+  _isPinLocked = false;
+  _lastActivityTs = Date.now();
+  sessionStorage.setItem("tickneo_pin_unlocked", "1");
+  document.getElementById("pinLockOverlay").style.display = "none";
+}
+
+function forceLogoutFromLock() {
+  if (!confirm("Đăng xuất và xóa token khỏi thiết bị này? Bạn sẽ cần đăng nhập lại.")) return;
+  localStorage.removeItem(STORAGE_GIST);
+  localStorage.removeItem(STORAGE_TOKEN);
+  localStorage.removeItem(STORAGE_E2E_KEY);
+  localStorage.removeItem(STORAGE_PIN_HASH);
+  sessionStorage.removeItem("tickneo_pin_unlocked");
+  location.reload();
+}
+
+["click", "keydown", "touchstart", "mousemove"].forEach(ev => {
+  window.addEventListener(ev, () => { _lastActivityTs = Date.now(); }, { passive: true });
+});
+
+setInterval(() => {
+  if (_isPinLocked || !localStorage.getItem(STORAGE_TOKEN)) return;
+  const mins = parseInt(localStorage.getItem(STORAGE_IDLE_MIN) || "0", 10);
+  if (!mins || mins <= 0) return;
+  if (Date.now() - _lastActivityTs < mins * 60 * 1000) return;
+  const act = localStorage.getItem(STORAGE_IDLE_ACT) || "logout";
+  if (act === "lock" && localStorage.getItem(STORAGE_PIN_HASH)) {
+    lockScreenNow();
+  } else {
+    localStorage.removeItem(STORAGE_GIST);
+    localStorage.removeItem(STORAGE_TOKEN);
+    localStorage.removeItem(STORAGE_E2E_KEY);
+    sessionStorage.removeItem("tickneo_pin_unlocked");
+    location.reload();
+  }
+}, 15000);
+
+function parseHashAuth() {
+  if (!location.hash || location.hash.length < 2) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const g = params.get("gist");
+  const t = params.get("token");
+  if (g && t && isValidGistId(g)) {
+    localStorage.setItem(STORAGE_GIST, g);
+    localStorage.setItem(STORAGE_TOKEN, t);
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+}
+
+async function bootApp() {
+  if (localStorage.getItem(STORAGE_THEME) === "light") document.body.classList.add("light");
+  if (localStorage.getItem(STORAGE_PRIVACY) === "1") applyPwaPrivacy(true);
+  parseHashAuth();
+  const g = localStorage.getItem(STORAGE_GIST);
+  const t = localStorage.getItem(STORAGE_TOKEN);
+  if (!g || !t) {
+    document.getElementById("authView").style.display = "block";
+    document.getElementById("appShell").style.display = "none";
+    return;
+  }
+  document.getElementById("authView").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  if (localStorage.getItem(STORAGE_PIN_HASH) && sessionStorage.getItem("tickneo_pin_unlocked") !== "1") {
+    lockScreenNow();
+  }
+  switchPwaTab(state.activeTab);
+  await syncFromCloud(false);
+}
+
+function syncStickyOffset() {
+  const el = document.querySelector(".sticky-top");
+  const shell = document.getElementById("appShell");
+  if (el && shell && shell.style.display !== "none") {
+    shell.style.setProperty("--sticky-h", Math.ceil(el.getBoundingClientRect().height) + "px");
+  }
+}
+if (typeof ResizeObserver !== "undefined") {
+  const stickyEl = document.querySelector(".sticky-top");
+  if (stickyEl) new ResizeObserver(syncStickyOffset).observe(stickyEl);
+}
+window.addEventListener("resize", syncStickyOffset);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}
+bootApp().then(syncStickyOffset);
+setInterval(() => {
+  if (!document.hidden && localStorage.getItem(STORAGE_TOKEN)) syncFromCloud(false);
+}, 12000);
+</script>
+</body>
+</html>

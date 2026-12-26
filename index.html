@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TickNeo v2.3.3 — Nhắc Việc Trợ Lý AI (TickAI) &amp; Quản Lý Việc Hằng Ngày | Windows, macOS &amp; iPhone</title>
+  <meta name="description" content="TickNeo v2.3.3 — Phần mềm miễn phí 2-trong-1 của NeoC cho Windows (bộ cài chuẩn Inno Setup 6 sạch Defender), macOS (Apple Silicon &amp; Intel) và iPhone PWA. Tab 1 TickAI tự quét file .md từ Antigravity, Claude, ChatGPT, Cursor; Tab 2 quản lý việc hằng ngày có thư mục, bong bóng nổi tự thoát sạch, tìm nhanh Ctrl+K, E2E AES-256 &amp; đồng bộ Cloud bảo mật." />
+  <meta name="keywords" content="TickNeo, nhắc việc AI, TickAI, quản lý việc hằng ngày, Antigravity, Claude, ChatGPT, Cursor, Markdown todo, Windows, macOS, iPhone PWA, NeoC, cuongthethoi" />
+  <meta name="author" content="NeoC — cuongthethoi.com" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="supported-color-schemes" content="dark" />
+  <link rel="canonical" href="https://tickneo.cuongthethoi.com/" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="TickNeo" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tickneo.cuongthethoi.com/" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="TickNeo v2.3.3 — Nhắc Việc AI &amp; Quản Lý Việc Hằng Ngày (Win / Mac / iPhone)" />
+  <meta property="og:description" content="Kết nối trực tiếp Antigravity, Claude, ChatGPT, Cursor qua file Markdown tự quét + Quản lý việc hằng ngày nhắc giờ gốc. Miễn phí, 0 quảng cáo, đồng bộ Cloud bảo mật." />
+  <meta property="og:image" content="https://tickneo.cuongthethoi.com/og-banner.png?v=2.3.0" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TickNeo v2.3.3 — AI Task Bridge &amp; Daily Task Manager" />
+  <meta name="twitter:description" content="Free 2-in-1 desktop &amp; PWA task manager for Windows, macOS &amp; iPhone: auto-scan AI Markdown tasks + daily reminders with secure Cloud Sync." />
+  <meta name="twitter:image" content="https://tickneo.cuongthethoi.com/og-banner.png?v=2.3.0" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "TickNeo",
+        "softwareVersion": "2.3.3",
+        "operatingSystem": "Windows 10, Windows 11, macOS (Apple Silicon & Intel), iOS PWA",
+        "applicationCategory": "ProductivityApplication",
+        "url": "https://tickneo.cuongthethoi.com/",
+        "downloadUrl": "https://github.com/cuongneo/TickNeo/releases/latest",
+        "image": "https://tickneo.cuongthethoi.com/og-banner.png?v=2.3.0",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "NeoC", "url": "https://www.cuongthethoi.com/" },
+        "description": "Free 2-in-1 AI workflow task bridge (Antigravity, Claude, ChatGPT, Cursor) and daily task manager for Windows, macOS and iPhone PWA."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Dữ liệu việc cần làm được lưu ở đâu, có bị lộ công khai không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tuyệt đối không. Mã nguồn web công khai 0 byte bí mật; dữ liệu lưu trong GitHub Secret Gist riêng tư, xác thực qua máy chủ Cloudflare có giới hạn chống dò mật khẩu, và người dùng khác có thể tự kết nối Gist/Token riêng."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Windows SmartScreen hoặc macOS Gatekeeper hiện cảnh báo lần đầu mở có an toàn không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Do phần mềm cá nhân miễn phí chưa mua chứng chỉ ký số thương mại. Bản Windows v2.3.3 dùng bộ cài chuẩn Inno Setup 6 sạch cảnh báo Windows Defender; trên Windows bấm More info -> Run anyway, trên macOS chạy 1 dòng xattr -cr /Applications/TickNeo.app trong Terminal."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "TickNeo v2.3.3 có bảo vệ dữ liệu cục bộ và chống tiến trình lạ không?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Có. Local API chỉ lắng nghe 127.0.0.1 với khóa X-TickNeo-Token, chặn DNS Rebinding/CSRF/Sec-Fetch-Site, tắt Swagger/OpenAPI, khóa quyền ACL thư mục dữ liệu (Windows icacls / macOS 0700-0600), mã hóa token bằng DPAPI/Keychain và hỗ trợ tùy chọn mã hóa đầu cuối E2E AES-256-GCM."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050811;
+      --bg-2: #0a1020;
+      --glass: rgba(13, 20, 38, 0.72);
+      --glass-strong: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-glow: rgba(245, 201, 107, 0.44);
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --gold: #f5c96b;
+      --gold-soft: rgba(245, 201, 107, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a855f7;
+      --red: #f43f5e;
+      --radius: 20px;
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 46% at 50% -10%, rgba(245, 201, 107, 0.2), transparent 65%),
+        radial-gradient(ellipse 46% 32% at 88% 12%, rgba(16, 185, 129, 0.15), transparent 58%),
+        radial-gradient(ellipse 40% 30% at 10% 32%, rgba(56, 189, 248, 0.1), transparent 55%),
+        radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; transition: color 0.18s ease; }
+    img { max-width: 100%; display: block; }
+    code {
+      font-family: var(--font-mono); font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 6px; color: var(--gold);
+    }
+
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 130;
+      background: linear-gradient(90deg, var(--gold), var(--green), var(--cyan));
+      box-shadow: 0 0 12px rgba(245, 201, 107, 0.7);
+      pointer-events: none; transition: width 0.08s linear;
+    }
+
+    .wrap { position: relative; z-index: 1; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+
+    /* Sticky Navbar — Đồng bộ 100% kích thước & bố cục KeepDriveNeo / SweepNeo */
+    header.nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+      background: rgba(5, 8, 17, 0.9);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+    main#top { padding-top: var(--nav-h, 68px); }
+    .nav-inner {
+      max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 20px; height: 68px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; color: #fff;
+      font-weight: 800; font-size: 17.5px; letter-spacing: -0.3px; flex-shrink: 0; white-space: nowrap;
+    }
+    .brand img {
+      width: 36px; height: 36px; border-radius: 10px; object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(245, 201, 107, 0.3));
+    }
+    .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25; }
+    .nav-links {
+      display: flex; align-items: center; gap: 16px;
+      font-size: 13.5px; font-weight: 500; color: var(--muted); flex-wrap: nowrap; min-width: 0;
+    }
+    .nav-links a { white-space: nowrap; padding: 6px 2px; }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 15px; border-radius: 11px; font-weight: 700; font-size: 13.5px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: #f8fafc;
+      cursor: pointer; transition: 0.18s ease; white-space: nowrap; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--gold); background: rgba(255, 255, 255, 0.09); transform: translateY(-1px); }
+    .btn-sm { padding: 7.5px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c96b, #d99b26);
+      color: #111; border-color: transparent;
+      box-shadow: 0 8px 24px rgba(245, 201, 107, 0.26);
+    }
+    .btn-gold:hover { filter: brightness(1.06); color: #111; background: linear-gradient(135deg, #f5c96b, #d99b26); }
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+    .btn-green:hover { filter: brightness(1.07); color: #fff; background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-dark { background: rgba(15, 23, 42, 0.9); border-color: rgba(148, 163, 184, 0.24); color: #f8fafc; }
+    .btn-dark:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.95); }
+    .btn-home-brand {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fbbf24;
+    }
+    .btn-home-brand:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.78);
+      color: #fde68a;
+    }
+
+    /* Hero */
+    .hero { padding: 44px 0 42px; text-align: center; scroll-margin-top: 76px; }
+    .hero-brand {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      width: fit-content; margin: 0 auto 20px; position: relative;
+    }
+    .hero-brand::before {
+      content: ""; position: absolute; inset: -16px -28px; z-index: -1;
+      background: radial-gradient(ellipse at center, rgba(245, 201, 107, 0.3), rgba(16, 185, 129, 0.14) 55%, transparent 75%);
+      filter: blur(22px); pointer-events: none;
+    }
+    .hero-brand-logo {
+      width: 96px; height: 96px; border-radius: 22px; object-fit: contain; flex-shrink: 0;
+      filter: drop-shadow(0 0 24px rgba(245, 201, 107, 0.42)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5));
+      transition: transform 0.25s ease;
+    }
+    .hero-brand:hover .hero-brand-logo { transform: scale(1.05); }
+    .hero-brand-name {
+      font-size: clamp(32px, 4.2vw, 46px); font-weight: 800; letter-spacing: -1px; line-height: 1.05;
+      color: #f8fafc;
+    }
+    .hero-brand-name span {
+      color: #f5c96b;
+      text-shadow: 0 0 24px rgba(245, 201, 107, 0.32);
+    }
+    .hero-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 201, 107, 0.3);
+    }
+    .pill.green { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.32); }
+    .hero h1 {
+      font-size: clamp(32px, 4.9vw, 54px); font-weight: 800; line-height: 1.14; letter-spacing: -0.025em;
+      max-width: 880px; margin: 0 auto 16px;
+      color: #f8fafc;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+    }
+    .hero h1 .hl {
+      color: #f5c96b;
+      text-shadow: 0 0 28px rgba(245, 201, 107, 0.26);
+    }
+    .hero p.lead {
+      font-size: 16.5px; color: var(--muted); max-width: 740px; margin: 0 auto 26px;
+    }
+
+    /* Cụm nút tải trực tiếp ngay tại Hero giống KeepDriveNeo / SweepNeo */
+    .dl-group {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 0 auto 16px; max-width: 960px; scroll-margin-top: 120px;
+    }
+    .dl-btn { position: relative; padding: 12px 18px; font-size: 14px; border-radius: 13px; }
+    .dl-btn.recommended::after {
+      content: attr(data-rec);
+      position: absolute; top: -9px; right: 10px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.3px;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--green); color: #052e16; box-shadow: 0 4px 10px rgba(16,185,129,0.4);
+    }
+    .hero-meta {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      font-size: 13px; color: var(--muted); margin-bottom: 36px;
+    }
+
+    /* Interactive Demo Window */
+    .demo-window {
+      max-width: 940px; margin: 0 auto; text-align: left;
+      background: var(--glass-strong); border: 1px solid var(--border);
+      border-radius: 22px; overflow: hidden; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+    .demo-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted); gap: 8px; flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .demo-body { padding: 18px; }
+    .demo-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .demo-stat {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
+    }
+    .demo-stat b { font-size: 20px; display: block; line-height: 1.1; }
+    .demo-stat span { font-size: 12px; color: var(--muted); }
+    .demo-report {
+      display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--green-soft); border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 13px; color: #d1fae5;
+    }
+    .demo-report.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .demo-row {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .demo-row:hover { border-color: rgba(245, 201, 107, 0.4); }
+    .demo-row.done { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.4); }
+    .demo-row input { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .t-thu { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .t-quay { background: var(--cyan-soft); color: #7dd3fc; }
+    .t-ngay { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+    /* Sections */
+    section { padding: 68px 0; scroll-margin-top: 72px; }
+    .sec-head { text-align: center; max-width: 740px; margin: 0 auto 38px; }
+    .sec-head h2 { font-size: clamp(26px, 3.5vw, 36px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 15px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; transition: 0.2s ease;
+    }
+    .card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+    .card-ico {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 21px; background: var(--gold-soft); border: 1px solid rgba(245, 201, 107, 0.25); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto; background: var(--glass-strong); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    table.cmp { width: 100%; border-collapse: collapse; min-width: 680px; }
+    table.cmp th, table.cmp td {
+      padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px;
+    }
+    table.cmp th { background: rgba(255, 255, 255, 0.03); font-size: 13px; color: var(--muted); font-weight: 700; }
+    table.cmp th.hl, table.cmp td.hl { background: rgba(245, 201, 107, 0.06); }
+    table.cmp th.hl { color: var(--gold); }
+    table.cmp tr:last-child td { border-bottom: none; }
+
+    /* Install & SHA-256 */
+    .sha-table {
+      width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px;
+    }
+    .sha-table th, .sha-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left;
+    }
+    .sha-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .sha-code { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-2); word-break: break-all; }
+    .cmd-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.38); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12px; color: var(--cyan); word-break: break-all;
+    }
+
+    /* Changelog */
+    .cl-item {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px 24px; margin-bottom: 14px;
+    }
+    .cl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cl-ver { font-size: 17px; font-weight: 800; color: var(--gold); }
+    .cl-date { font-size: 12.5px; color: var(--muted); }
+    .cl-list { padding-left: 18px; color: var(--text-2); font-size: 14px; }
+    .cl-list li { margin-bottom: 5px; }
+
+    /* FAQ */
+    .faq-list { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.faq { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; }
+    details.faq summary {
+      font-weight: 700; font-size: 15.5px; cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    details.faq summary::after { content: "+"; font-size: 20px; color: var(--gold); }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin-top: 10px; color: var(--muted); font-size: 14.5px; }
+
+    /* Ecosystem & Support — Đồng bộ 100% SweepNeo */
+    .eco-card {
+      background: var(--glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .eco-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+    .eco-card.active { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
+    .eco-tag { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+    .eco-card h3 { font-size: 18px; font-weight: 800; margin: 6px 0; }
+    .eco-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .btn-pill { border-radius: 99px; padding: 12px 24px; font-size: 14.5px; }
+    .btn-pill-glass {
+      border-radius: 99px; padding: 12px 24px; font-size: 14.5px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn-pill-glass:hover { border-color: var(--border-glow); background: rgba(30, 41, 59, 0.85); color: #fff; }
+    .support-box {
+      margin-top: 26px; padding: 26px 30px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.1), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(245, 201, 107, 0.32);
+      display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+    .support-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .support-box p { font-size: 14px; color: var(--muted); max-width: 620px; }
+    .support-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    /* Footer — Đồng bộ 100% SweepNeo */
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 84px;
+      text-align: center; background: rgba(3, 5, 12, 0.88); color: var(--muted); font-size: 13.5px;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    .footer-links a { color: var(--cyan); font-weight: 600; }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* Floating Bottom Bar giống KeepDriveNeo */
+    .float-bar {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(90px);
+      z-index: 95; display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 16px;
+      background: rgba(10, 16, 32, 0.92); backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 201, 107, 0.35); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+      transition: transform 0.25s ease, opacity 0.25s ease; opacity: 0; pointer-events: none;
+    }
+    .float-bar.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+    .float-bar .fb-title { font-size: 13px; font-weight: 700; color: #fff; padding: 0 4px; }
+
+    #backTop {
+      position: fixed; right: 18px; bottom: 18px; z-index: 90;
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--glass-strong); color: var(--gold); font-size: 17px; font-weight: 800;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    #backTop.show { display: flex; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1240px) {
+      .nav-links { display: none; }
+    }
+    @media (max-width: 900px) {
+      .nav-dl-desktop { display: none; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .demo-stats { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 40px 0 28px; }
+      .hero p.lead { font-size: 15px; }
+      .dl-group .dl-btn { width: 100%; }
+      section { padding: 50px 0; }
+      .float-bar .fb-title { display: none; }
+    }
+    @media (max-width: 680px) {
+      .nav-inner { height: auto; padding: 10px 12px; flex-wrap: wrap; row-gap: 8px; column-gap: 6px; }
+      .brand { font-size: 16px; gap: 9px; flex: 1 1 100%; min-width: 0; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+      .brand small { display: block; font-size: 10.5px; }
+      .nav-dl-desktop { display: none; }
+      .nav-actions { width: 100%; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+      .nav-actions .btn-sm { padding: 7px 8px; font-size: 12px; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .nav-actions .btn-home-brand { flex: 1 1 0; min-width: 0; }
+      .nav-actions .btn-home-brand span { overflow: hidden; text-overflow: ellipsis; }
+      .nav-actions #langBtn { flex: 0 0 auto; padding: 7px 9px; }
+      .nav-actions #navLoginBtn { flex: 0.9 1 0; min-width: 0; }
+      section { scroll-margin-top: 112px; }
+      .float-bar { display: none !important; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding: 32px 0 28px; }
+      .hero-brand { gap: 10px; margin-bottom: 16px; }
+      .hero-brand-logo { width: 78px; height: 78px; border-radius: 18px; }
+    }
+    @media (max-width: 370px) {
+      .nav-actions .btn-sm { padding: 6px 6px; font-size: 11px; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="wrap">
+    <header class="nav">
+      <div class="nav-inner">
+        <a href="#top" class="brand" aria-label="TickNeo Home">
+          <img src="icon-192.png" alt="TickNeo Logo" />
+          <div>
+            <span>TickNeo</span>
+            <small>v2.3.3 · Windows, macOS &amp; Web</small>
+          </div>
+        </a>
+        <nav class="nav-links">
+          <a href="#features" data-vi="Tính năng" data-en="Features">Tính năng</a>
+          <a href="#compare" data-vi="So sánh" data-en="Compare">So sánh</a>
+          <a href="#install" data-vi="Cài đặt &amp; SHA-256" data-en="Install &amp; SHA-256">Cài đặt &amp; SHA-256</a>
+          <a href="#faq" data-vi="Hỏi đáp" data-en="FAQ">Hỏi đáp</a>
+          <a href="#support" data-vi="Ủng hộ" data-en="Support">Ủng hộ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-sm btn-home-brand" href="https://www.cuongthethoi.com" target="_blank" rel="noopener" title="Về trang chủ Cường ThếThôi">🏠 <span>cuongthethoi.com</span></a>
+          <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">🇻🇳 VI</button>
+          <a href="app.html" class="btn btn-sm btn-green" id="navLoginBtn" data-vi="🔐 Web App" data-en="🔐 Web App">🔐 Web App</a>
+          <a href="#download" class="btn btn-sm btn-gold nav-dl-desktop" data-vi="⬇️ Tải miễn phí" data-en="⬇️ Free Download">⬇️ Tải miễn phí</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-brand">
+            <img src="icon-512.png" alt="TickNeo Logo" class="hero-brand-logo" />
+            <div class="hero-brand-name">Tick<span>Neo</span></div>
+          </div>
+          <div class="hero-badges">
+            <span class="pill" data-vi="✨ TickNeo v2.3.3 · Hệ sinh thái NeoC · 0 quảng cáo" data-en="✨ TickNeo v2.3.3 · NeoC Ecosystem · Zero Ads">✨ TickNeo v2.3.3 · Hệ sinh thái NeoC · 0 quảng cáo</span>
+            <span class="pill green" id="dlCounter" style="display:none;"></span>
+          </div>
+          <h1>
+            <span data-vi="Nhắc việc cho trợ lý AI" data-en="AI Assistant Task Bridge">Nhắc việc cho trợ lý AI</span>
+            <span class="hl" data-vi="&amp; Quản lý việc hằng ngày" data-en="&amp; Daily Task Manager">&amp; Quản lý việc hằng ngày</span>
+            <span data-vi="trong 1 ứng dụng." data-en="in One App.">trong 1 ứng dụng.</span>
+          </h1>
+          <p class="lead" data-vi="Tab 1 (TickAI) tự quét file .md từ Antigravity, Claude, ChatGPT, Cursor &amp; 1 chạm báo xong lại cho AI. Tab 2 (Việc Hằng Ngày) nhắc giờ gốc, lặp lịch &amp; Subtasks — đồng bộ Cloud bảo mật trên Windows, macOS &amp; iPhone." data-en="Tab 1 (TickAI) auto-scans Markdown tasks from Antigravity, Claude, ChatGPT &amp; Cursor with 1-click completion reports. Tab 2 (Daily Tasks) brings native reminders, repeats &amp; subtasks — synced across Windows, macOS &amp; iPhone.">
+            Tab 1 (TickAI) tự quét file .md từ Antigravity, Claude, ChatGPT, Cursor &amp; 1 chạm báo xong lại cho AI. Tab 2 (Việc Hằng Ngày) nhắc giờ gốc, lặp lịch &amp; Subtasks — đồng bộ Cloud bảo mật trên Windows, macOS &amp; iPhone.
+          </p>
+
+          <!-- Cụm nút tải trực tiếp giống SweepNeo & KeepDriveNeo + nút Web App riêng -->
+          <div class="dl-group" id="download">
+            <a class="btn btn-gold dl-btn" id="dlWin" data-rec="Đề xuất" data-rec-vi="Đề xuất" data-rec-en="Recommended" href="https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_Setup_v2.3.3.exe" data-vi="🪟 Tải Windows (.exe · 33,30 MB)" data-en="🪟 Windows Setup (.exe · 33.30 MB)">🪟 Tải Windows (.exe · 33,30 MB)</a>
+            <a class="btn btn-dark dl-btn" id="dlMacArm" data-rec="Đề xuất" data-rec-vi="Đề xuất" data-rec-en="Recommended" href="https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_AppleSilicon.dmg" data-vi="🍏 macOS M1–M4 (.dmg)" data-en="🍏 macOS Apple Silicon (.dmg)">🍏 macOS M1–M4 (.dmg)</a>
+            <a class="btn btn-dark dl-btn" id="dlMacIntel" data-rec="Đề xuất" data-rec-vi="Đề xuất" data-rec-en="Recommended" href="https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_Intel.dmg" data-vi="🍏 macOS Intel (.dmg)" data-en="🍏 macOS Intel (.dmg)">🍏 macOS Intel (.dmg)</a>
+            <a class="btn btn-green dl-btn" id="heroLoginBtn" href="app.html" data-vi="🔐 Mở Web App / Đăng nhập" data-en="🔐 Open Web App / Login">🔐 Mở Web App / Đăng nhập</a>
+          </div>
+
+          <div class="hero-meta">
+            <span data-vi="🤖 Tự quét .md (0 tốn token)" data-en="🤖 Auto-Scan .md (Zero AI Tokens)">🤖 Tự quét .md (0 tốn token)</span>
+            <span data-vi="📅 Nhắc giờ gốc Win / macOS" data-en="📅 Native Win / macOS Alerts">📅 Nhắc giờ gốc Win / macOS</span>
+            <span data-vi="📱 iPhone / iPad PWA mượt" data-en="📱 Native-like iPhone PWA">📱 iPhone / iPad PWA mượt</span>
+            <span data-vi="🛡️ Xác thực Cloudflare · Gist riêng" data-en="🛡️ Cloudflare Auth · Private Gist">🛡️ Xác thực Cloudflare · Gist riêng</span>
+          </div>
+
+          <!-- Interactive Mini Demo -->
+          <div class="demo-window">
+            <div class="demo-bar">
+              <div class="dots">
+                <span style="background:#ef4444;"></span>
+                <span style="background:#f59e0b;"></span>
+                <span style="background:#22c55e;"></span>
+              </div>
+              <span data-vi="Dùng thử tương tác — Bấm tick vào dòng bên dưới 👇" data-en="Interactive Preview — Tick any task below 👇">Dùng thử tương tác — Bấm tick vào dòng bên dưới 👇</span>
+              <span>☁️ Cloud Sync 2-way</span>
+            </div>
+            <div class="demo-body">
+              <div class="demo-stats">
+                <div class="demo-stat"><b style="color:var(--gold);" id="dRem">2</b><span data-vi="Việc còn lại" data-en="Remaining">Việc còn lại</span></div>
+                <div class="demo-stat"><b style="color:var(--red);">1</b><span data-vi="Cần làm ngay" data-en="Urgent">Cần làm ngay</span></div>
+                <div class="demo-stat"><b style="color:var(--purple);">1</b><span data-vi="Chưa thu âm" data-en="Voiceover">Chưa thu âm</span></div>
+                <div class="demo-stat"><b style="color:var(--green);" id="dDone">0</b><span data-vi="Đã tick xong" data-en="Checked">Đã tick xong</span></div>
+              </div>
+              <div class="demo-report" id="demoReport">
+                <span id="demoReportText">✅ <b>Tự sinh câu báo AI:</b> Đã xong việc [CT-01] Video Test LUT — em kiểm tra và làm tiếp bước sau nhé.</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="btn btn-sm" style="background:rgba(16,185,129,0.22);border-color:rgba(16,185,129,0.5);" onclick="copyDemoReport(this)" data-vi="📋 Copy thử" data-en="📋 Copy">📋 Copy thử</button>
+                  <button class="btn btn-sm" onclick="resetDemo()" data-vi="↺ Làm mới" data-en="↺ Reset">↺ Làm mới</button>
+                </div>
+              </div>
+              <label class="demo-row" id="row1">
+                <input type="checkbox" onchange="toggleDemo(1, this.checked)" />
+                <span class="tag t-thu" data-vi="Thu âm" data-en="Voice">Thu âm</span>
+                <span class="tag t-ngay" data-vi="🔴 Làm ngay" data-en="🔴 Urgent">🔴 Làm ngay</span>
+                <span style="font-weight:600;flex:1;">CT-01 · Video Test LUT DJI Action 4 (Hồ Trúc Bạch)</span>
+              </label>
+              <label class="demo-row" id="row2">
+                <input type="checkbox" onchange="toggleDemo(2, this.checked)" />
+                <span class="tag t-quay" data-vi="Quay" data-en="Shoot">Quay</span>
+                <span style="font-weight:600;flex:1;">CT-02 · Video #10 Thẻ nhớ Lexar BLUE PLUS 128GB</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="reveal">
+        <div class="container">
+          <div class="sec-head">
+            <h2 data-vi="Hai công cụ mạnh mẽ trong một cửa sổ gọn sạch" data-en="Two Focused Tools in One Clean App">Hai công cụ mạnh mẽ trong một cửa sổ gọn sạch</h2>
+            <p data-vi="Cắt bỏ hoàn toàn sự rườm rà — tập trung vào tốc độ làm việc thật cùng AI và quản lý lịch cá nhân hằng ngày." data-en="Zero bloat — built for real-world AI workflows and distraction-free daily planning.">Cắt bỏ hoàn toàn sự rườm rà — tập trung vào tốc độ làm việc thật cùng AI và quản lý lịch cá nhân hằng ngày.</p>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-ico">🤖</div>
+              <h3 data-vi="Tab 1: TickAI — Kết nối mọi trợ lý AI" data-en="Tab 1: TickAI — Universal AI Bridge">Tab 1: TickAI — Kết nối mọi trợ lý AI</h3>
+              <p data-vi="Thiết lập 3 bước: chọn AI (Antigravity, Claude, ChatGPT, Cursor) → chọn thư mục Project → chọn từng file .md hoặc bật Auto-Scan tự quét cả Bảng &amp; Checklist." data-en="3-step setup: pick your AI (Antigravity, Claude, ChatGPT, Cursor) → select Project folder → pick Markdown files or enable Auto-Scan for tables &amp; checklists.">Thiết lập 3 bước: chọn AI (Antigravity, Claude, ChatGPT, Cursor) → chọn thư mục Project → chọn từng file .md hoặc bật Auto-Scan tự quét cả Bảng &amp; Checklist.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">📋</div>
+              <h3 data-vi="1 chạm Copy Rule &amp; Báo xong cho AI" data-en="1-Click AI Rules &amp; Status Reports">1 chạm Copy Rule &amp; Báo xong cho AI</h3>
+              <p data-vi="Sẵn mẫu chuẩn dán vào GEMINI.md, CLAUDE.md, .cursorrules. Tick xong việc là tự gom nhóm theo từng phiên chat để copy dán lại cho AI chạy tiếp." data-en="Ready-to-paste rules for GEMINI.md, CLAUDE.md, and .cursorrules. Tick tasks to auto-group completion prompts by AI chat session.">Sẵn mẫu chuẩn dán vào GEMINI.md, CLAUDE.md, .cursorrules. Tick xong việc là tự gom nhóm theo từng phiên chat để copy dán lại cho AI chạy tiếp.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">📅</div>
+              <h3 data-vi="Tab 2: Việc Hằng Ngày (TickDaily)" data-en="Tab 2: Daily Tasks (TickDaily)">Tab 2: Việc Hằng Ngày (TickDaily)</h3>
+              <p data-vi="Chia sẵn Hôm nay / Sắp tới / Hộp thư / Đã xong, nhắc giờ gốc (Windows Toast &amp; macOS Notification), lặp hằng ngày/tuần/tháng, Subtasks và đẩy việc từ TickAI sang 1 chạm." data-en="Today / Upcoming / Inbox / Done views, native desktop reminders, recurring schedules, subtasks, and 1-click promote from TickAI.">Chia sẵn Hôm nay / Sắp tới / Hộp thư / Đã xong, nhắc giờ gốc (Windows Toast &amp; macOS Notification), lặp hằng ngày/tuần/tháng, Subtasks và đẩy việc từ TickAI sang 1 chạm.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">👀</div>
+              <h3 data-vi="File Watcher thời gian thực (0 token)" data-en="Real-Time File Watcher (0 Tokens)">File Watcher thời gian thực (0 token)</h3>
+              <p data-vi="Không tốn 1 token AI nào: trợ lý AI vừa thêm hoặc sửa việc trong file .md là TickNeo tự cập nhật lên màn hình trong 3 giây." data-en="Zero AI token cost: whenever your AI updates a Markdown file, TickNeo refreshes automatically within 3 seconds.">Không tốn 1 token AI nào: trợ lý AI vừa thêm hoặc sửa việc trong file .md là TickNeo tự cập nhật lên màn hình trong 3 giây.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">🛡️</div>
+              <h3 data-vi="Cloud Sync 2 chiều &amp; Bảo mật máy chủ" data-en="2-Way Cloud Sync &amp; Server Auth">Cloud Sync 2 chiều &amp; Bảo mật máy chủ</h3>
+              <p data-vi="Mã nguồn công khai 0 byte bí mật. Xác thực qua Cloudflare Worker chống dò mật khẩu (sai &gt;5 lần khóa IP 15 phút), đồng thời hỗ trợ tự kết nối Gist/Token cá nhân." data-en="Zero secrets in public source. Server-side Cloudflare Worker auth with IP brute-force lockout, plus bring-your-own private GitHub Gist/Token mode.">Mã nguồn công khai 0 byte bí mật. Xác thực qua Cloudflare Worker chống dò mật khẩu (sai &gt;5 lần khóa IP 15 phút), đồng thời hỗ trợ tự kết nối Gist/Token cá nhân.</p>
+            </div>
+            <div class="card">
+              <div class="card-ico">📜</div>
+              <h3 data-vi="Lịch sử 50 mục &amp; Mở nhanh thư mục" data-en="50-Item Undo History &amp; Quick Reveal">Lịch sử 50 mục &amp; Mở nhanh thư mục</h3>
+              <p data-vi="Khôi phục 1 chạm nếu lỡ tay xóa nhầm, mở thẳng file/thư mục dự án trên Windows Explorer hoặc macOS Finder, hỗ trợ giao diện Sáng/Tối." data-en="1-click restore from 50-item history, reveal project folders in Windows Explorer or macOS Finder, plus Light/Dark themes.">Khôi phục 1 chạm nếu lỡ tay xóa nhầm, mở thẳng file/thư mục dự án trên Windows Explorer hoặc macOS Finder, hỗ trợ giao diện Sáng/Tối.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="compare" class="reveal">
+        <div class="container">
+          <div class="sec-head">
+            <h2 data-vi="So sánh nhanh: Vì sao chọn TickNeo?" data-en="Quick Comparison: Why TickNeo?">So sánh nhanh: Vì sao chọn TickNeo?</h2>
+            <p data-vi="Kết hợp ưu điểm tự do của file Markdown cục bộ với tốc độ của ứng dụng nhắc việc chuyên nghiệp." data-en="Combining the ownership of local Markdown with the speed of a dedicated task app.">Kết hợp ưu điểm tự do của file Markdown cục bộ với tốc độ của ứng dụng nhắc việc chuyên nghiệp.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="cmp">
+              <thead>
+                <tr>
+                  <th data-vi="Tiêu chí" data-en="Feature">Tiêu chí</th>
+                  <th class="hl">✅ TickNeo v2.3.3</th>
+                  <th data-vi="Todoist / TickTick" data-en="Todoist / TickTick">Todoist / TickTick</th>
+                  <th data-vi="Mở file .md thủ công" data-en="Raw Markdown Files">Mở file .md thủ công</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-vi="Đọc &amp; ghi trực tiếp file .md của AI" data-en="Read/write AI Markdown directly">Đọc &amp; ghi trực tiếp file .md của AI</td>
+                  <td class="hl" data-vi="✅ Tự quét thời gian thực (0 token)" data-en="✅ Real-time Auto-Scan (0 tokens)">✅ Tự quét thời gian thực (0 token)</td>
+                  <td data-vi="❌ Không hỗ trợ file cục bộ" data-en="❌ No local Markdown sync">❌ Không hỗ trợ file cục bộ</td>
+                  <td data-vi="⚠️ Phải tự mở đọc &amp; sửa tay" data-en="⚠️ Manual open &amp; edit">⚠️ Phải tự mở đọc &amp; sửa tay</td>
+                </tr>
+                <tr>
+                  <td data-vi="Tự gom nhóm tạo câu báo lại cho AI" data-en="Auto-group AI completion prompts">Tự gom nhóm tạo câu báo lại cho AI</td>
+                  <td class="hl" data-vi="✅ 1 chạm Copy theo từng phiên chat" data-en="✅ 1-click Copy per AI session">✅ 1 chạm Copy theo từng phiên chat</td>
+                  <td>❌</td>
+                  <td>❌</td>
+                </tr>
+                <tr>
+                  <td data-vi="Việc hằng ngày + Nhắc giờ gốc" data-en="Daily tasks + native alerts">Việc hằng ngày + Nhắc giờ gốc</td>
+                  <td class="hl" data-vi="✅ Win Toast &amp; macOS Notification" data-en="✅ Win Toast &amp; macOS Notification">✅ Win Toast &amp; macOS Notification</td>
+                  <td data-vi="✅ (Nhiều tính năng phải trả phí)" data-en="✅ (Paid tiers required)">✅ (Nhiều tính năng phải trả phí)</td>
+                  <td>❌</td>
+                </tr>
+                <tr>
+                  <td data-vi="Đồng bộ iPhone / macOS / Windows" data-en="Windows / macOS / iPhone Sync">Đồng bộ iPhone / macOS / Windows</td>
+                  <td class="hl" data-vi="✅ App gốc Win/Mac + iPhone PWA" data-en="✅ Native Win/Mac + iPhone PWA">✅ App gốc Win/Mac + iPhone PWA</td>
+                  <td>✅</td>
+                  <td data-vi="⚠️ Khó xem &amp; tick trên điện thoại" data-en="⚠️ Hard to check off on phone">⚠️ Khó xem &amp; tick trên điện thoại</td>
+                </tr>
+                <tr>
+                  <td data-vi="Chi phí &amp; Quyền sở hữu dữ liệu" data-en="Pricing &amp; Data Ownership">Chi phí &amp; Quyền sở hữu dữ liệu</td>
+                  <td class="hl" data-vi="✅ Miễn phí 100% · Gist riêng của bạn" data-en="✅ 100% Free · Your private Gist">✅ Miễn phí 100% · Gist riêng của bạn</td>
+                  <td data-vi="💰 Thu phí tháng/năm · Cloud hãng" data-en="💰 Subscription · Vendor cloud">💰 Thu phí tháng/năm · Cloud hãng</td>
+                  <td data-vi="✅ Miễn phí" data-en="✅ Free">✅ Miễn phí</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" class="reveal">
+        <div class="container">
+          <div class="sec-head">
+            <h2 data-vi="Hướng dẫn cài đặt &amp; Mã kiểm tra SHA-256" data-en="Installation Guide &amp; SHA-256 Checksums">Hướng dẫn cài đặt &amp; Mã kiểm tra SHA-256</h2>
+            <p data-vi="Công khai mã băm SHA-256 nguyên bản của cả 3 bộ cài phát hành chính thức trên GitHub Releases." data-en="Official byte-for-byte SHA-256 checksums for all 3 GitHub Release installers.">Công khai mã băm SHA-256 nguyên bản của cả 3 bộ cài phát hành chính thức trên GitHub Releases.</p>
+          </div>
+          <div class="grid-2" style="margin-bottom:20px;">
+            <div class="card">
+              <h3 data-vi="🪟 Cài đặt trên Windows 10 / 11" data-en="🪟 Install on Windows 10 / 11">🪟 Cài đặt trên Windows 10 / 11</h3>
+              <p data-vi="1. Tải TickNeo_Setup_v2.3.3.exe (bộ cài chuẩn Inno Setup 6, 33,30 MB) và mở chạy. 2. Nếu hiện Windows SmartScreen, bấm More info → Run anyway. 3. Bấm Install — tự nâng cấp sạch, đóng bong bóng nổi và giữ nguyên 100% dữ liệu cũ." data-en="1. Download and run TickNeo_Setup_v2.3.3.exe (standard Inno Setup 6 installer, 33.30 MB). 2. If SmartScreen appears, click More info → Run anyway. 3. Click Install — clean upgrade preserving 100% of your data.">1. Tải <code>TickNeo_Setup_v2.3.3.exe</code> (bộ cài chuẩn <b>Inno Setup 6</b>, 33,30 MB) và mở chạy.<br/>2. Nếu hiện Windows SmartScreen, bấm <b>More info → Run anyway</b>.<br/>3. Bấm <b>Install</b> — tự nâng cấp sạch, đóng bong bóng nổi và giữ nguyên 100% dữ liệu cũ.</p>
+            </div>
+            <div class="card">
+              <h3 data-vi="🍏 Cài đặt trên macOS (M1–M4 &amp; Intel)" data-en="🍏 Install on macOS (Apple Silicon &amp; Intel)">🍏 Cài đặt trên macOS (M1–M4 &amp; Intel)</h3>
+              <p data-vi="1. Tải đúng bản .dmg (M1–M4 hoặc Intel) rồi kéo TickNeo.app vào thư mục Applications. 2. Lần đầu mở chạy đúng 1 dòng dưới trong Terminal để vượt cảnh báo Gatekeeper:" data-en="1. Download the matching .dmg and drag TickNeo.app into Applications. 2. On first launch, run this 1-line command in Terminal to clear Gatekeeper:">1. Tải đúng bản <code>.dmg</code> rồi kéo <b>TickNeo.app</b> vào <b>Applications</b>.<br/>2. Lần đầu mở chạy đúng 1 dòng trong Terminal để vượt Gatekeeper:</p>
+              <div class="cmd-box">
+                <span>xattr -cr /Applications/TickNeo.app</span>
+                <button class="btn btn-sm" onclick="copyVal(this, 'mac_cmd')">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="overflow-x:auto;">
+            <h3 data-vi="🔐 Bảng mã SHA-256 chính thức (v2.3.3)" data-en="🔐 Official SHA-256 Checksums (v2.3.3)">🔐 Bảng mã SHA-256 chính thức (v2.3.3)</h3>
+            <table class="sha-table">
+              <thead>
+                <tr>
+                  <th data-vi="File phát hành" data-en="Release File">File phát hành</th>
+                  <th data-vi="Dung lượng" data-en="Size">Dung lượng</th>
+                  <th>SHA-256</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>TickNeo_Setup_v2.3.3.exe</b></td>
+                  <td>33.30 MB</td>
+                  <td class="sha-code">F07E289561D4B46FD847A2D11F12911F0D5F4AB5A56DAE9DD92CC4DD1700CB78</td>
+                  <td><button class="btn btn-sm" onclick="copyVal(this, 'win')">Copy</button></td>
+                </tr>
+                <tr>
+                  <td><b>TickNeo_v2.3.3_macOS_AppleSilicon.dmg</b></td>
+                  <td>31.30 MB</td>
+                  <td class="sha-code">0B1037E7DA6C776EE22E279DB82DC6CE010011E351306F819526FD0D43D6CF6C</td>
+                  <td><button class="btn btn-sm" onclick="copyVal(this, 'mac_arm')">Copy</button></td>
+                </tr>
+                <tr>
+                  <td><b>TickNeo_v2.3.3_macOS_Intel.dmg</b></td>
+                  <td>31.54 MB</td>
+                  <td class="sha-code">1D01262C50508411D93A059577C5BE179F183E161D853B3E28C4326E2ECE8D99</td>
+                  <td><button class="btn btn-sm" onclick="copyVal(this, 'mac_intel')">Copy</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="changelog" class="reveal">
+        <div class="container" style="max-width:880px;">
+          <div class="sec-head">
+            <h2 data-vi="Lịch sử phiên bản" data-en="Changelog">Lịch sử phiên bản</h2>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.3.3 — Bộ Cài Chuẩn Inno Setup 6, Tự Đóng Bong Bóng Nổi &amp; Siết Bảo Mật Toàn Diện</span>
+              <span class="cl-date">26/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Chuyển bộ cài Windows sang chuẩn Inno Setup 6 (--onedir --noupx + VersionInfo), giảm dung lượng từ 51,11 MB còn 33,30 MB, sạch 100% cảnh báo Windows Defender và tự dọn file gỡ cài đặt .bat / registry cũ." data-en="Migrated Windows installer to standard Inno Setup 6 (--onedir --noupx + VersionInfo), shrinking size from 51.11 MB to 33.30 MB, clean in Windows Defender, and removing legacy .bat/registry entries."><b>Bộ cài chuẩn Inno Setup 6:</b> Giảm dung lượng từ <code>51,11 MB</code> còn <code>33,30 MB</code>, không còn file <code>.bat</code> / <code>cmd</code>, sạch 100% Windows Defender, cài đè giữ nguyên dữ liệu người dùng.</li>
+              <li data-vi="Bổ sung giám sát tiến trình cha (--parent-pid) cho Bong bóng nổi: tự thoát sạch ngay khi đóng/nâng cấp/gỡ cài đặt TickNeo; sửa lỗi ReferenceError ở Tìm nhanh Ctrl+K trên Desktop." data-en="Added parent-PID exit watchdog for Floating Bubble so it closes cleanly on exit/upgrade/uninstall; fixed Desktop Ctrl+K quick search ReferenceError."><b>Đóng sạch bong bóng nổi &amp; sửa lỗi Ctrl+K:</b> Bong bóng nổi tự thoát sạch khi tiến trình chính đóng/cập nhật/gỡ cài đặt; sửa lỗi <code>ReferenceError</code> trong hộp tìm nhanh <code>Ctrl+K</code> trên Desktop và lệch key số lượng khôi phục JSON.</li>
+              <li data-vi="Tắt Swagger/ReDoc/OpenAPI (404), chuyển /api/info vào khóa X-TickNeo-Token, siết DNS Rebinding/CSRF/Sec-Fetch-Site, gắn đủ Security Headers, khóa ACL thư mục dữ liệu (icacls / 0700-0600), chuẩn hóa so sánh cập nhật SemVer và vá XSS/Gist ID trên PWA &amp; Cloudflare Worker." data-en="Disabled Swagger/ReDoc/OpenAPI (404), gated /api/info behind X-TickNeo-Token, hardened DNS Rebinding/CSRF/Sec-Fetch-Site, added security headers, restricted data directory ACLs, switched to SemVer tuple checks, and hardened PWA/Auth Worker."><b>Gia cố bảo mật chiều sâu:</b> Tắt <code>/docs</code> &amp; <code>/openapi.json</code> (<code>404</code>), bắt buộc <code>X-TickNeo-Token</code> cho <code>/api/info</code>, chặn <code>Sec-Fetch-Site: cross-site</code>, gắn đủ Security Headers, khóa ACL thư mục dữ liệu, chuẩn hóa cập nhật <b>SemVer</b>, nâng chuẩn macOS <code>codesign --verify --deep --strict</code> và cập nhật Cloudflare Auth Worker.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.3.2 — Sửa Lỗi Mở File &amp; Thư Mục Thông Minh Theo Tên Dự Án</span>
+              <span class="cl-date">24/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Tự động nhận diện thư mục dự án theo tên nhóm (khớp không dấu, không gán cứng đường dẫn riêng) khi bấm nút Mở file hoặc thư mục trong TickAI." data-en="Automatically resolves relative file and folder paths against matching project folders (diacritic-insensitive) when clicking Open in TickAI."><b>Tự nhận diện thư mục dự án:</b> Bấm nút <b>Mở</b> cạnh file/thư mục tương đối giờ tự dò đúng thư mục con của từng dự án trong Workspace và tự lùi mở thư mục cha nếu thư mục con cuối chưa tạo.</li>
+              <li data-vi="Sửa lỗi Windows Explorer /select bị đẩy về Documents khi đường dẫn chứa dấu cách hoặc tiếng Việt; giữ nguyên cơ chế chỉ mở chọn file an toàn và khóa phạm vi Workspace." data-en="Fixed Windows Explorer /select falling back to Documents on paths containing spaces or Unicode characters, while preserving safe Workspace root boundaries."><b>Sửa lỗi chọn file trên Windows Explorer:</b> Khắc phục tình trạng đường dẫn có dấu cách bị đẩy về <code>Documents</code>; bôi đen chính xác file trong thư mục đích mà vẫn giữ khóa an toàn Workspace.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.3.1 — Vá Bảo Mật Toàn Diện, Ghi File Nguyên Tử &amp; Bảo Vệ Khóa macOS Keychain</span>
+              <span class="cl-date">23/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Bổ sung khóa phiên cục bộ (X-TickNeo-Token) bảo vệ toàn bộ API nhạy cảm trên localhost, ngăn ứng dụng lạ trên cùng máy truy cập cấu hình hoặc mã QR Cloud." data-en="Added per-session local API token (X-TickNeo-Token) protecting all sensitive localhost endpoints against unauthorized local processes."><b>Khóa xác thực phiên cục bộ (<code>X-TickNeo-Token</code>):</b> Bảo vệ toàn bộ API nhạy cảm trên máy tính; chặn triệt để tiến trình lạ truy cập dữ liệu hoặc mở đường dẫn ngoài Workspace đã cấp phép.</li>
+              <li data-vi="Tích hợp macOS Keychain mã hóa GitHub Token và khóa E2E trên máy Mac tương đương Windows DPAPI; siết chặn Origin trên máy chủ xác thực và xóa sạch khóa E2E khi đăng xuất từ màn hình khóa PIN." data-en="Added macOS Keychain encryption for GitHub Token and E2E key (matching Windows DPAPI), strict Origin enforcement on Auth Worker, and full E2E key wipe on PIN lock logout."><b>macOS Keychain &amp; Chống tiêm lệnh:</b> Lưu mã hóa Token/E2E bằng Keychain trên macOS, truyền tham số thông báo hệ thống an toàn tuyệt đối và xóa sạch khóa E2E khi đăng xuất trên PWA.</li>
+              <li data-vi="Chuyển toàn bộ thao tác lưu cấu hình và danh sách việc sang ghi nguyên tử (atomic write) kèm tự động sao lưu 5 bản dự phòng trước khi Cloud ghi đè." data-en="Switched all settings and task saves to atomic writes with automatic 5-version local backups before Cloud overwrites."><b>Chống mất dữ liệu tuyệt đối:</b> Ghi file nguyên tử (<code>.tmp</code> → <code>os.replace</code>) chống hỏng file khi mất điện và tự lưu 5 bản dự phòng trước khi đồng bộ Cloud ghi đè.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.3.0 — Mã hóa E2E AES-256, Tìm nhanh Ctrl+K, Kéo thả sắp xếp, Chế độ riêng tư &amp; Sao lưu JSON</span>
+              <span class="cl-date">22/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Bổ sung Mã hóa đầu cuối E2E (AES-256-GCM, PBKDF2 120.000 vòng) tùy chọn cho đồng bộ Cloud Secret Gist, tương thích 100% giữa Desktop và WebApp PWA — kể cả GitHub cũng không đọc được nội dung việc." data-en="Added optional End-to-End Encryption (AES-256-GCM, PBKDF2 120,000 iterations) for Cloud Secret Gist sync, 100% cross-compatible between Desktop and WebApp PWA."><b>Mã hóa đầu cuối E2E (AES-256-GCM):</b> Tùy chọn đặt mật khẩu mã hóa toàn bộ dữ liệu trước khi đẩy lên Cloud Gist, tương thích 100% giữa Windows/macOS và WebApp PWA.</li>
+              <li data-vi="Chuyển máy chủ xác thực Cloudflare Worker sang tên miền chính chủ tickneo-auth.cuongthethoi.com và tắt hẳn tên miền workers.dev; thêm Chế độ riêng tư (👁️ / Ctrl+Shift+P) làm mờ nội dung việc khi trình chiếu hoặc ngồi nơi đông người." data-en="Migrated Cloudflare Auth Worker to custom domain tickneo-auth.cuongthethoi.com with workers.dev disabled; added Privacy Blur mode (👁️ / Ctrl+Shift+P) to blur task titles until hovered."><b>Bảo mật &amp; Riêng tư nâng cao:</b> Chuyển máy chủ xác thực sang tên miền chính chủ <code>tickneo-auth.cuongthethoi.com</code> (tắt <code>workers.dev</code>) và thêm nút <b>👁️ Chế độ riêng tư</b> (<code>Ctrl+Shift+P</code>) làm mờ nội dung việc.</li>
+              <li data-vi="Thêm Tìm kiếm toàn cục (🔍 / Ctrl+K) tìm tức thì trên cả TickAI và Việc Hằng Ngày; kéo thả sắp xếp thứ tự việc hằng ngày hoặc kéo thẻ việc thả thẳng vào thư mục để chuyển nhanh." data-en="Added Global Quick Search (🔍 / Ctrl+K) across TickAI and Daily Tasks, plus Drag &amp; Drop reordering and drag-to-folder for Daily Tasks."><b>Tìm nhanh toàn cục (<code>Ctrl+K</code>) &amp; Kéo thả sắp xếp:</b> Tìm tức thì xuyên suốt TickAI &amp; Việc Hằng Ngày; kéo thả đổi thứ tự hoặc kéo thẻ việc thả vào thư mục.</li>
+              <li data-vi="Bong bóng nổi tự mờ xuống 55% sau 5 giây không rê chuột (tự sáng 100% khi rê chuột, tùy chọn trong Cài đặt) và bổ sung Xuất / Nhập sao lưu JSON cục bộ (an toàn, không xuất Token)." data-en="Floating Bubble auto-dims to 55% after 5s idle (restores 100% on hover, toggleable in Settings), plus safe local JSON Backup Export / Import (excluding tokens/keys)."><b>Bong bóng tự mờ 55% &amp; Sao lưu JSON:</b> Bong bóng tự mờ sau 5 giây không dùng, kèm tính năng <b>Xuất / Nhập sao lưu `.json`</b> trên cả Desktop &amp; WebApp.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.2.1 — Bong bóng mở toàn bộ TickNeo dạng gọn, Tự ẩn khi bấm ra ngoài &amp; Nút vệ tinh ⚡</span>
+              <span class="cl-date">22/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Bấm chuột trái vào Bong bóng nổi nay mở/ẩn trực tiếp toàn bộ giao diện TickNeo dạng gọn nổi ngay cạnh bong bóng (tùy chọn trong Cài đặt giữa dạng gọn nổi hoặc cửa sổ đầy đủ), có nút ⤢/⤡ chuyển nhanh kích thước và tự ghi nhớ kích thước bạn tự kéo." data-en="Left-clicking the Floating Bubble now toggles the full TickNeo UI in a compact popup anchored next to the bubble (configurable in Settings between compact popup or full window), with a ⤢/⤡ resize toggle and persistent custom window size memory."><b>Bấm chuột trái vào Bong bóng nổi</b> nay mở/ẩn trực tiếp toàn bộ giao diện TickNeo dạng gọn nổi ngay cạnh bong bóng (tùy chọn trong Cài đặt giữa <i>dạng gọn nổi</i> hoặc <i>cửa sổ đầy đủ</i>), có nút <code>⤢ / ⤡</code> chuyển nhanh và <b>tự ghi nhớ kích thước</b> bạn tự kéo.</li>
+              <li data-vi="Cơ chế tự ẩn thông minh khi bấm ra vùng khác trên màn hình (như popup chat), đi kèm nút Ghim 📌 để khóa đứng yên khi cần vừa xem việc vừa làm ở phần mềm khác, và phím Esc để ẩn nhanh về bong bóng." data-en="Smart auto-hide when clicking outside the compact popup, paired with a 📌 Pin button to keep it open side-by-side when needed, plus Esc to dismiss back to the bubble."><b>Tự ẩn khi bấm ra vùng khác trên màn hình</b> (đang thao tác bên trong vẫn giữ nguyên), kèm nút <b>Ghim 📌</b> để khóa đứng yên khi cần làm việc song song và phím <code>Esc</code> ẩn nhanh về bong bóng.</li>
+              <li data-vi="Rê chuột vào bong bóng tự thò ra nút vệ tinh ⚡ Thêm nhanh ngay bên cạnh (song song với Ctrl+C × 2, phím tắt Ctrl+Alt+T và menu chuột phải)." data-en="Hovering the bubble pops out a satellite ⚡ Quick Capture button right beside it (alongside Ctrl+C × 2, global hotkey Ctrl+Alt+T, and right-click menu).">Rê chuột vào bong bóng tự thò ra <b>nút vệ tinh ⚡ Thêm nhanh</b> ngay bên cạnh (song song với <code>Ctrl+C × 2</code>, phím tắt <code>Ctrl+Alt+T</code> và menu chuột phải).</li>
+              <li data-vi="Tối ưu hiển thị dạng thẻ dọc thoáng đẹp cho mọi cửa sổ dưới 980px — không còn bị bóp dọc cột hướng dẫn chi tiết khi thu nhỏ hoặc kéo giãn cửa sổ." data-en="Responsive vertical card layout below 980px so task guides and action buttons always stay clean and readable at any resized width.">Tối ưu hiển thị <b>dạng thẻ dọc thoáng đẹp</b> cho mọi cửa sổ dưới <code>980px</code> — không còn bị bóp dọc cột hướng dẫn chi tiết khi thu nhỏ hoặc kéo giãn.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.2.0 — Bong bóng nổi, Thêm nhanh từ Zalo &amp; Đồng bộ 1 chạm</span>
+              <span class="cl-date">21/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Bổ sung Bong bóng nổi trên màn hình Desktop (tùy chọn bật/tắt ngay khi cài đặt hoặc trong Cài đặt): huy hiệu đếm việc cần làm, tự mờ khi không dùng, kéo thả bám mép và tự ẩn khi xem toàn màn hình." data-en="Added Desktop Floating Bubble (opt-in during setup or in Settings): live task badge, idle fade, drag &amp; edge-snap, and auto-hide in fullscreen apps.">Bổ sung <b>Bong bóng nổi trên màn hình Desktop</b> (tùy chọn bật/tắt ngay khi cài đặt hoặc trong Cài đặt): huy hiệu đếm việc cần làm, tự mờ khi không dùng, kéo thả bám mép và tự ẩn khi xem toàn màn hình.</li>
+              <li data-vi="Thêm nhanh từ Zalo &amp; mọi phần mềm bằng phím tắt toàn cục Ctrl+Alt+T hoặc bấm copy 2 lần (Ctrl+C × 2) — tự đọc tiêu đề, ghi chú, ngày/giờ tiếng Việt (14h30, ngày mai, 25/12) và lưu vào Tab Việc Hằng Ngày hoặc TickAI." data-en="Quick Capture from Zalo &amp; any app via global hotkey Ctrl+Alt+T or double-copy (Ctrl+C × 2) — smart-parses titles, notes, Vietnamese dates/times and saves directly to Daily Tasks or TickAI."><b>Thêm nhanh từ Zalo &amp; mọi phần mềm</b> bằng phím tắt toàn cục <code>Ctrl+Alt+T</code> hoặc bấm copy 2 lần (<code>Ctrl+C × 2</code>) — tự đọc tiêu đề, ghi chú, ngày/giờ tiếng Việt (<code>14h30</code>, <code>ngày mai</code>, <code>25/12</code>) và lưu vào Tab Việc Hằng Ngày hoặc TickAI.</li>
+              <li data-vi="Đưa nút ☁️ Đồng bộ ngay ra thẳng thanh công cụ chính ở cả 2 tab để 1 chạm đồng bộ 2 chiều ngay lập tức giữa Windows, macOS và iPhone." data-en="Moved the ☁️ Sync Now button directly onto the main toolbar in both tabs for instant 1-click 2-way sync across Windows, macOS &amp; iPhone.">Đưa nút <b>☁️ Đồng bộ ngay</b> ra thẳng thanh công cụ chính ở cả 2 tab để 1 chạm đồng bộ 2 chiều ngay lập tức giữa Windows, macOS và iPhone.</li>
+              <li data-vi="Siết bảo mật toàn diện: mã hóa GitHub Token trên Windows bằng DPAPI, chặn truy cập chéo miền vào API cục bộ, tạo/kết nối Secret Gist riêng ngay trong app và xác thực 2 trường bắt buộc trên Cloudflare Worker." data-en="Comprehensive security hardening: Windows DPAPI token encryption, local API CSRF/Origin guard, built-in personal Secret Gist setup, and strict ID+Password Cloudflare Worker auth."><b>Siết bảo mật toàn diện:</b> mã hóa GitHub Token trên Windows bằng <b>DPAPI</b>, chặn truy cập chéo miền vào API cục bộ, hỗ trợ tạo/kết nối Secret Gist riêng ngay trong app và xác thực bắt buộc ID + Mật khẩu trên Cloudflare Worker.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.1.0 — Thư mục Việc Hằng Ngày &amp; Thu gọn bảng lệnh TickAI</span>
+              <span class="cl-date">21/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Tab Việc Hằng Ngày bổ sung quản lý Thư mục (thêm / đổi tên / xóa, chọn thư mục khi thêm hoặc sửa việc) và đồng bộ 2 chiều qua Cloud Gist trên Windows, macOS &amp; iPhone PWA." data-en="Daily Tasks tab now supports Folders (create / rename / delete, assign on add or edit) with 2-way Cloud Gist sync across Windows, macOS &amp; iPhone PWA.">Tab <b>Việc Hằng Ngày</b> bổ sung quản lý <b>Thư mục</b> (thêm / đổi tên / xóa, chọn thư mục khi thêm hoặc sửa việc) và đồng bộ 2 chiều qua Cloud Gist trên Windows, macOS &amp; iPhone PWA.</li>
+              <li data-vi="Tab TickAI tối ưu thanh báo đã xong cố định gọn 1 dòng, hỗ trợ thu gọn/mở rộng danh sách lệnh kèm khung cuộn để không che màn hình khi tick nhiều việc." data-en="TickAI fixed report bar is now a compact 1-line header with expand/collapse and scroll container so ticking many tasks never covers the screen.">Tab <b>TickAI</b> tối ưu thanh báo đã xong cố định gọn 1 dòng, hỗ trợ thu gọn/mở rộng danh sách lệnh kèm khung cuộn để không che màn hình khi tick nhiều việc.</li>
+              <li data-vi="Khắc phục triệt để lỗi tải lại liên tục trên Safari iPhone và tối ưu thanh cố định trên mobile." data-en="Fixed iOS Safari reload loop and improved fixed headers across mobile browsers.">Khắc phục triệt để lỗi tải lại liên tục trên Safari iPhone và tối ưu thanh cố định trên mobile.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v2.0.0 — TickNeo Multi-Platform &amp; Server Auth</span>
+              <span class="cl-date">19/12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Đổi tên thành TickNeo với bộ nhận diện Dark Obsidian mới, tách 2 Tab độc lập: TickAI + Việc Hằng Ngày." data-en="Rebranded to TickNeo with Dark Obsidian identity and 2 dedicated tabs: TickAI + Daily Tasks.">Đổi tên thành <b>TickNeo</b> với bộ nhận diện Dark Obsidian mới, tách 2 Tab độc lập: <b>TickAI</b> + <b>Việc Hằng Ngày</b>.</li>
+              <li data-vi="Bổ sung bộ cài macOS gốc (.dmg) cho cả Apple Silicon (M1–M4) &amp; Intel, hỗ trợ thông báo gốc và LaunchAgent." data-en="Added native macOS (.dmg) builds for Apple Silicon &amp; Intel with native notifications and LaunchAgent.">Bổ sung bộ cài <b>macOS gốc (.dmg)</b> cho cả Apple Silicon (M1–M4) &amp; Intel, hỗ trợ thông báo gốc và LaunchAgent.</li>
+              <li data-vi="Nâng cấp bảo mật Web PWA: gỡ sạch vault khỏi mã nguồn public, xác thực qua Cloudflare Worker chống dò mật khẩu + hỗ trợ Gist/Token riêng, tối ưu header mobile iPhone 1 dòng gọn." data-en="Upgraded Web PWA security: zero client-side vaults, server-side Cloudflare Worker auth with lockout + BYO Gist/Token, plus compact 1-row iPhone header.">Nâng cấp bảo mật Web PWA: gỡ sạch vault khỏi mã nguồn public, xác thực qua <b>Cloudflare Worker</b> chống dò mật khẩu + hỗ trợ Gist/Token riêng, tối ưu header mobile iPhone 1 dòng gọn.</li>
+            </ul>
+          </div>
+          <div class="cl-item">
+            <div class="cl-head">
+              <span class="cl-ver">v1.0.0 — Bản nền tảng Windows &amp; Cloud Sync</span>
+              <span class="cl-date">12/2026</span>
+            </div>
+            <ul class="cl-list">
+              <li data-vi="Ra mắt trình đọc/ghi Markdown trực tiếp, bảng copy báo xong cho Antigravity và đồng bộ Secret Gist 2 chiều." data-en="Initial release with direct Markdown read/write, Antigravity completion prompts, and 2-way Secret Gist sync.">Ra mắt trình đọc/ghi Markdown trực tiếp, bảng copy báo xong cho Antigravity và đồng bộ Secret Gist 2 chiều.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="reveal">
+        <div class="container">
+          <div class="sec-head">
+            <h2 data-vi="Câu hỏi thường gặp" data-en="Frequently Asked Questions">Câu hỏi thường gặp</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq" open>
+              <summary data-vi="Dữ liệu việc cần làm được lưu ở đâu, có thu thập thông tin người dùng không?" data-en="Where is my data stored, and do you collect any user data?">Dữ liệu việc cần làm được lưu ở đâu, có thu thập thông tin người dùng không?</summary>
+              <p data-vi="100% dữ liệu việc cần làm của bạn được lưu cục bộ trên máy tính cá nhân — TickNeo không thu thập telemetry, không quảng cáo và không gửi dữ liệu về bất kỳ máy chủ nào của tác giả. Khi bật đồng bộ Cloud, dữ liệu đi thẳng từ thiết bị của bạn tới GitHub Secret Gist riêng do chính bạn sở hữu; GitHub Token trên Windows được mã hóa bảo vệ bằng Windows DPAPI theo tài khoản máy, và API cục bộ chỉ lắng nghe trên 127.0.0.1 kèm lớp chặn truy cập chéo miền." data-en="100% of your tasks stay local on your own device — TickNeo collects zero telemetry, has zero ads, and never sends data to any NeoC server. When Cloud Sync is enabled, data syncs directly to your own private GitHub Secret Gist; tokens on Windows are encrypted with Windows DPAPI, and the local API binds strictly to 127.0.0.1 with Origin/Host protection.">100% dữ liệu việc cần làm của bạn được lưu <b>cục bộ trên máy tính cá nhân</b> — TickNeo <b>không thu thập dữ liệu (0 telemetry)</b>, không quảng cáo và không gửi dữ liệu về máy chủ tác giả. Khi bật đồng bộ Cloud, dữ liệu đi thẳng tới <b>GitHub Secret Gist riêng</b> do chính bạn sở hữu; Token trên Windows được mã hóa bằng <b>Windows DPAPI</b> theo tài khoản máy, và API cục bộ chỉ chạy trên <code>127.0.0.1</code> có lớp chặn truy cập chéo miền.</p>
+            </details>
+            <details class="faq">
+              <summary data-vi="Tắt máy tính ở nhà thì trên iPhone có xem và tick việc được không?" data-en="Can I check off tasks on iPhone when my PC is turned off?">Tắt máy tính ở nhà thì trên iPhone có xem và tick việc được không?</summary>
+              <p data-vi="Hoàn toàn được 24/7. Bạn cứ xem, tick xong, thêm hoặc xóa việc trên iPhone bình thường; ngay khi PC/Mac ở nhà bật lên, TickNeo tự kéo thay đổi mới nhất về file Markdown cục bộ." data-en="Yes, 24/7. Changes made on iPhone sync automatically to your local Markdown files the moment your Windows or Mac desktop comes online.">Hoàn toàn được 24/7. Bạn cứ xem, tick xong, thêm hoặc xóa việc trên iPhone bình thường; ngay khi PC/Mac ở nhà bật lên, TickNeo tự kéo thay đổi mới nhất về file Markdown cục bộ.</p>
+            </details>
+            <details class="faq">
+              <summary data-vi="Lỡ tay xóa nhầm hoặc tick nhầm việc thì khôi phục thế nào?" data-en="How do I recover an accidentally deleted or completed task?">Lỡ tay xóa nhầm hoặc tick nhầm việc thì khôi phục thế nào?</summary>
+              <p data-vi="Mọi việc đã xong hoặc đã xóa đều tự động lưu vào mục Lịch sử (50 mục gần nhất). Chỉ cần mở Lịch sử và bấm Khôi phục là việc quay lại đúng dự án cũ." data-en="Every completed or deleted task is stored in the 50-item History modal. Open History and click Restore to bring it right back.">Mọi việc đã xong hoặc đã xóa đều tự động lưu vào mục <b>📜 Lịch sử</b> (50 mục gần nhất). Chỉ cần mở Lịch sử và bấm <b>↩️ Khôi phục</b> là việc quay lại đúng dự án cũ.</p>
+            </details>
+            <details class="faq">
+              <summary data-vi="Windows SmartScreen hoặc macOS Gatekeeper hiện cảnh báo lần đầu mở có an toàn không?" data-en="Is the Windows SmartScreen or macOS Gatekeeper warning safe?">Windows SmartScreen hoặc macOS Gatekeeper hiện cảnh báo lần đầu mở có an toàn không?</summary>
+              <p data-vi="Do phần mềm cá nhân miễn phí không mua chứng chỉ chữ ký số thương mại nên hệ điều hành hiện cảnh báo mặc định. Bạn có thể đối chiếu mã SHA-256 ở trên; trên Windows bấm More info → Run anyway, trên macOS chạy xattr -cr /Applications/TickNeo.app trong Terminal." data-en="Yes. Free indie software without paid commercial certificates triggers OS warnings. Verify the SHA-256 above; click More info → Run anyway on Windows, or run xattr -cr /Applications/TickNeo.app on macOS.">Do phần mềm cá nhân miễn phí không mua chứng chỉ chữ ký số thương mại nên hệ điều hành hiện cảnh báo mặc định. Bạn có thể đối chiếu mã SHA-256 ở trên; trên Windows bấm <b>More info → Run anyway</b>, trên macOS chạy <code>xattr -cr /Applications/TickNeo.app</code> trong Terminal.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="support" class="reveal" style="padding-top:20px;">
+        <div class="container">
+          <div class="sec-head" style="margin-bottom:28px;">
+            <h2 data-vi="Hệ sinh thái phần mềm NeoC" data-en="NeoC Software Ecosystem">Hệ sinh thái phần mềm NeoC</h2>
+            <p data-vi="Các công cụ thực chiến, gọn nhẹ, miễn phí &amp; 0 quảng cáo phục vụ công việc hằng ngày." data-en="Lightweight, practical, ad-free tools built for daily productivity.">Các công cụ thực chiến, gọn nhẹ, miễn phí &amp; 0 quảng cáo phục vụ công việc hằng ngày.</p>
+          </div>
+          <div class="grid-3">
+            <div class="eco-card active">
+              <div>
+                <div class="eco-tag" style="color:var(--green);">Windows · macOS · iPhone · v2.3.3</div>
+                <h3>✅ TickNeo</h3>
+                <p data-vi="Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone." data-en="AI task bridge (TickAI) &amp; daily task manager synced across Windows, macOS &amp; iPhone.">Nhắc việc cho trợ lý AI (TickAI) &amp; Quản lý việc hằng ngày (TickDaily) đồng bộ 2 chiều Windows / macOS / iPhone.</p>
+              </div>
+              <a href="#download" class="btn btn-green btn-pill" style="width:100%;" data-vi="⬇️ Tải TickNeo ngay" data-en="⬇️ Download TickNeo">⬇️ Tải TickNeo ngay</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Windows &amp; macOS · v1.2.3</div>
+                <h3>🧹 SweepNeo</h3>
+                <p data-vi="Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%." data-en="Safe, ad-free disk cleaner that moves junk to Trash by default, with a transparent Floating Broom widget.">Dọn rác máy tính an toàn tuyệt đối, mặc định đẩy vào Thùng rác, kèm Chổi Nổi trong suốt 100%.</p>
+              </div>
+              <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-pill-glass" style="width:100%;" data-vi="Khám phá SweepNeo →" data-en="Explore SweepNeo →">Khám phá SweepNeo →</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Windows &amp; macOS · v3.3.8</div>
+                <h3>☁️ KeepDriveNeo</h3>
+                <p data-vi="Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng." data-en="Crash-safe Google Drive &amp; Multi-Cloud desktop manager built on rclone with zero-bandwidth Server-Side Copy.">Quản lý &amp; chuyển dữ liệu Google Drive / Đa Cloud cục bộ trên lõi Rclone, chống mất điện, 0 tốn mạng.</p>
+              </div>
+              <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-pill-glass" style="width:100%;" data-vi="Khám phá KeepDriveNeo →" data-en="Explore KeepDriveNeo →">Khám phá KeepDriveNeo →</a>
+            </div>
+            <div class="eco-card">
+              <div>
+                <div class="eco-tag">Android 5.0+ · iPhone PWA · v2.1.0</div>
+                <h3>🖼️ FrameNeo</h3>
+                <p data-vi="Biến điện thoại cũ thành Khung ảnh số Google Photos tương lai, ghép 2–3 ảnh dọc, Lịch iCloud, Âm lịch &amp; Remote 4G." data-en="Turn old phones into a futuristic Google Photos smart frame with iCloud Calendar, Lunar Calendar &amp; 4G Remote.">Biến điện thoại cũ thành Khung ảnh số Google Photos tương lai, ghép 2–3 ảnh dọc, Lịch iCloud, Âm lịch &amp; Remote 4G.</p>
+              </div>
+              <a href="https://frameneo.cuongthethoi.com" target="_blank" rel="noopener" class="btn btn-pill-glass" style="width:100%;" data-vi="Khám phá FrameNeo →" data-en="Explore FrameNeo →">Khám phá FrameNeo →</a>
+            </div>
+          </div>
+
+          <div class="support-box">
+            <div>
+              <h3 data-vi="☕ Ủng hộ tác giả (NeoC)" data-en="☕ Support the Creator (NeoC)">☕ Ủng hộ tác giả (NeoC)</h3>
+              <p data-vi="Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!" data-en="Every tool in the NeoC ecosystem is free and ad-free. If TickNeo saves you time, consider buying NeoC a coffee!">Mọi phần mềm trong hệ sinh thái đều miễn phí &amp; 0 quảng cáo. Nếu thấy hữu ích, bạn có thể mời NeoC một ly cà phê nhé!</p>
+            </div>
+            <div class="support-actions">
+              <a href="https://bio.cuongthethoi.com/#sec-contact" target="_blank" rel="noopener" class="btn btn-gold btn-pill" data-vi="☕ QR Ủng hộ (Bio NeoC)" data-en="☕ Donate QR (Bio NeoC)">☕ QR Ủng hộ (Bio NeoC)</a>
+              <a href="https://buymeacoffee.com/cuongthethoi" target="_blank" rel="noopener" class="btn btn-pill-glass">Buy Me a Coffee</a>
+              <a href="https://paypal.me/cuongneo" target="_blank" rel="noopener" class="btn btn-pill-glass">PayPal</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-links">
+          <a href="https://www.cuongthethoi.com" target="_blank" rel="noopener">🌐 cuongthethoi.com</a>
+          <a href="https://bio.cuongthethoi.com" target="_blank" rel="noopener">🔗 Bio NeoC</a>
+          <a href="https://www.cuongthethoi.com/2026/12/tickneo-phan-mem-nhac-viec-ai-va-quan-ly-viec-hang-ngay.html" target="_blank" rel="noopener" data-vi="📰 Bài viết giới thiệu" data-en="📰 Blog Post">📰 Bài viết giới thiệu</a>
+          <a href="https://sweepneo.cuongthethoi.com" target="_blank" rel="noopener">🧹 SweepNeo</a>
+          <a href="https://keepdriveneo.cuongthethoi.com" target="_blank" rel="noopener">☁️ KeepDriveNeo</a>
+          <a href="https://frameneo.cuongthethoi.com" target="_blank" rel="noopener">🖼️ FrameNeo</a>
+          <a href="https://github.com/cuongneo/TickNeo" target="_blank" rel="noopener">⬇️ GitHub</a>
+          <a href="privacy.html" data-vi="🔒 Bảo mật &amp; Quyền riêng tư" data-en="🔒 Privacy &amp; Security">🔒 Bảo mật &amp; Quyền riêng tư</a>
+          <a href="https://github.com/cuongneo/TickNeo/blob/main/SECURITY.md" target="_blank" rel="noopener">🛡️ SECURITY.md</a>
+          <a href="llms.txt" target="_blank" rel="noopener">🤖 llms.txt</a>
+          <a href="https://github.com/cuongneo/TickNeo/blob/main/LICENSE" target="_blank" rel="noopener" data-vi="📄 Giấy phép" data-en="📄 License">📄 Giấy phép</a>
+          <a href="https://github.com/cuongneo/TickNeo/issues" target="_blank" rel="noopener" data-vi="💬 Góp ý &amp; Báo lỗi" data-en="💬 Feedback &amp; Issues">💬 Góp ý &amp; Báo lỗi</a>
+        </div>
+        <p><strong>TickNeo</strong> · <span data-vi="Phát triển bởi" data-en="Built by">Phát triển bởi</span> <strong>NeoC</strong> · © 2026 cuongthethoi.com</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Bottom Bar -->
+  <div class="float-bar" id="floatBar">
+    <span class="fb-title">TickNeo v2.3.3</span>
+    <a href="app.html" class="btn btn-sm btn-green" data-vi="🔐 Web App" data-en="🔐 Web App">🔐 Web App</a>
+    <a href="#download" class="btn btn-sm btn-gold" data-vi="⬇️ Tải ngay" data-en="⬇️ Download">⬇️ Tải ngay</a>
+  </div>
+
+  <button id="backTop" title="Lên đầu trang" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script>
+    // Tương thích link QR cũ trỏ về root #gist=...&token=...
+    if (location.hash && location.hash.includes("gist=") && location.hash.includes("token=")) {
+      location.replace("app.html" + location.hash);
+    }
+
+    // Song ngữ VI / EN đồng bộ SweepNeo & KeepDriveNeo
+    let currentLang = localStorage.getItem("tickneo_lang") || (location.search.includes("lang=en") ? "en" : "vi");
+    function applyLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("tickneo_lang", lang);
+      document.documentElement.lang = lang;
+      document.getElementById("langBtn").textContent = lang === "vi" ? "🇻🇳 VI" : "🇺🇸 EN";
+      document.querySelectorAll("[data-vi][data-en]").forEach(el => {
+        el.textContent = el.getAttribute("data-" + lang);
+      });
+      document.querySelectorAll("[data-rec-vi][data-rec-en]").forEach(el => {
+        el.setAttribute("data-rec", el.getAttribute("data-rec-" + lang));
+      });
+      updateLoginLabels();
+    }
+    function toggleLang() { applyLang(currentLang === "vi" ? "en" : "vi"); }
+
+    function updateLoginLabels() {
+      if (localStorage.getItem("vcl_gh_token") && localStorage.getItem("vcl_gist_id")) {
+        document.getElementById("navLoginBtn").textContent = currentLang === "vi" ? "✅ Vào bảng việc" : "✅ Open Tasks";
+        document.getElementById("heroLoginBtn").textContent = currentLang === "vi" ? "✅ Mở bảng việc của bạn" : "✅ Open Your Workspace";
+      }
+    }
+
+    // Tự nhận diện hệ điều hành để gắn nhãn Đề xuất
+    (function detectOS() {
+      const ua = navigator.userAgent || "";
+      const plat = navigator.platform || "";
+      if (/Mac/i.test(plat) || /Macintosh/i.test(ua)) {
+        document.getElementById("dlMacArm").classList.add("recommended");
+      } else if (/Win/i.test(plat) || /Windows/i.test(ua)) {
+        document.getElementById("dlWin").classList.add("recommended");
+      }
+    })();
+
+    // Lấy tổng lượt tải thực tế từ GitHub Releases API (non-blocking)
+    fetch("https://api.github.com/repos/cuongneo/TickNeo/releases")
+      .then(r => r.ok ? r.json() : [])
+      .then(list => {
+        if (!Array.isArray(list)) return;
+        let total = 0;
+        list.forEach(rel => (rel.assets || []).forEach(a => { total += a.download_count || 0; }));
+        if (total > 0) {
+          const el = document.getElementById("dlCounter");
+          el.style.display = "inline-flex";
+          el.setAttribute("data-vi", `🔥 ${total.toLocaleString("vi-VN")}+ lượt tải chính thức`);
+          el.setAttribute("data-en", `🔥 ${total.toLocaleString("en-US")}+ official downloads`);
+          el.textContent = el.getAttribute("data-" + currentLang);
+        }
+      }).catch(() => {});
+
+    // Interactive Mini Demo
+    const demoState = { 1: false, 2: false };
+    const demoTitles = {
+      1: "[CT-01] Video Test LUT DJI Action 4",
+      2: "[CT-02] Video #10 Thẻ nhớ Lexar BLUE PLUS 128GB"
+    };
+    function getDemoReportPlain() {
+      const done = [1, 2].filter(k => demoState[k]).map(k => demoTitles[k]);
+      return "Đã xong việc " + done.join(", ") + " — em kiểm tra và làm tiếp bước sau nhé.";
+    }
+    function toggleDemo(id, checked) {
+      demoState[id] = checked;
+      document.getElementById("row" + id).classList.toggle("done", checked);
+      const doneCount = (demoState[1] ? 1 : 0) + (demoState[2] ? 1 : 0);
+      document.getElementById("dDone").textContent = doneCount;
+      document.getElementById("dRem").textContent = 2 - doneCount;
+      if (doneCount > 0) {
+        const repEl = document.getElementById("demoReportText");
+        repEl.textContent = "";
+        const bEl = document.createElement("b");
+        bEl.textContent = "Tự sinh câu báo AI:";
+        repEl.append("✅ ", bEl, " " + getDemoReportPlain());
+      }
+      document.getElementById("demoReport").classList.toggle("show", doneCount > 0);
+    }
+    function copyDemoReport(btn) {
+      navigator.clipboard.writeText(getDemoReportPlain()).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ OK";
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+    function resetDemo() {
+      [1, 2].forEach(id => {
+        demoState[id] = false;
+        const row = document.getElementById("row" + id);
+        row.classList.remove("done");
+        row.querySelector("input").checked = false;
+      });
+      document.getElementById("dDone").textContent = "0";
+      document.getElementById("dRem").textContent = "2";
+      document.getElementById("demoReport").classList.remove("show");
+    }
+
+    const COPY_MAP = {
+      win: "F07E289561D4B46FD847A2D11F12911F0D5F4AB5A56DAE9DD92CC4DD1700CB78",
+      mac_arm: "0B1037E7DA6C776EE22E279DB82DC6CE010011E351306F819526FD0D43D6CF6C",
+      mac_intel: "1D01262C50508411D93A059577C5BE179F183E161D853B3E28C4326E2ECE8D99",
+      mac_cmd: "xattr -cr /Applications/TickNeo.app"
+    };
+    function copyVal(btn, key) {
+      navigator.clipboard.writeText(COPY_MAP[key] || "").then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ OK";
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    // Scroll progress, floating bar, back-to-top & reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    window.addEventListener("scroll", () => {
+      const st = document.documentElement.scrollTop || document.body.scrollTop;
+      const sh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById("progressBar").style.width = (sh > 0 ? (st / sh) * 100 : 0) + "%";
+      document.getElementById("backTop").classList.toggle("show", st > 360);
+      document.getElementById("floatBar").classList.toggle("show", st > 520);
+    });
+
+    function syncNavOffset() {
+      const nav = document.querySelector("header.nav");
+      const main = document.getElementById("top");
+      if (nav && main) main.style.setProperty("--nav-h", Math.ceil(nav.getBoundingClientRect().height) + "px");
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const navEl = document.querySelector("header.nav");
+      if (navEl) new ResizeObserver(syncNavOffset).observe(navEl);
+    }
+    window.addEventListener("resize", syncNavOffset);
+
+    applyLang(currentLang);
+    syncNavOffset();
+  </script>
+</body>
+</html>

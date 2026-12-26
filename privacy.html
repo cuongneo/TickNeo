@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chính sách Quyền riêng tư &amp; Bảo mật — TickNeo</title>
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root { --bg:#14100d; --card:#1e1813; --border:rgba(212,168,95,0.22); --text:#f5efe6; --muted:#b8aa96; --gold:#d4a85f; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+      background:radial-gradient(circle at 15% 0%,#2a2016 0%,#14100d 55%);
+      color:var(--text); line-height:1.7; padding:32px 16px 64px;
+    }
+    .wrap { max-width:880px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:32px; }
+    a { color:var(--gold); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; color:#fff; }
+    .brand img { width:34px; height:34px; border-radius:8px; }
+    h1 { font-size:26px; margin-bottom:8px; }
+    .meta { color:var(--muted); font-size:13.5px; margin-bottom:24px; }
+    h2 { font-size:18px; margin:22px 0 8px; color:var(--gold); }
+    p, li { color:#dfd5c7; font-size:14.5px; }
+    ul { padding-left:20px; margin:8px 0 12px; }
+    li { margin-bottom:6px; }
+    code { background:rgba(12,9,7,0.75); padding:2px 6px; border-radius:5px; font-size:13px; color:#f0cd8a; }
+    hr { border:none; border-top:1px solid var(--border); margin:30px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="https://tickneo.cuongthethoi.com/">
+        <img src="icon-192.png" alt="TickNeo" />
+        <span>TickNeo</span>
+      </a>
+      <a href="https://tickneo.cuongthethoi.com/">← Về trang chủ / Back to Homepage</a>
+    </div>
+
+    <h1>Chính sách Quyền riêng tư &amp; Bảo mật / Privacy &amp; Security Policy</h1>
+    <div class="meta">Cập nhật lần cuối / Last updated: 26/12/2026 · Tác giả / Author: <a href="https://www.cuongthethoi.com" target="_blank" rel="noopener">NeoC (cuongthethoi.com)</a> · <a href="https://github.com/cuongneo/TickNeo/blob/main/LICENSE" target="_blank" rel="noopener">Giấy phép (Freeware License)</a> · <a href="https://github.com/cuongneo/TickNeo/blob/main/SECURITY.md" target="_blank" rel="noopener">Bảo mật / Security</a></div>
+
+    <h2>🇻🇳 Tiếng Việt — Cam kết Quyền riêng tư &amp; Miễn trừ</h2>
+    <ul>
+      <li><strong>Ưu tiên cục bộ (Local-First) &amp; Không theo dõi:</strong> TickNeo lưu danh sách công việc trực tiếp trên máy tính (Windows/macOS) hoặc trình duyệt của bạn. Không quảng cáo, không telemetry, không bán hoặc chia sẻ dữ liệu cho bên thứ ba.</li>
+      <li><strong>Đồng bộ đám mây (tùy chọn qua GitHub Gist):</strong> Khi bạn đăng nhập để đồng bộ đa thiết bị, dịch vụ <code>tickneo-auth.cuongthethoi.com</code> (Cloudflare Worker) chỉ thực hiện trao đổi mã xác thực OAuth để ứng dụng ghi trực tiếp vào <strong>Secret Gist thuộc tài khoản GitHub của chính bạn</strong>. Máy chủ không lưu trữ nội dung công việc của bạn.</li>
+      <li><strong>Mã hóa đầu cuối E2E (tùy chọn):</strong> Khi bật mật khẩu mã hóa, toàn bộ dữ liệu công việc được mã hóa ngay trên thiết bị bằng chuẩn <code>AES-256-GCM</code> kết hợp <code>PBKDF2-SHA256</code> (120.000 vòng) trước khi tải lên Gist. Tác giả không thể đọc hoặc khôi phục dữ liệu nếu bạn quên mật khẩu mã hóa.</li>
+      <li><strong>Toàn quyền xóa dữ liệu:</strong> Bạn có thể xuất sao lưu JSON, xóa dữ liệu cục bộ, thu hồi quyền ứng dụng trên GitHub hoặc xóa Gist bất cứ lúc nào.</li>
+      <li><strong>Điều khoản sử dụng &amp; Miễn trừ:</strong> Phần mềm được cung cấp nguyên trạng (<code>"AS IS"</code>) theo <a href="https://github.com/cuongneo/TickNeo/blob/main/LICENSE" target="_blank" rel="noopener">TickNeo Freeware License</a>. Người dùng tự chịu trách nhiệm sao lưu định kỳ và bảo quản mật khẩu mã hóa E2E của mình.</li>
+      <li><strong>Báo cáo bảo mật &amp; Góp ý:</strong> <a href="https://github.com/cuongneo/TickNeo/issues" target="_blank" rel="noopener">github.com/cuongneo/TickNeo/issues</a> · Website: <a href="https://www.cuongthethoi.com" target="_blank" rel="noopener">cuongthethoi.com</a>.</li>
+    </ul>
+
+    <hr />
+
+    <h2>🇬🇧 English — Privacy, Security &amp; Disclaimer</h2>
+    <ul>
+      <li><strong>Local-First &amp; Zero Telemetry:</strong> TickNeo stores tasks locally on your computer (Windows/macOS) or browser. No ads, no analytics tracking, and no third-party data sharing.</li>
+      <li><strong>Optional Cloud Sync (GitHub Gist):</strong> When you sign in for cross-device sync, <code>tickneo-auth.cuongthethoi.com</code> (Cloudflare Worker) only handles the OAuth token exchange so TickNeo can sync directly with a <strong>private Secret Gist inside your own GitHub account</strong>. No task content is stored on our servers.</li>
+      <li><strong>Optional End-to-End Encryption (E2E):</strong> When an encryption passphrase is enabled, task data is encrypted locally using <code>AES-256-GCM</code> with <code>PBKDF2-SHA256</code> (120,000 iterations) before syncing. Because encryption happens solely on your device, forgotten passphrases cannot be recovered.</li>
+      <li><strong>Full Data Control:</strong> You can export JSON backups, clear local storage, revoke GitHub OAuth access, or delete your Gist at any time.</li>
+      <li><strong>Disclaimer:</strong> Provided <code>"AS IS"</code> without warranty under the <a href="https://github.com/cuongneo/TickNeo/blob/main/LICENSE" target="_blank" rel="noopener">TickNeo Freeware License</a>.</li>
+      <li><strong>Contact &amp; Security Reports:</strong> <a href="https://github.com/cuongneo/TickNeo/issues" target="_blank" rel="noopener">github.com/cuongneo/TickNeo/issues</a>.</li>
+    </ul>
+  </div>
+</body>
+</html>
