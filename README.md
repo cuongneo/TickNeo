@@ -73,7 +73,7 @@
 
 ## Hệ sinh thái phần mềm NeoC
 
-- ☁️ **[KeepDriveNeo v3.3.8](https://keepdriveneo.cuongthethoi.com)** — Quản lý & chuyển dữ liệu Google Drive / Đa Cloud cục bộ, chống mất điện.
+- ☁️ **[KeepDriveNeo v3.3.9](https://keepdriveneo.cuongthethoi.com)** — Quản lý & chuyển dữ liệu Google Drive / Đa Cloud cục bộ, chống mất điện.
 - 🧹 **[SweepNeo v1.2.3](https://sweepneo.cuongthethoi.com)** — Dọn dẹp rác máy tính an toàn cho Windows & macOS, mặc định chuyển vào Thùng rác.
 - ✅ **[TickNeo v2.3.3](https://tickneo.cuongthethoi.com)** — Nhắc việc AI (`TickAI`) & Quản lý việc hằng ngày (`TickDaily`) cho Windows / macOS / iPhone PWA.
 - 🖼️ **[FrameNeo v2.1.0](https://frameneo.cuongthethoi.com)** — Khung ảnh số Google Photos cho Android & iPhone/iPad PWA.

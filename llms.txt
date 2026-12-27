@@ -26,7 +26,7 @@
 - **Security & Local-First Privacy:** Zero ads, zero telemetry. Per-session `X-TickNeo-Token`, DNS Rebinding/CSRF/Sec-Fetch-Site guards, Swagger/OpenAPI disabled, Windows ACL / POSIX `0700`/`0600` data directories, Windows DPAPI / macOS Keychain secret encryption, atomic writes with 5 automatic backups, optional client-side `AES-256-GCM` E2E encryption (PBKDF2 120,000 iterations), and Cloudflare Worker custom-domain auth.
 
 ## NeoC Software Ecosystem
-- **KeepDriveNeo v3.3.8** — Crash-safe Google Drive & Multi-Cloud desktop manager (Rclone core, Windows & macOS): https://keepdriveneo.cuongthethoi.com/
+- **KeepDriveNeo v3.3.9** — Crash-safe Google Drive & Multi-Cloud desktop manager (Rclone core, Windows & macOS): https://keepdriveneo.cuongthethoi.com/
 - **SweepNeo v1.2.3** — Safe PC & Mac junk cleaner (moves to Trash by default, Floating Broom): https://sweepneo.cuongthethoi.com/
 - **TickNeo v2.3.3** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
 - **FrameNeo v2.1.0** — Google Photos smart digital frame for Android & iPhone/iPad PWA: https://frameneo.cuongthethoi.com/
