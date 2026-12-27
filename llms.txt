@@ -30,4 +30,6 @@
 - **SweepNeo v1.2.3** — Safe PC & Mac junk cleaner (moves to Trash by default, Floating Broom): https://sweepneo.cuongthethoi.com/
 - **TickNeo v2.3.3** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
 - **FrameNeo v2.1.0** — Google Photos smart digital frame for Android & iPhone/iPad PWA: https://frameneo.cuongthethoi.com/
+- **ScreenShield Neo v1.0.0** — 100% Offline Chrome & Edge extension that auto-blurs balances, emails, API keys & chats during screen sharing (Free & $9 Lifetime Pro): https://screenshield.cuongthethoi.com/
+- **Sổ Thuế HKD — TaxNeo v1.0.0** — 100% Offline Local-First PWA for Vietnam Household Business tax 2026–2027, bank/e-commerce CSV reconciliation & ledger export (Free & 199k Lifetime Pro): https://sothue.cuongthethoi.com/
 - Author Hub: https://www.cuongthethoi.com/ · Bio: https://bio.cuongthethoi.com/
