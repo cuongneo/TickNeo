@@ -3,20 +3,20 @@
 > Free, ad-free 2-in-1 AI Assistant Task Bridge (`TickAI`) and Daily Task Manager (`TickDaily`) for Windows 10/11, macOS (Apple Silicon & Intel), and iPhone/iPad PWA — built by NeoC (cuongthethoi.com).
 
 ## Current Release
-- Version: `v2.3.3` (2026-12-26)
+- Version: `v2.4.0` (2026-12-28)
 - Website: https://tickneo.cuongthethoi.com/
 - Web App PWA: https://tickneo.cuongthethoi.com/app.html
 - Privacy Policy: https://tickneo.cuongthethoi.com/privacy.html
 - Security Policy: https://github.com/cuongneo/TickNeo/blob/main/SECURITY.md
-- Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.3.3
+- Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.4.0
 
-## Official Downloads (v2.3.3)
-- **Windows 10/11 64-bit (`TickNeo_Setup_v2.3.3.exe`, Inno Setup 6, `33.30 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_Setup_v2.3.3.exe
-  - SHA-256: `F07E289561D4B46FD847A2D11F12911F0D5F4AB5A56DAE9DD92CC4DD1700CB78`
-- **macOS Apple Silicon M1–M4 (`TickNeo_v2.3.3_macOS_AppleSilicon.dmg`, `31.30 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_AppleSilicon.dmg
-  - SHA-256: `0B1037E7DA6C776EE22E279DB82DC6CE010011E351306F819526FD0D43D6CF6C`
-- **macOS Intel x86_64 (`TickNeo_v2.3.3_macOS_Intel.dmg`, `31.54 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.3.3/TickNeo_v2.3.3_macOS_Intel.dmg
-  - SHA-256: `1D01262C50508411D93A059577C5BE179F183E161D853B3E28C4326E2ECE8D99`
+## Official Downloads (v2.4.0)
+- **Windows 10/11 64-bit (`TickNeo_Setup_v2.4.0.exe`, Inno Setup 6, `33.31 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_Setup_v2.4.0.exe
+  - SHA-256: `A64FDF15C3975B28BD58E270E49122B4C519827A5583327EB6E2B0DA9D0EC501`
+- **macOS Apple Silicon M1–M4 (`TickNeo_v2.4.0_macOS_AppleSilicon.dmg`, `31.53 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_AppleSilicon.dmg
+  - SHA-256: `26D86460D5C07D16090FAE8D8A6FB8E8E956D3FD83F1752ACA8C584F1C4BD917`
+- **macOS Intel x86_64 (`TickNeo_v2.4.0_macOS_Intel.dmg`, `31.53 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_Intel.dmg
+  - SHA-256: `0BA0A2E07FFE5B255BD3EEBDE2B69E4C64488650A1D5D05AF4AE3BD9D22E22A3`
 
 ## Key Features
 - **TickAI (Tab 1):** Auto-scans Markdown task files (tables and `- [ ]` checklists) from Antigravity, Claude / Claude Code, ChatGPT / Codex, and Cursor with zero AI token cost. 1-click AI rule snippets and session-grouped completion reports.
@@ -28,7 +28,7 @@
 ## NeoC Software Ecosystem
 - **KeepDriveNeo v3.3.9** — Crash-safe Google Drive & Multi-Cloud desktop manager (Rclone core, Windows & macOS): https://keepdriveneo.cuongthethoi.com/
 - **SweepNeo v1.2.3** — Safe PC & Mac junk cleaner (moves to Trash by default, Floating Broom): https://sweepneo.cuongthethoi.com/
-- **TickNeo v2.3.3** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
+- **TickNeo v2.4.0** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
 - **FrameNeo v2.1.0** — Google Photos smart digital frame for Android & iPhone/iPad PWA: https://frameneo.cuongthethoi.com/
 - **ScreenShield Neo v1.0.0** — 100% Offline Chrome & Edge extension that auto-blurs balances, emails, API keys & chats during screen sharing (Free & $9 Lifetime Pro): https://screenshield.cuongthethoi.com/
 - **Sổ Thuế HKD — TaxNeo v1.0.0** — 100% Offline Local-First PWA for Vietnam Household Business tax 2026–2027, bank/e-commerce CSV reconciliation & ledger export (Free & 199k Lifetime Pro): https://sothue.cuongthethoi.com/
