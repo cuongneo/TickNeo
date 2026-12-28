@@ -3,16 +3,16 @@
 > Free, ad-free 2-in-1 AI Assistant Task Bridge (`TickAI`) and Daily Task Manager (`TickDaily`) for Windows 10/11, macOS (Apple Silicon & Intel), and iPhone/iPad PWA — built by NeoC (cuongthethoi.com).
 
 ## Current Release
-- Version: `v2.4.0` (2026-12-28)
+- Version: `v2.4.1` (Windows & Web App PWA, 2026-12-28) · `v2.4.0` (macOS)
 - Website: https://tickneo.cuongthethoi.com/
 - Web App PWA: https://tickneo.cuongthethoi.com/app.html
 - Privacy Policy: https://tickneo.cuongthethoi.com/privacy.html
 - Security Policy: https://github.com/cuongneo/TickNeo/blob/main/SECURITY.md
-- Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.4.0
+- Releases: https://github.com/cuongneo/TickNeo/releases/tag/v2.4.1
 
-## Official Downloads (v2.4.0)
-- **Windows 10/11 64-bit (`TickNeo_Setup_v2.4.0.exe`, Inno Setup 6, `33.31 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_Setup_v2.4.0.exe
-  - SHA-256: `A64FDF15C3975B28BD58E270E49122B4C519827A5583327EB6E2B0DA9D0EC501`
+## Official Downloads
+- **Windows 10/11 64-bit (`TickNeo_Setup_v2.4.1.exe`, Inno Setup 6, `33.31 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_Setup_v2.4.1.exe
+  - SHA-256: `D34E9F00BC7C9B6B1236AB7AB9791449BE87DB6747DF5611E6E6CF14F7AA471C`
 - **macOS Apple Silicon M1–M4 (`TickNeo_v2.4.0_macOS_AppleSilicon.dmg`, `31.53 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_AppleSilicon.dmg
   - SHA-256: `26D86460D5C07D16090FAE8D8A6FB8E8E956D3FD83F1752ACA8C584F1C4BD917`
 - **macOS Intel x86_64 (`TickNeo_v2.4.0_macOS_Intel.dmg`, `31.53 MB`):** https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_Intel.dmg
@@ -28,7 +28,7 @@
 ## NeoC Software Ecosystem
 - **KeepDriveNeo v3.3.9** — Crash-safe Google Drive & Multi-Cloud desktop manager (Rclone core, Windows & macOS): https://keepdriveneo.cuongthethoi.com/
 - **SweepNeo v1.2.3** — Safe PC & Mac junk cleaner (moves to Trash by default, Floating Broom): https://sweepneo.cuongthethoi.com/
-- **TickNeo v2.4.0** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
+- **TickNeo v2.4.1** — AI Task Bridge & Daily Task Manager (Windows, macOS & iPhone PWA): https://tickneo.cuongthethoi.com/
 - **FrameNeo v2.1.0** — Google Photos smart digital frame for Android & iPhone/iPad PWA: https://frameneo.cuongthethoi.com/
 - **ScreenShield Neo v1.0.0** — 100% Offline Chrome & Edge extension that auto-blurs balances, emails, API keys & chats during screen sharing (Free & $9 Lifetime Pro): https://screenshield.cuongthethoi.com/
 - **Sổ Thuế HKD — TaxNeo v1.0.0** — 100% Offline Local-First PWA for Vietnam Household Business tax 2026–2027, bank/e-commerce CSV reconciliation & ledger export (Free & 199k Lifetime Pro): https://sothue.cuongthethoi.com/
