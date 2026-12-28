@@ -419,7 +419,7 @@
         <div class="title-block">
           <img src="icon-192.png" alt="Logo">
           <div class="title-meta">
-            <h1>TickNeo <span class="ver-badge">v2.4.0</span></h1>
+            <h1>TickNeo <span class="ver-badge">v2.4.1</span></h1>
             <div class="sub" id="subInfo">Đang tải...</div>
           </div>
         </div>
@@ -1417,16 +1417,35 @@ function renderDailyPwa() {
     const priTxt = t.priority === "high" ? "🔴 Cao" : t.priority === "low" ? "⚪ Thấp" : "🟡 Trung bình";
     const folderName = (t.folder || "").trim();
     const atts = t.attachments || [];
-    const imgAtts = atts.filter(a => a.kind === "image" && a.data_url);
-    const fileAtts = atts.filter(a => a.kind === "file");
-    const imgsHtml = imgAtts.length ? `<div class="attach-thumbs">${imgAtts.map(a => `
-      <div class="attach-thumb" onclick="openPwaLightbox('${esc(t.id)}','${esc(a.id)}')">
-        <img src="${esc(a.data_url)}" alt="${esc(a.name || "Ảnh")}" loading="lazy">
-        <button class="att-del" onclick="event.stopPropagation();deleteDailyAttachPwa('${esc(t.id)}','${esc(a.id)}')" title="Xóa ảnh">✕</button>
-      </div>`).join("")}</div>` : "";
-    const filesHtml = fileAtts.length ? `<div class="attach-files">${fileAtts.map(a => `
-      <span class="attach-file-chip">📄 ${esc(a.name || "Tệp")} · Trên máy tính</span>`).join("")}</div>` : "";
-    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}" draggable="true" data-pwa-dcard="${esc(t.id)}">
+    const renderPwaAtts = (list, subIdx = null) => {
+      const imgs = list.filter(a => a.kind === "image" && a.data_url);
+      const files = list.filter(a => a.kind === "file");
+      const sArg = subIdx === null ? "null" : String(subIdx);
+      const ih = imgs.length ? `<div class="attach-thumbs">${imgs.map(a => `
+        <div class="attach-thumb" onclick="event.stopPropagation();openPwaLightbox('${esc(t.id)}','${esc(a.id)}',${sArg})">
+          <img src="${esc(a.data_url)}" alt="${esc(a.name || "Ảnh")}" loading="lazy">
+          <button class="att-del" onclick="event.stopPropagation();deleteDailyAttachPwa('${esc(t.id)}','${esc(a.id)}',${sArg})" title="Xóa ảnh">✕</button>
+        </div>`).join("")}</div>` : "";
+      const fh = files.length ? `<div class="attach-files">${files.map(a => `
+        <span class="attach-file-chip">📄 ${esc(a.name || "Tệp")} · Trên máy tính</span>`).join("")}</div>` : "";
+      return ih + fh;
+    };
+    const parentAttsHtml = renderPwaAtts(atts, null);
+    const subs = t.subtasks || [];
+    const subsHtml = subs.length ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;">
+      ${subs.map((s, idx) => {
+        const sAtts = s.attachments || [];
+        return `<div style="padding:3px 6px;border-radius:8px;${_pwaAttachTaskId === t.id && _pwaAttachSubIdx === idx ? "border:1px solid var(--gold);" : ""}" onclick="event.stopPropagation();setPwaAttachTarget('${esc(t.id)}',${idx})">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+            <input type="checkbox" class="chk" ${s.done ? "checked" : ""} onchange="toggleDailySubPwa('${esc(t.id)}',${idx},this.checked)">
+            <span style="flex:1;${s.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${esc(s.text)}</span>
+            <button class="icon-btn" style="padding:3px 7px;font-size:12px;" onclick="event.stopPropagation();pickDailyImagePwa('${esc(t.id)}',${idx})" title="Đính kèm ảnh cho việc con">📎${sAtts.length ? " " + sAtts.length : ""}</button>
+          </div>
+          ${sAtts.length ? `<div style="padding-left:24px;">${renderPwaAtts(sAtts, idx)}</div>` : ""}
+        </div>`;
+      }).join("")}
+    </div>` : "";
+    return `<div class="daily-card ${t.done ? "done" : ""} ${overdue ? "overdue" : ""}" draggable="true" data-pwa-dcard="${esc(t.id)}" onclick="setPwaAttachTarget('${esc(t.id)}',null)">
       <div class="dc-top">
         <div class="dc-left">
           <span class="drag-handle" title="Kéo để sắp xếp hoặc thả vào thư mục">⋮⋮</span>
@@ -1442,15 +1461,15 @@ function renderDailyPwa() {
               ${atts.length ? `<span class="badge b-count">📎 ${atts.length}</span>` : ""}
             </div>
             ${t.note ? `<div class="dc-note">${esc(t.note)}</div>` : ""}
-            ${imgsHtml}
-            ${filesHtml}
+            ${parentAttsHtml}
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-shrink:0;">
-          <button class="icon-btn" onclick="pickDailyImagePwa('${esc(t.id)}')" title="Đính kèm ảnh (đồng bộ Cloud)">📎</button>
-          <button class="icon-btn danger" onclick="deleteDailyPwa('${esc(t.id)}')">🗑️</button>
+          <button class="icon-btn" onclick="event.stopPropagation();pickDailyImagePwa('${esc(t.id)}',null)" title="Đính kèm ảnh (đồng bộ Cloud)">📎</button>
+          <button class="icon-btn danger" onclick="event.stopPropagation();deleteDailyPwa('${esc(t.id)}')">🗑️</button>
         </div>
       </div>
+      ${subsHtml}
     </div>`;
   }).join("");
   box.querySelectorAll("[data-pwa-dcard]").forEach(card => {
@@ -1530,12 +1549,26 @@ async function deleteDailyPwa(id) {
 }
 
 let _pwaAttachTaskId = "";
-function pickDailyImagePwa(taskId) {
+let _pwaAttachSubIdx = null;
+function setPwaAttachTarget(taskId, subIdx = null) {
+  _pwaAttachTaskId = taskId || "";
+  _pwaAttachSubIdx = subIdx;
+}
+function pickDailyImagePwa(taskId, subIdx = null) {
   _pwaAttachTaskId = taskId;
+  _pwaAttachSubIdx = subIdx;
   const inp = document.getElementById("pwaAttachImgInput");
   if (!inp) return;
   inp.value = "";
   inp.click();
+}
+async function toggleDailySubPwa(taskId, subIdx, done) {
+  const nextDaily = state.daily.map(t => {
+    if (t.id !== taskId) return t;
+    const subs = (t.subtasks || []).map((s, i) => i === subIdx ? { ...s, done } : s);
+    return { ...t, subtasks: subs, updated_at: nowStamp() };
+  });
+  try { await pushToCloud(state.mdText, state.history, nextDaily); } catch (e) { showToast("❌ Lỗi: " + e.message); }
 }
 
 function compressImagePwa(file) {
@@ -1577,10 +1610,11 @@ async function handlePwaAttachImages(files) {
   if (!_pwaAttachTaskId || !files.length) return;
   const target = state.daily.find(t => t.id === _pwaAttachTaskId);
   if (!target) return;
-  const existing = [...(target.attachments || [])];
+  const isSub = _pwaAttachSubIdx !== null && Array.isArray(target.subtasks) && target.subtasks[_pwaAttachSubIdx];
+  const existing = [...(isSub ? (target.subtasks[_pwaAttachSubIdx].attachments || []) : (target.attachments || []))];
   let imgCount = existing.filter(a => a.kind === "image").length;
   for (const f of files) {
-    if (imgCount >= 5) { showToast("⚠️ Tối đa 5 ảnh cho mỗi việc."); break; }
+    if (imgCount >= 5) { showToast("⚠️ Tối đa 5 ảnh cho mỗi mục."); break; }
     try {
       const { dataUrl, size } = await compressImagePwa(f);
       existing.push({
@@ -1594,16 +1628,27 @@ async function handlePwaAttachImages(files) {
       imgCount++;
     } catch (err) { showToast("❌ " + err.message); }
   }
-  const nextDaily = state.daily.map(t => t.id === _pwaAttachTaskId ? { ...t, attachments: existing, updated_at: nowStamp() } : t);
+  const nextDaily = state.daily.map(t => {
+    if (t.id !== _pwaAttachTaskId) return t;
+    if (isSub) {
+      const subs = t.subtasks.map((s, i) => i === _pwaAttachSubIdx ? { ...s, attachments: existing } : s);
+      return { ...t, subtasks: subs, updated_at: nowStamp() };
+    }
+    return { ...t, attachments: existing, updated_at: nowStamp() };
+  });
   try {
     await pushToCloud(state.mdText, state.history, nextDaily);
     showToast("🖼️ Đã đính kèm ảnh & đồng bộ!");
   } catch (e) { showToast("❌ Lỗi đồng bộ: " + e.message); }
 }
 
-async function deleteDailyAttachPwa(taskId, attId) {
+async function deleteDailyAttachPwa(taskId, attId, subIdx = null) {
   const nextDaily = state.daily.map(t => {
     if (t.id !== taskId) return t;
+    if (subIdx !== null && Array.isArray(t.subtasks) && t.subtasks[subIdx]) {
+      const subs = t.subtasks.map((s, i) => i === subIdx ? { ...s, attachments: (s.attachments || []).filter(a => a.id !== attId) } : s);
+      return { ...t, subtasks: subs, updated_at: nowStamp() };
+    }
     return { ...t, attachments: (t.attachments || []).filter(a => a.id !== attId), updated_at: nowStamp() };
   });
   try {
@@ -1612,14 +1657,26 @@ async function deleteDailyAttachPwa(taskId, attId) {
   } catch (e) { showToast("❌ Lỗi: " + e.message); }
 }
 
-function openPwaLightbox(taskId, attId) {
+function openPwaLightbox(taskId, attId, subIdx = null) {
   const t = state.daily.find(x => x.id === taskId);
-  const a = (t?.attachments || []).find(x => x.id === attId);
+  const list = (subIdx !== null && t?.subtasks?.[subIdx]) ? (t.subtasks[subIdx].attachments || []) : (t?.attachments || []);
+  const a = list.find(x => x.id === attId);
   if (!a || !a.data_url) return;
   document.getElementById("pwaLightboxImg").src = a.data_url;
   document.getElementById("pwaLightboxName").textContent = a.name || "Ảnh đính kèm";
   document.getElementById("pwaLightbox").classList.add("open");
 }
+
+document.addEventListener("paste", async (e) => {
+  if (!_pwaAttachTaskId) return;
+  const imgFiles = Array.from(e.clipboardData?.items || [])
+    .filter(it => it.kind === "file" && it.type.startsWith("image/"))
+    .map(it => it.getAsFile()).filter(Boolean);
+  if (imgFiles.length) {
+    e.preventDefault();
+    await handlePwaAttachImages(imgFiles);
+  }
+});
 
 function getAllTasks() {
   const out = [];
@@ -2196,7 +2253,7 @@ function jumpPwaQs(idx) {
 }
 function exportPwaBackup() {
   const payload = {
-    app: "TickNeo", version: "2.4.0", exported_at: new Date().toISOString(),
+    app: "TickNeo", version: "2.4.1", exported_at: new Date().toISOString(),
     daily_tasks: state.daily || [], daily_folders: state.dailyFolders || [], history: state.history || []
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
