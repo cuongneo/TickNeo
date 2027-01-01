@@ -24,8 +24,8 @@
 - 🔐 **Web App PWA (iPhone / macOS / Máy khác):** [https://tickneo.cuongthethoi.com/app.html](https://tickneo.cuongthethoi.com/app.html)
 - 🛡️ **Chính sách bảo mật:** [SECURITY.md](SECURITY.md) · [privacy.html](https://tickneo.cuongthethoi.com/privacy.html) · [llms.txt](https://tickneo.cuongthethoi.com/llms.txt)
 - 🪟 **Tải Windows Setup (`v2.4.1` · Inno Setup 6):** [TickNeo_Setup_v2.4.1.exe](https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_Setup_v2.4.1.exe)
-- 🍎 **Tải macOS Apple Silicon M1–M4 (`v2.4.0`):** [TickNeo_v2.4.0_macOS_AppleSilicon.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_AppleSilicon.dmg)
-- 🍎 **Tải macOS Intel (`v2.4.0`):** [TickNeo_v2.4.0_macOS_Intel.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_Intel.dmg)
+- 🍎 **Tải macOS Apple Silicon M1–M4 (`v2.4.1`):** [TickNeo_v2.4.1_macOS_AppleSilicon.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_v2.4.1_macOS_AppleSilicon.dmg)
+- 🍎 **Tải macOS Intel (`v2.4.1`):** [TickNeo_v2.4.1_macOS_Intel.dmg](https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_v2.4.1_macOS_Intel.dmg)
 
 ---
 
@@ -47,7 +47,7 @@
 3. Chạy trình cài đặt **Inno Setup 6** — tự nâng cấp sạch, dọn mục cũ và giữ nguyên 100% dữ liệu của bạn.
 
 ### 2. Trên macOS (Apple Silicon M1–M4 & Intel)
-1. Tải đúng bản `.dmg` cho máy Mac của bạn ([Apple Silicon](https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_AppleSilicon.dmg) hoặc [Intel](https://github.com/cuongneo/TickNeo/releases/download/v2.4.0/TickNeo_v2.4.0_macOS_Intel.dmg)).
+1. Tải đúng bản `.dmg` cho máy Mac của bạn ([Apple Silicon](https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_v2.4.1_macOS_AppleSilicon.dmg) hoặc [Intel](https://github.com/cuongneo/TickNeo/releases/download/v2.4.1/TickNeo_v2.4.1_macOS_Intel.dmg)).
 2. Mở file `.dmg` và kéo **TickNeo.app** vào thư mục **Applications**.
 3. Lần đầu mở (vượt cảnh báo macOS Gatekeeper), mở **Terminal** và chạy:
    ```bash
@@ -61,19 +61,19 @@
 
 ---
 
-## Mã kiểm tra SHA-256 (`Windows v2.4.1` · `macOS v2.4.0`)
+## Mã kiểm tra SHA-256 (`v2.4.1` — Windows & macOS)
 
 | File phát hành | Dung lượng | SHA-256 |
 | :--- | :---: | :--- |
 | `TickNeo_Setup_v2.4.1.exe` | `33.31 MB` | `D34E9F00BC7C9B6B1236AB7AB9791449BE87DB6747DF5611E6E6CF14F7AA471C` |
-| `TickNeo_v2.4.0_macOS_AppleSilicon.dmg` | `31.53 MB` | `26D86460D5C07D16090FAE8D8A6FB8E8E956D3FD83F1752ACA8C584F1C4BD917` |
-| `TickNeo_v2.4.0_macOS_Intel.dmg` | `31.53 MB` | `0BA0A2E07FFE5B255BD3EEBDE2B69E4C64488650A1D5D05AF4AE3BD9D22E22A3` |
+| `TickNeo_v2.4.1_macOS_AppleSilicon.dmg` | `31.54 MB` | `26A971CFCA434CE8672438E636ABFF5A0BB33A3FA69AB1EE70E3AE59A4229126` |
+| `TickNeo_v2.4.1_macOS_Intel.dmg` | `31.53 MB` | `77F5F7F182ED2BD79699E1CF567B3846BEEA9442C6C45AA48D2EC0488624C65F` |
 
 ---
 
 ## Hệ sinh thái phần mềm NeoC
 
-- ☁️ **[KeepDriveNeo v3.3.9](https://keepdriveneo.cuongthethoi.com)** — Quản lý & chuyển dữ liệu Google Drive / Đa Cloud cục bộ, chống mất điện.
+- ☁️ **[KeepDriveNeo v3.3.10](https://keepdriveneo.cuongthethoi.com)** — Quản lý & chuyển dữ liệu Google Drive / Đa Cloud cục bộ, chống mất điện.
 - 🧹 **[SweepNeo v1.2.3](https://sweepneo.cuongthethoi.com)** — Dọn dẹp rác máy tính an toàn cho Windows & macOS, mặc định chuyển vào Thùng rác.
 - ✅ **[TickNeo v2.4.1](https://tickneo.cuongthethoi.com)** — Nhắc việc AI (`TickAI`) & Quản lý việc hằng ngày (`TickDaily`) cho Windows / macOS / iPhone PWA.
 - 🖼️ **[FrameNeo v2.1.0](https://frameneo.cuongthethoi.com)** — Khung ảnh số Google Photos cho Android &amp; iPhone/iPad PWA.
