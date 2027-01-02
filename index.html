@@ -73,12 +73,12 @@
             "name": "Windows SmartScreen hoặc macOS Gatekeeper hiện cảnh báo lần đầu mở có an toàn không?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Do phần mềm cá nhân miễn phí chưa mua chứng chỉ ký số thương mại. Bản Windows v2.3.3 dùng bộ cài chuẩn Inno Setup 6 sạch cảnh báo Windows Defender; trên Windows bấm More info -> Run anyway, trên macOS chạy 1 dòng xattr -cr /Applications/TickNeo.app trong Terminal."
+              "text": "Do phần mềm cá nhân miễn phí chưa mua chứng chỉ ký số thương mại. Bản Windows v2.4.1 dùng bộ cài chuẩn Inno Setup 6 sạch cảnh báo Windows Defender; trên Windows bấm More info -> Run anyway, trên macOS chạy 1 dòng xattr -cr /Applications/TickNeo.app trong Terminal."
             }
           },
           {
             "@type": "Question",
-            "name": "TickNeo v2.3.3 có bảo vệ dữ liệu cục bộ và chống tiến trình lạ không?",
+            "name": "TickNeo v2.4.1 có bảo vệ dữ liệu cục bộ và chống tiến trình lạ không?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Có. Local API chỉ lắng nghe 127.0.0.1 với khóa X-TickNeo-Token, chặn DNS Rebinding/CSRF/Sec-Fetch-Site, tắt Swagger/OpenAPI, khóa quyền ACL thư mục dữ liệu (Windows icacls / macOS 0700-0600), mã hóa token bằng DPAPI/Keychain và hỗ trợ tùy chọn mã hóa đầu cuối E2E AES-256-GCM."
